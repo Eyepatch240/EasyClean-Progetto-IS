@@ -6,24 +6,23 @@ POST http://localhost:8080/utente/create
 Content-Type: application/json
 
 {
-  "nome": "Saturday Morning Run",
-  "cognome": "Saturday Morning Run",
-  "mail": "dio@fbiqbai",
-  "password": "111111111"
+  "nome": "Gennaro",
+  "cognome": "De Rosa",
+  "mail": "genderosa@gmail.com",
+  "password": "unisa212"
 }
 
-### Update an existing Run
-PUT http://localhost:8080/api/runs/11
+### Elimina un Utente
+DELETE http://localhost:8080/utente/delete/3
+
+### Aggiorna un Utente
+PUT http://localhost:8080/utente/update
 Content-Type: application/json
 
 {
-  "id": 11,
-  "title": "UPDATED TITLE",
-  "startedOn": "2024-02-10T15:00:12.49766",
-  "completedOn": "2024-02-10T16:01:12.497678",
-  "miles": 6,
-  "location": "INDOOR"
+  "id": 2,
+  "nome": "Gennaro",
+  "cognome": "De Rosa",
+  "email": "GIORGINO",
+  "password": "unisa212"
 }
-
-### Delete a Run
-DELETE http://localhost:8080/api/runs/11

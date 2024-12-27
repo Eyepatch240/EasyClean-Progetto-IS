@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 public class Indirizzo {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
     private String via;
     private String citta;

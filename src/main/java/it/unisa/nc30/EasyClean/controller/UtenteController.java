@@ -24,5 +24,14 @@ public class UtenteController {
         Utente utente = service.getUtente(id);
         return utente.getCognome();
     }
-}
 
+    @DeleteMapping("/delete/{id}")
+    public void deleteUtente(@PathVariable int id) {
+        service.deleteUtente(id);
+    }
+
+    @PutMapping("/update")
+    public void updateUtente(@RequestBody Utente utente) {
+        service.updateUtente(utente);
+    }
+}
