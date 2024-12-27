@@ -7,6 +7,5 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class EasyCleanApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(EasyCleanApplication.class, args);
-		// test
 	}
 }
