@@ -32,7 +32,7 @@ public class UtenteServiceImpl implements UtenteService {
         }
 
         // Aggiornamento con lambda
-        repo.findById(utente.getId()).ifPresentOrElse(existingUser -> {
+        repo.findById((int) utente.getId()).ifPresentOrElse(existingUser -> {
             // Validazione e aggiornamento dei campi
             Optional.ofNullable(utente.getNome())
                     .filter(nome -> !nome.isBlank())

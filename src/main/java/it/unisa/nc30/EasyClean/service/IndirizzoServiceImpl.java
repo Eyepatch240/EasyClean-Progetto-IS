@@ -34,7 +34,7 @@ public class IndirizzoServiceImpl implements IndirizzoService {
         }
 
         // Aggiornamento con lambda
-        repo.findById(indirizzo.getId()).ifPresentOrElse(existingAddress -> {
+        repo.findById((int) indirizzo.getId()).ifPresentOrElse(existingAddress -> {
             // Validazione e aggiornamento dei campi
             Optional.ofNullable(indirizzo.getCitta())
                     .filter(citta -> !citta.isBlank())

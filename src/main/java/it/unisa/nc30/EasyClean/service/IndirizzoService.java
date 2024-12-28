@@ -15,4 +15,3 @@ public interface IndirizzoService {
 
     void deleteIndirizzo(int id);
 }
-

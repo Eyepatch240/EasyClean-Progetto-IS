@@ -14,7 +14,7 @@ public class Indirizzo {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private long id;
     private String via;
     private String citta;
     @Column(nullable = false)
