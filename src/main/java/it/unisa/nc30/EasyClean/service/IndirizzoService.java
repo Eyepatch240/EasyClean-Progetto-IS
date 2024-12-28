@@ -1,31 +1,18 @@
 package it.unisa.nc30.EasyClean.service;
 
 import it.unisa.nc30.EasyClean.model.Indirizzo;
-import it.unisa.nc30.EasyClean.repo.IndirizzoRepository;
-import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-@Service
-public class IndirizzoService {
+public interface IndirizzoService {
 
-    private final IndirizzoRepository repo;
+    void createIndirizzo(Indirizzo indirizzo);
 
-    public IndirizzoService(IndirizzoRepository repo) {
-        this.repo = repo;
-    }
+    Indirizzo getIndirizzoById(int id);
 
-    public void createIndirizzo(Indirizzo indirizzo) {
-        repo.save(indirizzo);
-    }
+    @Transactional
+    void updateIndirizzo(Indirizzo indirizzo);
 
-    public Indirizzo getIndirizzoById(int id) {
-        return repo.findById(id).orElse(null);
-    }
 
-    public Indirizzo getIndirizzoByUser(int id) {
-        return repo.findById(id).orElse(null);
-    }
-
-    public void deleteIndirizzo(int id) {
-        repo.deleteById(id);
-    }
+    void deleteIndirizzo(int id);
 }
+

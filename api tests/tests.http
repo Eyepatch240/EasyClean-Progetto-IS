@@ -1,5 +1,5 @@
 ### Get Cognome by id
-GET http://localhost:8080/utente/get/52
+GET http://localhost:8080/utente/get/2
 
 ### Create new Utente
 POST http://localhost:8080/utente/create
@@ -25,4 +25,32 @@ Content-Type: application/json
   "cognome": "De Rosa",
   "email": "GIORGINO",
   "password": "unisa212"
+}
+
+
+### Get Provincia by id
+GET http://localhost:8080/indirizzo/get/1
+
+### Create new Indirizzo
+POST http://localhost:8080/indirizzo/create
+Content-Type: application/json
+
+{
+  "citta": "Milano",
+  "via": "via croce",
+  "provincia": "BOLZANO"
+}
+
+### Elimina un Indirizzo
+DELETE http://localhost:8080/indirizzo/delete/3
+
+### Aggiorna un Indirizzo
+PUT http://localhost:8080/indirizzo/update
+Content-Type: application/json
+
+{
+  "id": 1,
+  "citta": "Venezia",
+  "via": "via roma",
+  "provincia": "venezia"
 }

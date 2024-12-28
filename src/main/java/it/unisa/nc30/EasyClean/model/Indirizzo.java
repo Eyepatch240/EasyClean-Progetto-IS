@@ -17,18 +17,9 @@ public class Indirizzo {
     private int id;
     private String via;
     private String citta;
-
+    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private Provincia provincia;
 
 }
 
-enum Provincia {
-    MILANO,
-    TORINO,
-    BOLOGNA,
-    BOLZANO,
-    TRENTO,
-    ROMA,
-    VENEZIA
-}

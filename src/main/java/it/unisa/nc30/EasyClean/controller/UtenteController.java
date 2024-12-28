@@ -2,6 +2,7 @@ package it.unisa.nc30.EasyClean.controller;
 
 import it.unisa.nc30.EasyClean.model.Utente;
 import it.unisa.nc30.EasyClean.service.UtenteService;
+import it.unisa.nc30.EasyClean.service.UtenteServiceImpl;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -10,7 +11,7 @@ public class UtenteController {
 
     private final UtenteService service;
 
-    public UtenteController(UtenteService service) {
+    public UtenteController(UtenteServiceImpl service) {
         this.service = service;
     }
 

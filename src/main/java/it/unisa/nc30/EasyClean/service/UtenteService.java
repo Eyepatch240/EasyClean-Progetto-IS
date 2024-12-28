@@ -1,64 +1,18 @@
 package it.unisa.nc30.EasyClean.service;
 
 import it.unisa.nc30.EasyClean.model.Utente;
-import it.unisa.nc30.EasyClean.repo.UtenteRepository;
 import jakarta.persistence.EntityNotFoundException;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
-@Service
-public class UtenteService {
+public interface UtenteService {
+    public void createUtente(Utente utente);
 
-    private final UtenteRepository repo;
-
-    public UtenteService(UtenteRepository repo) {
-        this.repo = repo;
-    }
-
-    public void createUtente(Utente utente) {
-        repo.save(utente);
-    }
-
-    public Utente getUtenteById(int id) {
-        return repo.findById(id).orElse(null);
-    }
+    public Utente getUtenteById(int id);
 
     @Transactional
-    public void updateUtente(Utente utente) {
-        if (utente == null || utente.getId() == 0) {
-            throw new IllegalArgumentException("L'utente o l'ID dell'utente non può essere null");
-        }
+    public void updateUtente(Utente utente);
 
-        // Aggiornamento con lambda
-        repo.findById(utente.getId()).ifPresentOrElse(existingUser -> {
-            // Validazione e aggiornamento dei campi
-            Optional.ofNullable(utente.getNome())
-                    .filter(nome -> !nome.isBlank())
-                    .ifPresent(existingUser::setNome);
-
-            Optional.ofNullable(utente.getCognome())
-                    .filter(cognome -> !cognome.isBlank())
-                    .ifPresent(existingUser::setCognome);
-
-            Optional.ofNullable(utente.getEmail())
-                    .filter(email -> !email.isBlank())
-                    .ifPresent(existingUser::setEmail);
-//TODO: da finire password, inserire crittografia e varie validazioni
-            Optional.ofNullable(utente.getPassword())
-                    .filter(password -> !password.isBlank())
-                    .ifPresent(password -> existingUser.setPassword(password));
-
-            // Salvataggio finale
-            repo.save(existingUser);
-        }, () -> {
-            throw new EntityNotFoundException("Utente con ID " + utente.getId() + " non trovato");
-        });
-    }
-
-    public void deleteUtente(int id) {
-        repo.deleteById(id);
-    }
-
+    public void deleteUtente(int id);
 }
