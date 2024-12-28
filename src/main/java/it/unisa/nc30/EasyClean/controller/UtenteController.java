@@ -21,7 +21,7 @@ public class UtenteController {
 
     @GetMapping("/get/{id}")
     public String getUtente(@PathVariable int id) {
-        Utente utente = service.getUtente(id);
+        Utente utente = service.getUtenteById(id);
         return utente.getCognome();
     }
 

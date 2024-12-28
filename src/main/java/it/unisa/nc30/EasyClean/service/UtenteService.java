@@ -3,7 +3,6 @@ package it.unisa.nc30.EasyClean.service;
 import it.unisa.nc30.EasyClean.model.Utente;
 import it.unisa.nc30.EasyClean.repo.UtenteRepository;
 import jakarta.persistence.EntityNotFoundException;
-import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,12 +21,8 @@ public class UtenteService {
         repo.save(utente);
     }
 
-    public Utente getUtente(int id) {
+    public Utente getUtenteById(int id) {
         return repo.findById(id).orElse(null);
-    }
-
-    public void deleteUtente(int id) {
-        repo.deleteById(id);
     }
 
     @Transactional
@@ -60,6 +55,10 @@ public class UtenteService {
         }, () -> {
             throw new EntityNotFoundException("Utente con ID " + utente.getId() + " non trovato");
         });
+    }
+
+    public void deleteUtente(int id) {
+        repo.deleteById(id);
     }
 
 }
