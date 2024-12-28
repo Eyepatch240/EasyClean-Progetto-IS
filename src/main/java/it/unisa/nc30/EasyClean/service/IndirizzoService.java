@@ -22,7 +22,7 @@ public class IndirizzoService {
     }
 
     public Indirizzo getIndirizzoByUser(int id) {
-
+        return repo.findById(id).orElse(null);
     }
 
     public void deleteIndirizzo(int id) {
