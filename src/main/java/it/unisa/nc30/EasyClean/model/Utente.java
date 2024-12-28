@@ -27,6 +27,7 @@ public class Utente {
     @Column(unique = true)
     private String cellulare;
     @ColumnDefault("false")
-    private Boolean isAdmin;
+    private Boolean admin;
+
 
 }

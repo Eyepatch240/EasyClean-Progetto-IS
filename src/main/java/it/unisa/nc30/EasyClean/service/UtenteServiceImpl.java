@@ -25,6 +25,10 @@ public class UtenteServiceImpl implements UtenteService {
         return repo.findById(id).orElse(null);
     }
 
+    public Optional<Utente> getUtenteByEmail(String email) {
+        return repo.findByEmail(email);
+    }
+
     @Transactional
     public void updateUtente(Utente utente) {
         if (utente == null || utente.getId() == 0) {

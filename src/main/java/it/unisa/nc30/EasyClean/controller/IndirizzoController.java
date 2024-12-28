@@ -2,7 +2,7 @@ package it.unisa.nc30.EasyClean.controller;
 
 import it.unisa.nc30.EasyClean.model.Indirizzo;
 import it.unisa.nc30.EasyClean.model.Provincia;
-import it.unisa.nc30.EasyClean.service.IndirizzoService;
+import it.unisa.nc30.EasyClean.service.IndirizzoServiceImpl;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/indirizzo")
 public class IndirizzoController {
 
-    private final IndirizzoService service;
+    private final IndirizzoServiceImpl service;
 
     @PostMapping("/create")
     public void createUtente(@RequestBody Indirizzo indirizzo) {
