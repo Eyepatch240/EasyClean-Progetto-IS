@@ -13,4 +13,10 @@
 
 /target/
 target/
+
+.idea
 /.idea/
+
+.azure
+/.azure/
+.azure/
