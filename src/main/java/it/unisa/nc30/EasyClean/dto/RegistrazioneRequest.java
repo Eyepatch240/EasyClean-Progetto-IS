@@ -28,7 +28,8 @@ public class RegistrazioneRequest {
     @Email(message = "Formato email non valido")
     private String email;
 
-    // La password è obbligatoria, deve contenere almeno 6 caratteri e rispettare i requisiti di complessità
+    // La password è obbligatoria, deve contenere almeno 6 caratteri e rispettare i
+    // requisiti di complessità
     @NotBlank(message = "La password è obbligatoria")
     @Size(min = 6, message = "La password deve contenere almeno 6 caratteri")
     @Pattern(

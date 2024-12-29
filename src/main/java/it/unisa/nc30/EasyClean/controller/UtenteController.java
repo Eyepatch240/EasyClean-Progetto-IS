@@ -2,17 +2,15 @@ package it.unisa.nc30.EasyClean.controller;
 
 import it.unisa.nc30.EasyClean.model.Utente;
 import it.unisa.nc30.EasyClean.service.UtenteServiceImpl;
+import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+@AllArgsConstructor
 @RestController
 @RequestMapping("/utente")
 public class UtenteController {
 
     private final UtenteServiceImpl service;
-
-    public UtenteController(UtenteServiceImpl service) {
-        this.service = service;
-    }
 
     @PostMapping("/create")
     public void createUtente(@RequestBody Utente utente) {
