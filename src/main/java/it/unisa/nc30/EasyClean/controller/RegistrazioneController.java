@@ -17,8 +17,9 @@ public class RegistrazioneController {
         this.service = service;
     }
 
-    @PostMapping("")
+    @PostMapping
     public void registrazione(@RequestBody RegistrazioneRequest request) {
-
+        service.registrazioneUtente(request);
     }
+
 }

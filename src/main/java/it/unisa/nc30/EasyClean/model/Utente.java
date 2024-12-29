@@ -30,7 +30,7 @@ public class Utente {
     @Column(unique = true)
     private String cellulare;
     @ColumnDefault("false")
-    private Boolean admin;
+    private boolean admin = false;
 
     @OneToOne(cascade = CascadeType.ALL)
     private Indirizzo indirizzo;

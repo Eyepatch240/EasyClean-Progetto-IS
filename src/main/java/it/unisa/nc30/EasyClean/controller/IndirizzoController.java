@@ -14,7 +14,7 @@ public class IndirizzoController {
     private final IndirizzoServiceImpl service;
 
     @PostMapping("/create")
-    public void createUtente(@RequestBody Indirizzo indirizzo) {
+    public void createIndirizzo(@RequestBody Indirizzo indirizzo) {
         service.createIndirizzo(indirizzo);
     }
 
@@ -25,12 +25,12 @@ public class IndirizzoController {
     }
 
     @DeleteMapping("/delete/{id}")
-    public void deleteUtente(@PathVariable int id) {
+    public void deleteIndirizzo(@PathVariable int id) {
         service.deleteIndirizzo(id);
     }
 
     @PutMapping("/update")
-    public void updateUtente(@RequestBody Indirizzo indirizzo) {
+    public void updateIndirizzo(@RequestBody Indirizzo indirizzo) {
         service.updateIndirizzo(indirizzo);
     }
 }
