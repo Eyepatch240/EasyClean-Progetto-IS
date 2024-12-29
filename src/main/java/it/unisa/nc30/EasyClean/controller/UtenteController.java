@@ -20,7 +20,7 @@ public class UtenteController {
     @GetMapping("/get/{id}")
     public String getUtente(@PathVariable int id) {
         Utente utente = service.getUtenteById(id);
-        return utente.getCognome();
+        return utente.toString();
     }
 
     @DeleteMapping("/delete/{id}")

@@ -17,9 +17,9 @@ public class InternalUserDetailService implements UserDetailsService {
     private final UtenteRepository repo;
 
     /**
-     * Costruttore per l'iniezione delle dipendenze.
+     * Costruttore per dependency injection.
      *
-     * @param repo Il repository per l'accesso ai dati degli utenti.
+     * @param repo la repository per l'accesso ai dati degli utenti.
      */
     public InternalUserDetailService(UtenteRepository repo) {
         this.repo = repo;
