@@ -36,7 +36,7 @@ public class Utente {
     private Indirizzo indirizzo;
 
     @JsonIgnore
-    @ManyToMany(mappedBy = "utenti")
+    @OneToMany(mappedBy = "utenti")
     private Collection<Prenotazione> prenotazioni;
 
 }

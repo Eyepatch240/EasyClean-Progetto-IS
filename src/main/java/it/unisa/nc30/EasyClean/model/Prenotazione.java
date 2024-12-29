@@ -25,8 +25,6 @@ public class Prenotazione {
     private Indirizzo indirizzo;
 
 
-    @JsonIgnore
-    @ManyToMany
-    private Collection<Utente> utenti;
+
 
 }
