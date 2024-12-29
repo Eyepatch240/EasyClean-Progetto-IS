@@ -1,10 +1,7 @@
 package it.unisa.nc30.EasyClean.dto;
 
 import it.unisa.nc30.EasyClean.model.Provincia;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
 @Data
@@ -45,7 +42,7 @@ public class RegistrazioneRequest {
     @NotBlank(message = "Ripetere la password è obbligatorio")
     private String repeatPassword;
 
-    @NotBlank(message = "Selezionare la provincia è obbligatorio")
+    @NotNull(message = "Selezionare la provincia è obbligatorio")
     private Provincia provincia;
 
     @Pattern(
@@ -55,8 +52,8 @@ public class RegistrazioneRequest {
     private String citta;
 
     @Pattern(
-            regexp = "^[a-zA-ZÀ-ÿ\\s]+$", // Consente lettere (inclusi caratteri accentati) e spazi
-            message = "la citta' non può contenere numeri o caratteri speciali"
+            regexp = "^[a-zA-ZÀ-ÿ0-9,\\s]+$", // Allows letters, numbers, commas, and spaces
+            message = "La via non può contenere caratteri speciali (tranne la virgola)"
     )
     private String via;
 }

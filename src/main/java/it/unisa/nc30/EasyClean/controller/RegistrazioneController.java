@@ -2,6 +2,7 @@ package it.unisa.nc30.EasyClean.controller;
 
 import it.unisa.nc30.EasyClean.dto.RegistrazioneRequest;
 import it.unisa.nc30.EasyClean.service.RegistrazioneServiceImpl;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,7 +19,7 @@ public class RegistrazioneController {
     }
 
     @PostMapping
-    public void registrazione(@RequestBody RegistrazioneRequest request) {
+    public void registrazione(@Valid @RequestBody RegistrazioneRequest request) {
         service.registrazioneUtente(request);
     }
 

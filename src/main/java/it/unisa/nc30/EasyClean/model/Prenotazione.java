@@ -25,7 +25,7 @@ public class Prenotazione {
     @OneToOne(cascade = CascadeType.ALL)
     private Indirizzo indirizzo;
 
-
-
-
+    /* TODO:
+    @ManyToOne
+    private Dipendente dipendente; */
 }

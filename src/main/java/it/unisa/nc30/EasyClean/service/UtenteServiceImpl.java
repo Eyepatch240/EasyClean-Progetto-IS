@@ -3,6 +3,7 @@ package it.unisa.nc30.EasyClean.service;
 import it.unisa.nc30.EasyClean.model.Utente;
 import it.unisa.nc30.EasyClean.repo.UtenteRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,9 +13,11 @@ import java.util.Optional;
 public class UtenteServiceImpl implements UtenteService {
 
     private final UtenteRepository repo;
+    private final PasswordEncoder passwordEncoder;
 
-    public UtenteServiceImpl(UtenteRepository repo) {
+    public UtenteServiceImpl(UtenteRepository repo, PasswordEncoder passwordEncoder) {
         this.repo = repo;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public void createUtente(Utente utente) {
@@ -52,7 +55,7 @@ public class UtenteServiceImpl implements UtenteService {
             //TODO: da finire password, inserire crittografia e varie validazioni
             Optional.ofNullable(utente.getPassword())
                     .filter(password -> !password.isBlank())
-                    .ifPresent(password -> existingUser.setPassword(password));
+                    .ifPresent(password -> existingUser.setPassword(passwordEncoder.encode(password)));
 
             // Salvataggio finale
             repo.save(existingUser);

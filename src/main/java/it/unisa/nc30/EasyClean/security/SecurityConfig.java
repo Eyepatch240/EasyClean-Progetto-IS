@@ -14,16 +14,30 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
+/**
+ * Configurazione della sicurezza per l'applicazione EasyClean.
+ * Questa classe definisce le politiche di sicurezza, l'autenticazione e la gestione delle sessioni.
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     private final UserDetailsService userDetailsService;
 
+    /**
+     * Costruttore per inizializzare il servizio di dettagli utente.
+     * @param userDetailsService Il servizio per il caricamento dei dettagli dell'utente.
+     */
     public SecurityConfig(UserDetailsService userDetailsService){
         this.userDetailsService = userDetailsService;
     }
 
+    /**
+     * Configura la catena di filtri di sicurezza per l'applicazione.
+     * @param http L'oggetto HttpSecurity per configurare le regole di sicurezza.
+     * @return La catena di filtri di sicurezza configurata.
+     * @throws Exception Se si verifica un errore durante la configurazione.
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
@@ -40,6 +54,10 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /**
+     * Configura il provider di autenticazione per l'applicazione.
+     * @return Un'istanza di DaoAuthenticationProvider configurata.
+     */
     @Bean
     public AuthenticationProvider authenticationProvider(){
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
@@ -48,6 +66,10 @@ public class SecurityConfig {
         return provider;
     }
 
+    /**
+     * Configura l'encoder delle password per l'applicazione.
+     * @return Un'istanza di BCryptPasswordEncoder con forza 12.
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(12);

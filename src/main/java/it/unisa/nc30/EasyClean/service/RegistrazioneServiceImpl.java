@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class RegistrazioneServiceImpl {
+public class RegistrazioneServiceImpl implements RegistrazioneService {
 
     private final UtenteServiceImpl utenteService;
 

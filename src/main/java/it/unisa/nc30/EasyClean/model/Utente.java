@@ -35,8 +35,9 @@ public class Utente {
     @OneToOne(cascade = CascadeType.ALL)
     private Indirizzo indirizzo;
 
+    /* TODO:
     @JsonIgnore
     @OneToMany(mappedBy = "utenti")
     private Collection<Prenotazione> prenotazioni;
-
+    */
 }
