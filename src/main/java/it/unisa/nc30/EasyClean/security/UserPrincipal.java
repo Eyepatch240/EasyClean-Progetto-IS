@@ -18,7 +18,7 @@ public class UserPrincipal implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        String role = utente.getAdmin() ? "ADMIN" : "USER";
+        String role = utente.isAdmin() ? "ADMIN" : "USER";
         return List.of(new SimpleGrantedAuthority(role));
     }
 

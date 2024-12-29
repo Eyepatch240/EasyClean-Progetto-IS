@@ -1,48 +1,71 @@
 package it.unisa.nc30.EasyClean.service;
 
+import it.unisa.nc30.EasyClean.dto.RegistrazioneRequest;
+import it.unisa.nc30.EasyClean.exception.PasswordMismatchException;
+import it.unisa.nc30.EasyClean.exception.UserAlreadyRegisteredException;
+import it.unisa.nc30.EasyClean.model.Indirizzo;
+import it.unisa.nc30.EasyClean.model.Utente;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class RegistrazioneServiceImpl {
 
-    /* TODO:
+    private final UtenteServiceImpl utenteService;
 
-     registrazioneUtente(DTO) {
+    private final IndirizzoServiceImpl indirizzoService;
 
-     check if password and repeatPassword match
-     check if already registered
+    private final PasswordEncoder encoder;
 
-     Utente utente = new Utente(con i vari campi appena presi)
-     Indirizzo indirizzo = new Indirizzo(vedi su)
+    public RegistrazioneServiceImpl(UtenteServiceImpl utenteService, IndirizzoServiceImpl indirizzoService,
+                                    PasswordEncoder encoder) {
+        this.utenteService = utenteService;
+        this.indirizzoService = indirizzoService;
+        this.encoder = encoder;
+    }
 
-     create utente(extractUtenteFromDto(DTO))
+    @Transactional
+    public void registrazioneUtente(RegistrazioneRequest request) {
 
-     }
+        if(!request.getPassword().equals(request.getRepeatPassword())) {
+            throw new PasswordMismatchException();
+        }
 
-     public Utente extractUtenteFromDto(DTO) {
+        if(utenteService.getUtenteByEmail(request.getEmail()).isPresent()) {
+            throw new UserAlreadyRegisteredException();
+        }
+
+        Indirizzo indirizzo = mapToIndirizzo(request);
+        indirizzoService.createIndirizzo(indirizzo);
+
+        Utente utente = mapToUtente(request);
+        utente.setIndirizzo(indirizzo);
+        utenteService.createUtente(utente);
+
+    }
+
+    public Utente mapToUtente(RegistrazioneRequest request) {
 
         Utente utente = new Utente();
-        utente.setNome()
-        utente.setCognome()
-        utente.setEmail()
-        utente.setPassword(cripta(pass))
+        utente.setNome(request.getNome());
+        utente.setCognome(request.getCognome());
+        utente.setEmail(request.getEmail());
+        String password = encoder.encode(request.getPassword());
+        utente.setPassword(password);
 
-        Indirizzo indirizzo = extractIndirizzoFromDto(DTO)
-        createIndirizzo()
-
-        utente.setIndirizzo(indirizzo)
         return utente;
-     }
 
-     public Indirizzo extractIndirizzoFromDto(DTO) {
+    }
+
+    public Indirizzo mapToIndirizzo(RegistrazioneRequest request) {
 
         Indirizzo indirizzo = new Indirizzo();
-        indirizzo.setProvincia()
-        indirizzo.setCitta()
-        indirizzo.setVia()
-        return indirizzo
+        indirizzo.setProvincia(request.getProvincia());
+        indirizzo.setCitta(request.getCitta());
+        indirizzo.setVia(request.getVia());
 
-     }
+        return indirizzo;
+    }
 
-    */
 }
