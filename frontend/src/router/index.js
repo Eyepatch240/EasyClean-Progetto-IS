@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import Home from '@/views/HomeView.vue';
 import AboutUs from '@/views/AboutUs.vue';
 import Login from '@/views/Login.vue';
+import Registrazione from '@/views/Registrazione.vue';
 import Privacy from '@/views/Privacy.vue';
 import Careers from '@/views/Careers.vue';
 import Support from '@/views/Support.vue';
