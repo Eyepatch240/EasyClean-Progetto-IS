@@ -18,4 +18,5 @@ public class AutenticazioneController {
     public String accesso(@Valid @RequestBody AccessoRequest request){
         return service.verify(request);
     }
+
 }

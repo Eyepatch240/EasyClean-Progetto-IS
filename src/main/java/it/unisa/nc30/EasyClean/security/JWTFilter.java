@@ -87,4 +87,5 @@ public class JWTFilter extends OncePerRequestFilter {
         // Continua la catena di filtri
         filterChain.doFilter(request, response);
     }
+
 }

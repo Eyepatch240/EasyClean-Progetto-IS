@@ -41,7 +41,8 @@ public class JWTService {
                     .claims(claims)
                     .subject(email)
                     .issuedAt(new Date(System.currentTimeMillis()))
-                    .expiration(new Date(System.currentTimeMillis() + expirationTime * 1000)) // Converti secondi in millisecondi
+                    .expiration(new Date(System.currentTimeMillis() +
+                            expirationTime * 1000)) // Converti secondi in millisecondi
                     .signWith(getKey())
                     .compact();
             logger.debug("Token generato: {}", token);
