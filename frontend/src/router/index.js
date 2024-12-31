@@ -27,6 +27,12 @@ const routes = [
     meta: { title: 'Login' }
   },
   {
+    path: '/registrazione',
+    component: Registrazione,
+    name: 'registrazione',
+    meta: { title: 'Registrazione' }
+  },
+  {
     path: '/privacy',
     component: Privacy,
     name: 'privacy',

@@ -26,13 +26,17 @@
         <h3>Social</h3>
         <div class="social-links">
           <a href="#" class="social-link">Facebook</a>
-          <a href="#" class="social-link">Twitter</a>
+          <a href="#" class="social-link">Instagram</a>
           <a href="#" class="social-link">LinkedIn</a>
+          <a href="#" class="social-link">AstroVerse</a>
         </div>
       </div>
     </div>
+    <div class="footer-logo">
+      <img src="@/assets/img/LogoBianco.png" alt="logo" />
+    </div>
     <div class="footer-bottom">
-      <p>&copy; 2024 Il tuo sito. Tutti i diritti riservati.</p>
+      <p>&copy; 2025 PIS-EasyClean</p>
     </div>
   </footer>
 </template>
@@ -90,6 +94,17 @@
   gap: 10px;
 }
 
+.footer-logo{
+  text-align: center;
+  margin-top: 30px;
+}
+
+.footer-logo img {
+  height: 20px;
+  width: auto;
+  padding: 0;
+}
+
 .footer-bottom {
   text-align: center;
   margin-top: 40px;
@@ -112,4 +127,5 @@
     align-items: center;
   }
 }
+
 </style>

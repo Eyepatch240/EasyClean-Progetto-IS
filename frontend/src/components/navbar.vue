@@ -6,10 +6,8 @@ import logo from '@/assets/img/LogoBianco.png'
   <nav class="navbar">
     <div class="navbar-container">
       <!-- Logo  -->
-      <router-link to="/" class="navbar-logo">
-        <img :src="logo" alt="logo" />
-      </router-link>
-      <!-- Link a destra -->
+      <router-link to="/" class="navbar-logo"><img :src="logo" alt="logo" /></router-link>
+      <!-- Login -->
       <div class="navbar-links">
         <router-link to="/login" class="navbar-link">Login</router-link>
       </div>
@@ -28,7 +26,7 @@ nav {
   top: 0;
   z-index: 1000;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  box-sizing: border-box; /* Aggiunto */
+  box-sizing: border-box;
 }
 
 
@@ -37,22 +35,22 @@ nav {
   align-items: center;
   justify-content: space-between;
   padding: 10px 100px;
-  max-width: 100%; /* Aggiunto */
-  box-sizing: border-box; /* Aggiunto */
+  max-width: 100%;
+  box-sizing: border-box;
   height: 60px;
 }
 
 
 .navbar-logo img {
-  height: 25px; /* Aumentata l'altezza del logo */
+  height: 25px;
   width: auto;
-  padding: 0; /* Rimosso il padding che potrebbe influire sull'allineamento */
-  display: block; /* Assicura che l'immagine si comporti come un blocco */
+  padding: 0;
+  display: block;
 }
 
 .navbar-links {
   margin-left: auto; /* Spinge i link verso il lato destro */
-  display: flex; /* Per eventuali altri link in futuro */
+  display: flex;
   align-items: center; /* Allinea verticalmente i link */
 }
 

@@ -3,13 +3,15 @@
     <h1>Lavora con Noi</h1>
     <div class="content">
       <p>Scopri le opportunità di lavoro disponibili nella nostra azienda.</p>
-      <!-- Aggiungi qui il contenuto delle offerte di lavoro -->
+      <!-- Domanda di lavoro? -->
+
     </div>
   </div>
 </template>
 
 <style scoped>
 .careers-container {
+  min-height: 100vh;
   padding: 2rem;
   max-width: 1200px;
   margin: 0 auto;
