@@ -103,7 +103,7 @@
         </div>
 
         <div class="form-group">
-          <label for="via">via</label>
+          <label for="via">Via</label>
           <input
               type="text"
               id="via"
@@ -227,7 +227,7 @@ const handleSubmit = () => {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 100vh;
+  min-height: 90vh;
   padding: 20px;
 }
 

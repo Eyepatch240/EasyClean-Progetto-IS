@@ -47,7 +47,7 @@
   background-color: var(--vt-c-blue);
   color: white;
   padding: 40px 0 20px;
-  margin-top: auto;
+  margin-top: 20vh;
   width: 100%;
   box-sizing: border-box;
 }
@@ -130,5 +130,3 @@
 }
 
 </style>
-<script setup lang="ts">
-</script>
