@@ -12,13 +12,13 @@ const routes = [
     path: '/',
     component: Home,
     name: 'home',
-    meta: { title: 'Home' }
+    meta: { title: '' }
   },
   {
     path: '/aboutUs',
     component: AboutUs,
     name: 'about-us',
-    meta: { title: 'Chi Siamo' }
+    meta: { title: 'AboutUs' }
   },
   {
     path: '/login',
@@ -42,7 +42,7 @@ const routes = [
     path: '/careers',
     component: Careers,
     name: 'careers',
-    meta: { title: 'Lavora con Noi' }
+    meta: { title: 'WorkWithUs' }
   },
   {
     path: '/support',

@@ -4,7 +4,7 @@
     <div class="content">
       <p>Questa pagina descrive le modalità di gestione del sito in riferimento al trattamento dei dati personali degli utenti che lo consultano.</p>
 
-      <<!-- Scrivere qualcosa -->
+      <!-- Scrivere qualcosa -->
 
 
     </div>

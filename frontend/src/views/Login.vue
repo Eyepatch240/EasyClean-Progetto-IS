@@ -56,6 +56,8 @@ const handleSubmit = () => {
 </script>
 
 <style scoped>
+@import '@/assets/form.css';
+
 .login-container {
   display: flex;
   justify-content: center;
@@ -73,70 +75,10 @@ const handleSubmit = () => {
   max-width: 400px;
 }
 
-h2 {
-  color: var(--vt-c-blue);
-  text-align: center;
-  margin-bottom: 1.5rem;
-}
 
 .login-form {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
 }
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-label {
-  color: #333;
-  font-weight: 500;
-}
-
-.form-input {
-  padding: 0.75rem;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 1rem;
-  transition: border-color 0.2s;
-}
-
-.form-input:focus {
-  border-color: var(--vt-c-blue);
-  outline: none;
-}
-
-.login-button {
-  margin-top: 1rem;
-  background-color: var(--vt-c-blue);
-  color: white;
-  padding: 0.75rem;
-  border: none;
-  border-radius: 4px;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.login-button:hover {
-  background-color: #2527a0;
-}
-
-.form-links {
-  text-align: center;
-  font-size: 0.9rem;
-}
-
-.form-links a {
-  color: var(--vt-c-blue);
-  text-decoration: none;
-}
-
-.form-links a:hover {
-  text-decoration: underline;
-}
-
 </style>
