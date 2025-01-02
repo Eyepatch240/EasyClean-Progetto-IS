@@ -23,6 +23,6 @@ public class Feedback {
     @Column(nullable = false)
     String descrizione;
 
-    @OneToOne(cascade = CascadeType.ALL)
+    @OneToOne
     private Prenotazione prenotazione;
 }

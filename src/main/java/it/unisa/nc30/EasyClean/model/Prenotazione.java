@@ -3,11 +3,9 @@ package it.unisa.nc30.EasyClean.model;
 
 import jakarta.persistence.*;
 import lombok.Data;
-import net.minidev.json.annotate.JsonIgnore;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Collection;
 
 @Data
 @Entity
@@ -16,16 +14,22 @@ public class Prenotazione {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
-    private LocalDateTime dataEOra;
+    private LocalDateTime dataEOra;//data e ora scelta per la prenotazione
     private int durata;
     private Cadenza cadenza;
+    private Stato stato;
     private Boolean prodotti;
     private BigDecimal costo;
 
-    @OneToOne(cascade = CascadeType.ALL)
+
+    @ManyToOne
+    private Utente utente;
+
+    @OneToOne
     private Indirizzo indirizzo;
 
-    /* TODO:
+
     @ManyToOne
-    private Dipendente dipendente; */
+    private Dipendente dipendente;
+
 }

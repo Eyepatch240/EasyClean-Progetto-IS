@@ -2,7 +2,6 @@ package it.unisa.nc30.EasyClean.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-import net.minidev.json.annotate.JsonIgnore;
 
 import java.time.LocalDate;
 import java.util.Collection;
@@ -37,9 +36,9 @@ public class Dipendente {
     @OneToOne(cascade = CascadeType.ALL)
     private Indirizzo indirizzo;
 
-    /* TODO:
-    @JsonIgnore
+
     @OneToMany(mappedBy = "dipendente")
+    @OrderBy("dataEOra")
     private Collection<Prenotazione> prenotazioni;
-    */
+
 }

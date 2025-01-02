@@ -2,7 +2,6 @@ package it.unisa.nc30.EasyClean.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-import net.minidev.json.annotate.JsonIgnore;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.util.Collection;
@@ -35,9 +34,8 @@ public class Utente {
     @OneToOne(cascade = CascadeType.ALL)
     private Indirizzo indirizzo;
 
-    /* TODO:
-    @JsonIgnore
-    @OneToMany(mappedBy = "utenti")
+
+    @OneToMany(mappedBy = "utente")
+    @OrderBy("dataEOra")
     private Collection<Prenotazione> prenotazioni;
-    */
 }

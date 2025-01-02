@@ -21,6 +21,5 @@ Indirizzo {
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private Provincia provincia;
-
 }
 

@@ -4,6 +4,6 @@ package it.unisa.nc30.EasyClean.model;
 public enum Cadenza {
     UNA_TANTUM,
     SETTIMANALE,
-    BISETTEMINALE,
+    BISETTIMANALE, //uno ogni due settimane
     MENSILE,
 }
