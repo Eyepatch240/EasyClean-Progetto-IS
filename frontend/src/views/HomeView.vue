@@ -1,5 +1,5 @@
 <script setup>
-  import prenotazioneImg from '@/assets/img/prenotazioneImg.png'
+  import prenotazioneImg from '@/assets/img/PrenotazioneImg.png'
 </script>
 
 <template>
@@ -14,9 +14,8 @@
 <style scoped>
 @import "@/assets/base.css";
 
- .prenotazione-container {
+.prenotazione-container {
    position: relative;
-   display: inline-block;
    margin-top: 50px;
    text-align: center;
 }
@@ -49,9 +48,11 @@
    color: white;
    font-family: "Codec Pro ExtraBold",serif;
    text-decoration: none;
-
+   transition: transform 0.2s ease-in-out;
  }
 
-
+.prenotazione-button a:hover {
+  transform: scale(1.1);
+}
 
 </style>
