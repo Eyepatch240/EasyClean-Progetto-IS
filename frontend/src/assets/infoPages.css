@@ -1,0 +1,11 @@
+.info-container {
+    min-height: 100vh;
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 50px auto;
+}
+
+.content {
+    margin-top: 2rem;
+    line-height: 1.6;
+}

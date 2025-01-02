@@ -7,6 +7,7 @@
           <router-link to="/" class="footer-link">Home</router-link>
           <router-link to="/aboutUs" class="footer-link">Chi Siamo</router-link>
           <router-link to="/login" class="footer-link">Login</router-link>
+          <router-link to="/registrazione" class="footer-link">Registrazione</router-link>
         </nav>
       </div>
       <div class="footer-section">
@@ -129,3 +130,5 @@
 }
 
 </style>
+<script setup lang="ts">
+</script>
