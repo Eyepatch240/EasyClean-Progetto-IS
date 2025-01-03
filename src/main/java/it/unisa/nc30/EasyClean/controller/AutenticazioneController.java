@@ -19,5 +19,4 @@ public class AutenticazioneController {
         return service.verify(request);
     }
 
-
 }

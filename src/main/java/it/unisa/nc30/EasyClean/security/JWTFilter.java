@@ -1,10 +1,12 @@
 package it.unisa.nc30.EasyClean.security;
 
+import it.unisa.nc30.EasyClean.service.BlacklistedTokenServiceImpl;
 import it.unisa.nc30.EasyClean.service.JWTService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
@@ -21,24 +23,16 @@ import java.io.IOException;
  * Filtro per la gestione dell'autenticazione basata su JWT.
  * Questo filtro viene eseguito una volta per ogni richiesta e verifica la presenza e la validità del token JWT.
  */
+@AllArgsConstructor
 @Component
 public class JWTFilter extends OncePerRequestFilter {
 
     private static final Logger logger = LoggerFactory.getLogger(JWTFilter.class);
 
     private final JWTService jwtService;
-    private final ApplicationContext context;
+    private final BlacklistedTokenServiceImpl bltService;
 
-    /**
-     * Costruttore per inizializzare il filtro con i servizi necessari.
-     *
-     * @param jwtService Il servizio per la gestione dei token JWT.
-     * @param context Il contesto dell'applicazione Spring.
-     */
-    public JWTFilter(JWTService jwtService, ApplicationContext context) {
-        this.jwtService = jwtService;
-        this.context = context;
-    }
+    private final ApplicationContext context;
 
     /**
      * Metodo che esegue la logica del filtro per ogni richiesta.
@@ -73,15 +67,15 @@ public class JWTFilter extends OncePerRequestFilter {
             logger.debug("Loaded user details for email: {}", email);
 
             if (jwtService.validateToken(token, userDetails)) {
-                logger.debug("Token is valid for email: {}", email);
+                if(!bltService.isBlacklisted(token)) {
+                    logger.debug("Token is valid for email: {}", email);
 
-                UsernamePasswordAuthenticationToken authToken =
-                        new UsernamePasswordAuthenticationToken(userDetails, null,
-                                userDetails.getAuthorities());
-                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(authToken);
-            } else {
-                logger.debug("Token is invalid for email: {}", email);
+                    UsernamePasswordAuthenticationToken authToken =
+                            new UsernamePasswordAuthenticationToken(userDetails, null,
+                                    userDetails.getAuthorities());
+                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(authToken);
+                }
             }
         }
 
