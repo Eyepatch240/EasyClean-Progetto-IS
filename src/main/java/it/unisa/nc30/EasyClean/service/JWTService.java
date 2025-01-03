@@ -4,6 +4,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import it.unisa.nc30.EasyClean.model.Utente;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,25 +31,26 @@ public class JWTService {
     /**
      * Genera un token JWT per l'email specificata.
      *
-     * @param email L'email dell'utente.
+     * @param utente i dati dell'utente che ha effettuato il login.
      * @return Il token JWT generato.
      */
-    public String generateToken(String email) {
-        logger.debug("Generazione del token per l'email: {}", email);
+    public String generateToken(Utente utente) {
+        logger.debug("Generazione del token per l'email: {}", utente.toString());
         try {
             Map<String, Object> claims = new HashMap<>();
+            claims.put("id", utente.getId());
             String token = Jwts.builder()
                     .claims(claims)
-                    .subject(email)
+                    .subject(utente.getEmail())
                     .issuedAt(new Date(System.currentTimeMillis()))
                     .expiration(new Date(System.currentTimeMillis() +
-                            expirationTime * 1000)) // Converti secondi in millisecondi
+                            expirationTime * 1000)) // Converti i millisecondi in secondi
                     .signWith(getKey())
                     .compact();
             logger.debug("Token generato: {}", token);
             return token;
         } catch (Exception e) {
-            logger.error("Errore nella generazione del token per l'email: {} - {}", email, e.getMessage());
+            logger.error("Errore nella generazione del token per l'utente: {} - {}", utente.toString(), e.getMessage());
             throw new RuntimeException("Errore nella generazione del token", e);
         }
     }
@@ -95,7 +97,7 @@ public class JWTService {
      * @param token Il token JWT.
      * @return L'oggetto Claims.
      */
-    private Claims extractAllClaims(String token) {
+    public Claims extractAllClaims(String token) {
         return Jwts.parser()
                 .verifyWith(getKey())
                 .build()

@@ -74,6 +74,7 @@ public class JWTFilter extends OncePerRequestFilter {
 
             if (jwtService.validateToken(token, userDetails)) {
                 logger.debug("Token is valid for email: {}", email);
+
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(userDetails, null,
                                 userDetails.getAuthorities());
