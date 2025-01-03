@@ -32,7 +32,7 @@ public class UserPrincipal implements UserDetails {
      */
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        String role = utente.isAdmin() ? "ADMIN" : "USER";
+        String role = utente.isAdmin() ? "ROLE_ADMIN" : "ROLE_USER";
         return List.of(new SimpleGrantedAuthority(role));
     }
 
@@ -54,6 +54,15 @@ public class UserPrincipal implements UserDetails {
     @Override
     public String getUsername() {
         return utente.getEmail();
+    }
+
+    public long getUserID() {
+        return utente.getId();
+    }
+
+    public boolean hasRole(String role) {
+        return this.getAuthorities().stream()
+                .anyMatch(auth -> auth.getAuthority().equals(role));
     }
 
     /**

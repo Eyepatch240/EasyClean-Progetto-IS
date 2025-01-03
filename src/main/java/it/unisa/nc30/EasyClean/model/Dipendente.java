@@ -36,7 +36,6 @@ public class Dipendente {
     @OneToOne(cascade = CascadeType.ALL)
     private Indirizzo indirizzo;
 
-
     @OneToMany(mappedBy = "dipendente")
     @OrderBy("dataEOra")
     private Collection<Prenotazione> prenotazioni;

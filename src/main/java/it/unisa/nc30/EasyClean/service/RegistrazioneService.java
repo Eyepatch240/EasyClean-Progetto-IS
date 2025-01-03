@@ -10,7 +10,4 @@ public interface RegistrazioneService {
     @Transactional
     public void registrazioneUtente(RegistrazioneRequest request);
 
-    public Utente mapToUtente(RegistrazioneRequest request);
-
-    public Indirizzo mapToIndirizzo(RegistrazioneRequest request);
 }

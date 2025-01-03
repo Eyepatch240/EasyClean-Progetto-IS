@@ -3,43 +3,75 @@ package it.unisa.nc30.EasyClean.service;
 import it.unisa.nc30.EasyClean.model.Utente;
 import it.unisa.nc30.EasyClean.repo.UtenteRepository;
 import jakarta.persistence.EntityNotFoundException;
+import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
+@AllArgsConstructor
 @Service
 public class UtenteServiceImpl implements UtenteService {
 
-    private final UtenteRepository repo;
-    private final PasswordEncoder passwordEncoder;
+    private final UtenteRepository repo; // Repository per le operazioni CRUD sugli utenti
+    private final PasswordEncoder passwordEncoder; // Codificatore di password per la sicurezza
 
-    public UtenteServiceImpl(UtenteRepository repo, PasswordEncoder passwordEncoder) {
-        this.repo = repo;
-        this.passwordEncoder = passwordEncoder;
-    }
-
+    /**
+     * Crea un nuovo utente nel database.
+     * @param utente L'oggetto Utente da salvare.
+     */
     public void createUtente(Utente utente) {
         repo.save(utente);
     }
 
+    /**
+     * Recupera un utente dal database tramite il suo ID.
+     * @param id L'ID dell'utente da cercare.
+     * @return L'oggetto Utente trovato o null se non esiste.
+     */
     public Utente getUtenteById(long id) {
-        return repo.findById(id).orElse(null);
+        return repo.findById((int) id).orElse(null);
     }
 
+    public void existsById(long id) throws EntityNotFoundException {
+        if(!repo.existsById((int) id)) {
+            throw new EntityNotFoundException("Nessun utente con l'id " + id + " trovato.");
+        }
+    }
+
+    /**
+     * Recupera un utente dal database tramite la sua email.
+     * @param email L'email dell'utente da cercare.
+     * @return Un Optional contenente l'oggetto Utente trovato, se presente.
+     */
     public Optional<Utente> getUtenteByEmail(String email) {
         return repo.findByEmail(email);
     }
 
+    /**
+     * Recupera tutti gli utenti presenti nel database.
+     * @return Una lista di tutti gli utenti.
+     */
+    public List<Utente> getAllUtenti() {
+        return repo.findAll();
+    }
+
+    /**
+     * Aggiorna i dati di un utente esistente nel database.
+     * @param utente L'oggetto Utente con i nuovi dati da aggiornare.
+     * @throws IllegalArgumentException Se l'utente è null o non ha un ID valido.
+     * @throws EntityNotFoundException Se l'utente con l'ID specificato non esiste.
+     */
     @Transactional
     public void updateUtente(Utente utente) {
         if (utente == null || utente.getId() == 0) {
-            throw new IllegalArgumentException("L'utente o l'ID dell'utente non può essere null");
+            throw new IllegalArgumentException("L'utente non può essere null");
         }
 
         // Aggiornamento con lambda
-        repo.findById( utente.getId()).ifPresentOrElse(existingUser -> {
+        repo.findById((int) utente.getId()).ifPresentOrElse(existingUser -> {
             // Validazione e aggiornamento dei campi
             Optional.ofNullable(utente.getNome())
                     .filter(nome -> !nome.isBlank())
@@ -52,20 +84,30 @@ public class UtenteServiceImpl implements UtenteService {
             Optional.ofNullable(utente.getEmail())
                     .filter(email -> !email.isBlank())
                     .ifPresent(existingUser::setEmail);
-            //TODO: da finire password, inserire crittografia e varie validazioni
+
             Optional.ofNullable(utente.getPassword())
                     .filter(password -> !password.isBlank())
                     .ifPresent(password -> existingUser.setPassword(passwordEncoder.encode(password)));
 
-            // Salvataggio finale
-            repo.save(existingUser);
+            Optional.ofNullable(utente.getCellulare())
+                    .filter(cellulare -> !cellulare.isBlank())
+                    .ifPresent(existingUser::setCellulare);
+
+            // Aggiorna il campo indirizzo se fornito
+            Optional.ofNullable(utente.getIndirizzo())
+                    .ifPresent(existingUser::setIndirizzo);
+
         }, () -> {
             throw new EntityNotFoundException("Utente con ID " + utente.getId() + " non trovato");
         });
     }
 
+    /**
+     * Elimina un utente dal database tramite il suo ID.
+     * @param id L'ID dell'utente da eliminare.
+     */
     public void deleteUtente(long id) {
-        repo.deleteById(id);
+        repo.deleteById((int) id);
     }
 
 }

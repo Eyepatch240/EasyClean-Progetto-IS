@@ -1,9 +1,9 @@
 package it.unisa.nc30.EasyClean.security;
 
-import it.unisa.nc30.EasyClean.service.BlacklistedTokenServiceImpl;
-import it.unisa.nc30.EasyClean.service.JWTService;
+import it.unisa.nc30.EasyClean.service.JWTServiceImpl;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
@@ -29,8 +29,7 @@ public class JWTFilter extends OncePerRequestFilter {
 
     private static final Logger logger = LoggerFactory.getLogger(JWTFilter.class);
 
-    private final JWTService jwtService;
-    private final BlacklistedTokenServiceImpl bltService;
+    private final JWTServiceImpl jwtService;
 
     private final ApplicationContext context;
 
@@ -49,25 +48,29 @@ public class JWTFilter extends OncePerRequestFilter {
                                     FilterChain filterChain) throws ServletException, IOException {
         logger.debug("Processing request for JWT validation");
 
-        String authHeader = request.getHeader("Authorization");
         String token = null;
         String email = null;
 
-        // Estrae il token dall'header Authorization
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            token = authHeader.substring(7);
-            email = jwtService.extractEmail(token);
-            logger.debug("Extracted email from token: {}", email);
+        // Extract the token from the cookies
+        Cookie[] cookies = request.getCookies();
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if ("jwtToken".equals(cookie.getName())) {
+                    token = cookie.getValue();
+                    email = jwtService.extractEmail(token);
+                    logger.debug("Extracted email from token: {}", email);
+                    break;
+                }
+            }
         }
 
-        // Valida il token e imposta l'autenticazione nel SecurityContext
+        // Validate the token and set the authentication in the SecurityContext
         if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             UserDetails userDetails = context.getBean(InternalUserDetailService.class)
                     .loadUserByUsername(email);
             logger.debug("Loaded user details for email: {}", email);
 
             if (jwtService.validateToken(token, userDetails)) {
-                if(!bltService.isBlacklisted(token)) {
                     logger.debug("Token is valid for email: {}", email);
 
                     UsernamePasswordAuthenticationToken authToken =
@@ -77,9 +80,8 @@ public class JWTFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
             }
-        }
 
-        // Continua la catena di filtri
+        // Continue the filter chain
         filterChain.doFilter(request, response);
     }
 

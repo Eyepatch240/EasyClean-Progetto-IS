@@ -71,11 +71,12 @@ public class RegistrazioneServiceImpl implements RegistrazioneService {
      * @param request DTO contenente i dati di registrazione.
      * @return Oggetto Utente mappato.
      */
-    public Utente mapToUtente(RegistrazioneRequest request) {
+    private Utente mapToUtente(RegistrazioneRequest request) {
 
         Utente utente = new Utente();
         utente.setNome(request.getNome());
         utente.setCognome(request.getCognome());
+        utente.setCellulare(request.getCellulare());
         utente.setEmail(request.getEmail());
         String password = encoder.encode(request.getPassword());
         utente.setPassword(password);
@@ -90,7 +91,7 @@ public class RegistrazioneServiceImpl implements RegistrazioneService {
      * @param request DTO contenente i dati di registrazione.
      * @return Oggetto Indirizzo mappato.
      */
-    public Indirizzo mapToIndirizzo(RegistrazioneRequest request) {
+    private Indirizzo mapToIndirizzo(RegistrazioneRequest request) {
 
         Indirizzo indirizzo = new Indirizzo();
         indirizzo.setProvincia(request.getProvincia());

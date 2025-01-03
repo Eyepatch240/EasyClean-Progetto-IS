@@ -34,7 +34,6 @@ public class Utente {
     @OneToOne(cascade = CascadeType.ALL)
     private Indirizzo indirizzo;
 
-
     @OneToMany(mappedBy = "utente")
     @OrderBy("dataEOra")
     private Collection<Prenotazione> prenotazioni;

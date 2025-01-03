@@ -1,56 +1,40 @@
-### Get Cognome by id
-GET http://localhost:8080/utente/get/2
+// Prima di testare, va effettuato l'accesso,
+// in modo da ricevere il JWT necessario per le richieste successive.
 
-### Create new Utente
-POST http://localhost:8080/utente/create
+POST http://localhost:8080/signup
 Content-Type: application/json
 
 {
-  "nome": "Gennaro",
-  "cognome": "De Rosa",
-  "mail": "genderosa@gmail.com",
-  "password": "unisa212"
+  "nome": "Mario",
+  "cognome": "Rossi",
+  "email": "mario.rossi@example.com",
+  "cellulare": "+39 3331234567",
+  "password": "Password1!",
+  "repeatPassword": "Password1!",
+  "provincia": "BOLOGNA",
+  "citta": "Bologna",
+  "via": "Via Roma, 123"
 }
 
-### Elimina un Utente
-DELETE http://localhost:8080/utente/delete/3
+### Registrazione
 
-### Aggiorna un Utente
-PUT http://localhost:8080/utente/update
+
+POST http://localhost:8080/login
 Content-Type: application/json
 
 {
-  "id": 2,
-  "nome": "Gennaro",
-  "cognome": "De Rosa",
-  "email": "GIORGINO",
-  "password": "unisa212"
+  "email": "mario.rossi@example.com",
+  "password": "Password1!"
 }
 
+### Login
 
-### Get Provincia by id
-GET http://localhost:8080/indirizzo/get/1
 
-### Create new Indirizzo
-POST http://localhost:8080/indirizzo/create
-Content-Type: application/json
+GET http://localhost:8080/getuserdata/1
 
-{
-  "citta": "Milano",
-  "via": "via croce",
-  "provincia": "BOLZANO"
-}
+### prendi dati utente
 
-### Elimina un Indirizzo
-DELETE http://localhost:8080/indirizzo/delete/3
 
-### Aggiorna un Indirizzo
-PUT http://localhost:8080/indirizzo/update
-Content-Type: application/json
+GET http://localhost:8080/logout
 
-{
-  "id": 1,
-  "citta": "Venezia",
-  "via": "via roma",
-  "provincia": "venezia"
-}
+### Logout

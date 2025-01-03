@@ -21,15 +21,12 @@ public class Prenotazione {
     private Boolean prodotti;
     private BigDecimal costo;
 
-
     @ManyToOne
     private Utente utente;
 
     @OneToOne
     private Indirizzo indirizzo;
 
-
     @ManyToOne
     private Dipendente dipendente;
-
 }

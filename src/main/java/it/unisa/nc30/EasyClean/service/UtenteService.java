@@ -1,20 +1,34 @@
 package it.unisa.nc30.EasyClean.service;
 
 import it.unisa.nc30.EasyClean.model.Utente;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface UtenteService {
 
-    void createUtente(Utente utente);
+    // Crea un nuovo utente nel sistema.
+    public void createUtente(Utente utente);
 
-    Utente getUtenteById(long id);
+    // Controlla se l'utente esiste o meno.
+    public void existsById(long id) throws EntityNotFoundException;
 
-    Optional<Utente> getUtenteByEmail(String email);
+    // Recupera un utente specifico in base al suo ID.
+    public Utente getUtenteById(long id);
 
+    // Recupera un utente specifico in base alla sua email. Restituisce un Optional per gestire il caso in cui l'utente non esista.
+    public Optional<Utente> getUtenteByEmail(String email);
+
+    // Recupera una lista di tutti gli utenti presenti nel sistema.
+    public List<Utente> getAllUtenti();
+
+    // Aggiorna le informazioni di un utente esistente. L'operazione è transazionale.
     @Transactional
-    void updateUtente(Utente utente);
+    public void updateUtente(Utente utente);
 
-    void deleteUtente(long id);
+    // Elimina un utente specifico in base al suo ID.
+    public void deleteUtente(long id);
+
 }
