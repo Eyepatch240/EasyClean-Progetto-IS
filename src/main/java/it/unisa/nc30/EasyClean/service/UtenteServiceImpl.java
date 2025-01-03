@@ -32,11 +32,11 @@ public class UtenteServiceImpl implements UtenteService {
      * @return L'oggetto Utente trovato o null se non esiste.
      */
     public Utente getUtenteById(long id) {
-        return repo.findById((int) id).orElse(null);
+        return repo.findById(id).orElse(null);
     }
 
     public void existsById(long id) throws EntityNotFoundException {
-        if(!repo.existsById((int) id)) {
+        if(!repo.existsById(id)) {
             throw new EntityNotFoundException("Nessun utente con l'id " + id + " trovato.");
         }
     }
@@ -71,7 +71,7 @@ public class UtenteServiceImpl implements UtenteService {
         }
 
         // Aggiornamento con lambda
-        repo.findById((int) utente.getId()).ifPresentOrElse(existingUser -> {
+        repo.findById(utente.getId()).ifPresentOrElse(existingUser -> {
             // Validazione e aggiornamento dei campi
             Optional.ofNullable(utente.getNome())
                     .filter(nome -> !nome.isBlank())
@@ -107,7 +107,7 @@ public class UtenteServiceImpl implements UtenteService {
      * @param id L'ID dell'utente da eliminare.
      */
     public void deleteUtente(long id) {
-        repo.deleteById((int) id);
+        repo.deleteById(id);
     }
 
 }
