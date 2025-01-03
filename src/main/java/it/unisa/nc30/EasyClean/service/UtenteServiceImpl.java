@@ -24,7 +24,7 @@ public class UtenteServiceImpl implements UtenteService {
         repo.save(utente);
     }
 
-    public Utente getUtenteById(int id) {
+    public Utente getUtenteById(long id) {
         return repo.findById(id).orElse(null);
     }
 
@@ -39,7 +39,7 @@ public class UtenteServiceImpl implements UtenteService {
         }
 
         // Aggiornamento con lambda
-        repo.findById((int) utente.getId()).ifPresentOrElse(existingUser -> {
+        repo.findById( utente.getId()).ifPresentOrElse(existingUser -> {
             // Validazione e aggiornamento dei campi
             Optional.ofNullable(utente.getNome())
                     .filter(nome -> !nome.isBlank())
@@ -64,7 +64,7 @@ public class UtenteServiceImpl implements UtenteService {
         });
     }
 
-    public void deleteUtente(int id) {
+    public void deleteUtente(long id) {
         repo.deleteById(id);
     }
 

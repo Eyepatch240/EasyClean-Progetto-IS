@@ -13,7 +13,7 @@ public class Prenotazione {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private long id;
     private LocalDateTime dataEOra;//data e ora scelta per la prenotazione
     private int durata;
     private Cadenza cadenza;

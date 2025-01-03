@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface DipendenteRepository extends JpaRepository<Dipendente, Integer> {
+public interface DipendenteRepository extends JpaRepository<Dipendente, Long> {
 
     Optional<Dipendente> findByEmail(String email);
 }

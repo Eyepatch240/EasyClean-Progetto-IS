@@ -7,11 +7,11 @@ public interface IndirizzoService {
 
     void createIndirizzo(Indirizzo indirizzo);
 
-    Indirizzo getIndirizzoById(int id);
+    Indirizzo getIndirizzoById(long id);
 
     @Transactional
     void updateIndirizzo(Indirizzo indirizzo);
 
 
-    void deleteIndirizzo(int id);
+    void deleteIndirizzo(long id);
 }

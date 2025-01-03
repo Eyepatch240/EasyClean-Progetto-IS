@@ -19,13 +19,13 @@ public class IndirizzoController {
     }
 
     @GetMapping("/get/{id}")
-    public Provincia getIndirizzo(@PathVariable int id) {
+    public Provincia getIndirizzo(@PathVariable long id) {
         Indirizzo indirizzo = service.getIndirizzoById(id);
         return indirizzo.getProvincia();
     }
 
     @DeleteMapping("/delete/{id}")
-    public void deleteIndirizzo(@PathVariable int id) {
+    public void deleteIndirizzo(@PathVariable long id) {
         service.deleteIndirizzo(id);
     }
 

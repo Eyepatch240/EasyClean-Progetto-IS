@@ -7,14 +7,14 @@ import java.util.Optional;
 
 public interface DipendenteService {
 
-    public void createDipendente(Dipendente dipendente);
+    void createDipendente(Dipendente dipendente);
 
-    public Dipendente getDipendenteById(int id);
+    Dipendente getDipendenteById(long id);
 
-    public Optional<Dipendente> getDipendenteByEmail(String email);
+    Optional<Dipendente> getDipendenteByEmail(String email);
 
     @Transactional
-    public void updateDipendente(Dipendente dipendente);
+    void updateDipendente(Dipendente dipendente);
 
-    public void deleteDipendente(int id);
+    void deleteDipendente(long id);
 }

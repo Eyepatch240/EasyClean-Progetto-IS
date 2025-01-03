@@ -23,7 +23,7 @@ public class IndirizzoServiceImpl implements IndirizzoService {
         repo.save(indirizzo);
     }
 
-    public Indirizzo getIndirizzoById(int id) {
+    public Indirizzo getIndirizzoById(long id) {
         return repo.findById(id).orElse(null);
     }
 
@@ -34,7 +34,7 @@ public class IndirizzoServiceImpl implements IndirizzoService {
         }
 
         // Aggiornamento con lambda
-        repo.findById((int) indirizzo.getId()).ifPresentOrElse(existingAddress -> {
+        repo.findById( indirizzo.getId()).ifPresentOrElse(existingAddress -> {
             // Validazione e aggiornamento dei campi
             Optional.ofNullable(indirizzo.getCitta())
                     .filter(citta -> !citta.isBlank())
@@ -57,7 +57,7 @@ public class IndirizzoServiceImpl implements IndirizzoService {
     }
 
 
-    public void deleteIndirizzo(int id) {
+    public void deleteIndirizzo(long id) {
         repo.deleteById(id);
     }
 }

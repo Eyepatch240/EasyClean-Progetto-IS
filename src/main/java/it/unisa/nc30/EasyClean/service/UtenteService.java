@@ -7,14 +7,14 @@ import java.util.Optional;
 
 public interface UtenteService {
 
-    public void createUtente(Utente utente);
+    void createUtente(Utente utente);
 
-    public Utente getUtenteById(int id);
+    Utente getUtenteById(long id);
 
-    public Optional<Utente> getUtenteByEmail(String email);
+    Optional<Utente> getUtenteByEmail(String email);
 
     @Transactional
-    public void updateUtente(Utente utente);
+    void updateUtente(Utente utente);
 
-    public void deleteUtente(int id);
+    void deleteUtente(long id);
 }

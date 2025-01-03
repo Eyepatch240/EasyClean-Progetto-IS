@@ -21,7 +21,7 @@ public class DipendenteServiceImpl implements DipendenteService {
         repo.save(dipendente);
     }
 
-    public Dipendente getDipendenteById(int id) {
+    public Dipendente getDipendenteById(long id) {
         return repo.findById(id).orElseThrow(EntityNotFoundException::new);
     }
 
@@ -36,7 +36,7 @@ public class DipendenteServiceImpl implements DipendenteService {
         }
 
         // Aggiornamento con lambda
-        repo.findById((int) dipendente.getId()).ifPresentOrElse(existingUser -> {
+        repo.findById(dipendente.getId()).ifPresentOrElse(existingUser -> {
             // Validazione e aggiornamento dei campi
             Optional.ofNullable(dipendente.getNome())
                     .filter(nome -> !nome.isBlank())
@@ -58,7 +58,7 @@ public class DipendenteServiceImpl implements DipendenteService {
     }
 
     @Override
-    public void deleteDipendente(int id) {
+    public void deleteDipendente(long id) {
         repo.deleteById(id);
     }
 }

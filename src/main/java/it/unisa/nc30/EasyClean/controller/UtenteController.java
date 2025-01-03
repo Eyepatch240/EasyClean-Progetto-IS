@@ -18,13 +18,13 @@ public class UtenteController {
     }
 
     @GetMapping("/get/{id}")
-    public String getUtente(@PathVariable int id) {
+    public String getUtente(@PathVariable long id) {
         Utente utente = service.getUtenteById(id);
         return utente.toString();
     }
 
     @DeleteMapping("/delete/{id}")
-    public void deleteUtente(@PathVariable int id) {
+    public void deleteUtente(@PathVariable long id) {
         service.deleteUtente(id);
     }
 
