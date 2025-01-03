@@ -58,3 +58,24 @@ label {
 .form-links a:hover {
     text-decoration: underline;
 }
+
+select.form-input {
+    appearance: none; /* Rimuove lo stile di default del browser */
+    background-color: white;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+    transition: border-color 0.2s;
+    cursor: pointer;
+    color: #333;
+}
+
+select.form-input option:disabled {
+    color: #999; /* Colore del placeholder */
+}
+
+select.form-input:focus {
+    border-color: var(--vt-c-blue);
+    outline: none;
+}

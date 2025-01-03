@@ -49,6 +49,20 @@
         </div>
 
         <div class="form-group">
+          <label for="numTelefono">Numero di telefono</label>
+          <input
+              type="text"
+              id="email"
+              v-model="numTelefono"
+              @blur="validateNumTelefono"
+              placeholder="Inserisci numero di telefono"
+              class="form-input"
+              :class="{ 'error': numTelefonoError }"
+          >
+          <span class="error-message" v-if="numTelefonoError">{{ numTelefonoError }}</span>
+        </div>
+
+        <div class="form-group">
           <label for="password">Password</label>
           <input
               type="password"
@@ -80,14 +94,21 @@
 
         <div class="form-group">
           <label for="provincia">Provincia</label>
-          <input
-              type="text"
-              id="provincia"
-              v-model="provincia"
-              required
-              placeholder="Inserisci provincia"
-              class="form-input"
-          >
+            <select
+                id="provincia"
+                v-model="provincia"
+                required
+                class="form-input"
+            >
+                <option disabled value="" selected>Seleziona provincia</option>
+                <option value="MILANO">Milano</option>
+                <option value="TORINO">Torino</option>
+                <option value="BOLOGNA">Bologna</option>
+                <option value="BOLZANO">Bolzano</option>
+                <option value="TRENTO">Trento</option>
+                <option value="ROMA">Roma</option>
+                <option value="VENEZIA">Venezia</option>
+            </select>
         </div>
 
         <div class="form-group">
@@ -96,9 +117,10 @@
               type="text"
               id="comune"
               v-model="comune"
-              required
+              @blur="validateComune"
               placeholder="Inserisci comune"
               class="form-input"
+              :class="{ 'error': comuneError }"
           >
         </div>
 
@@ -108,9 +130,10 @@
               type="text"
               id="via"
               v-model="via"
-              required
+              @blur="validateVia"
               placeholder="Inserisci via"
               class="form-input"
+              :class="{ 'error': viaError }"
           >
         </div>
 
@@ -132,23 +155,31 @@ import { ref, computed } from 'vue'
 const nome = ref('')
 const cognome = ref('')
 const email = ref('')
+const numTelefono = ref('')
 const password = ref('')
 const confirmPassword = ref('')
 const provincia = ref('')
 const comune = ref('')
 const via = ref('')
 
+
 // Error messages
 const nomeError = ref('')
 const cognomeError = ref('')
 const emailError = ref('')
+const numTelefonoError = ref('')
 const passwordError = ref('')
 const confirmPasswordError = ref('')
+const comuneError = ref('')
+const viaError = ref('')
 
 // Regex patterns
 const nameRegex = /^[A-z,À-ù '-]{2,30}$/
 const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
-const passwordRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/
+const numTelefonoRegex = /^(([+])?39)?\s?((3[0-9][0-9]))(\d{7})$/ // solo numero italiano
+const passwordRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?_&])[A-Za-z\d@$!%*?_&]{6,}$/
+const comuneRegex = /^[a-zA-ZÀ-ÿ'\s-,.]+$/
+const viaRegex =  /^[a-zA-ZÀ-ÿ0-9,\s'-.]+$/
 
 // Validation functions
 const validateNome = () => {
@@ -175,6 +206,14 @@ const validateEmail = () => {
   }
 }
 
+const validateNumTelefono = () => {
+  if (!numTelefonoRegex.test(numTelefono.value)) {
+    numTelefonoError.value = 'Inserisci un numero di telefono valido'
+  } else {
+    numTelefonoError.value = ''
+  }
+}
+
 const validatePassword = () => {
   if (!passwordRegex.test(password.value)) {
     passwordError.value = 'La password deve contenere almeno 6 caratteri, una lettera maiuscola, un numero e un carattere speciale'
@@ -191,16 +230,32 @@ const validateConfirmPassword = () => {
   }
 }
 
+const validateComune = () => {
+  if (!comuneRegex.test(comune.value)) {
+    comuneError.value = 'Il comune può contenere solo lettere, spazi, trattini e virgole'
+  } else {
+    comuneError.value = ''
+  }
+}
+
+const validateVia = () => {
+  if (!viaRegex.test(via.value)) {
+    viaError.value = 'La via può contenere solo lettere, numeri, spazi, trattini, apostrofi e punti'
+  } else {
+    viaError.value = ''
+  }
+}
+
 // Verifica che il form sia valido
 const isFormValid = computed(() => {
   return nameRegex.test(nome.value) &&
       nameRegex.test(cognome.value) &&
       emailRegex.test(email.value) &&
+      numTelefonoRegex.test(numTelefono.value) &&
       passwordRegex.test(password.value) &&
       password.value === confirmPassword.value &&
-      provincia.value.length > 0 &&
-      comune.value.length > 0 &&
-      via.value.length > 0
+      comuneRegex.test(comune.value) &&
+      viaRegex.test(via.value)
 })
 
 const handleSubmit = () => {
@@ -209,6 +264,7 @@ const handleSubmit = () => {
       nome: nome.value,
       cognome: cognome.value,
       email: email.value,
+      numTelefono: numTelefono.value,
       password: password.value,
       provincia: provincia.value,
       comune: comune.value,
@@ -227,6 +283,7 @@ const handleSubmit = () => {
   display: flex;
   justify-content: center;
   align-items: center;
+  margin-top: 10vh;
   min-height: 90vh;
   padding: 20px;
 }
@@ -250,11 +307,14 @@ const handleSubmit = () => {
   border-color: #dc3545;
 }
 
-
 .error-message {
   color: #dc3545;
   font-size: 0.875rem;
   margin-top: 0.25rem;
+}
+
+select.form-input option[disabled] {
+  color: #999;
 }
 
 button:disabled {
