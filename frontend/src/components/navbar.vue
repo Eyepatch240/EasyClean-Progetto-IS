@@ -1,5 +1,5 @@
 <script setup>
-import logo from '@/assets/img/LogoBianco.png'
+import logo from '@/assets/img/logo/LogoBianco.png'
 </script>
 
 <template>
@@ -20,7 +20,7 @@ nav {
   margin: 0;
   padding: 0;
   font-family: Arial, sans-serif;
-  background-color: #3235c8;
+  background-color: #3134d1;
   position: fixed;
   width: 100%;
   top: 0;

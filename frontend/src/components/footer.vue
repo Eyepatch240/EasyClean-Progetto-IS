@@ -34,7 +34,7 @@
       </div>
     </div>
     <div class="footer-logo">
-      <img src="@/assets/img/LogoBianco.png" alt="logo" />
+      <img src="../assets/img/logo/LogoBianco.png" alt="logo" />
     </div>
     <div class="footer-bottom">
       <p>&copy; 2025 PIS-EasyClean</p>

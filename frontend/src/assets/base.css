@@ -2,7 +2,7 @@
 :root {
   --vt-c-white: #ffffff;
   --vt-c-black: #000000;
-  --vt-c-blue: #3235c8; /* Colore blu */
+  --vt-c-blue: #3134d1; /* Colore blu */
 
   --color-background: var(--vt-c-white); /* Sfondo principale */
   --color-text: var(--vt-c-black); /* Colore principale del testo */
