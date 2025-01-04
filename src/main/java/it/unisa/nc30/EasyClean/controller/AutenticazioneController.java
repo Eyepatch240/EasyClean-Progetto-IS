@@ -13,7 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.nio.file.AccessDeniedException;
+import org.springframework.security.access.AccessDeniedException;
 import java.util.List;
 
 @AllArgsConstructor
@@ -132,7 +132,6 @@ public class AutenticazioneController {
      * Elimina un utente specifico tramite il suo ID.
      *
      * @param id ID dell'utente da eliminare.
-     * @param response Oggetto HttpServletResponse per gestire la risposta HTTP.
      * @return ResponseEntity con un messaggio di successo o di errore.
      */
     @DeleteMapping("/users/{id}")

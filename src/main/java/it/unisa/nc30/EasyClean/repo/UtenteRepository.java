@@ -14,6 +14,8 @@ public interface UtenteRepository extends JpaRepository<Utente, Long> {
 
     Optional<Utente> findByEmail(String email);
 
+    Optional<Utente> findById(long id);
+
     @Query("SELECT new it.unisa.nc30.EasyClean.dto.UtenteSummaryDTO(u.id, u.email, u.nome, u.cognome) FROM Utente u")
     List<UtenteSummaryDTO> findAllUtenteSummaries();
 }

@@ -16,8 +16,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.AccessDeniedException;
 
-import java.nio.file.AccessDeniedException;
 import java.util.List;
 
 /**
@@ -38,8 +38,8 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
     /**
      * Costruttore per dependency injection.
      *
-     * @param authManager Gestore dell'autenticazione.
-     * @param jwtService  Servizio per la generazione di token JWT.
+     * @param authManager   Gestore dell'autenticazione.
+     * @param jwtService    Servizio per la generazione di token JWT.
      * @param utenteService Servizio per la gestione degli utenti.
      */
     public AutenticazioneServiceImpl(AuthenticationManager authManager, JWTServiceImpl jwtService, UtenteService utenteService) {
@@ -70,7 +70,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
      * Aggiunge un token JWT come cookie alla risposta HTTP.
      *
      * @param accessoRequest Oggetto contenente le credenziali dell'utente.
-     * @param response Risposta HTTP a cui aggiungere il cookie.
+     * @param response       Risposta HTTP a cui aggiungere il cookie.
      */
     public void attachToken(AccessoRequest accessoRequest, HttpServletResponse response) {
         // Genera il token JWT
@@ -106,7 +106,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
      * @param id ID dell'utente da recuperare.
      * @return L'utente corrispondente all'ID specificato.
      * @throws EntityNotFoundException se nessun utente con l'id inserito è presente nel database.
-     * @throws AccessDeniedException Se l'utente non è autorizzato ad accedere ai dati.
+     * @throws AccessDeniedException   Se l'utente non è autorizzato ad accedere ai dati.
      */
     public Utente getUserData(long id) throws EntityNotFoundException, AccessDeniedException {
         utenteService.existsById(id); //
@@ -119,7 +119,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
      *
      * @param id ID dell'utente da eliminare.
      * @throws EntityNotFoundException se nessun utente con l'id inserito è presente nel database.
-     * @throws AccessDeniedException Se l'utente non è autorizzato a eliminare i dati.
+     * @throws AccessDeniedException   Se l'utente non è autorizzato a eliminare i dati.
      */
     public void deleteUserData(long id) throws EntityNotFoundException, AccessDeniedException {
         utenteService.existsById(id);
@@ -131,9 +131,9 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
      * Aggiorna i dati di un utente specifico.
      *
      * @param utente Oggetto contenente i nuovi dati dell'utente.
-     * @param id ID dell'utente da aggiornare.
+     * @param id     ID dell'utente da aggiornare.
      * @throws EntityNotFoundException se nessun utente con l'id inserito è presente nel database.
-     * @throws AccessDeniedException Se l'utente non è autorizzato ad aggiornare i dati.
+     * @throws AccessDeniedException   Se l'utente non è autorizzato ad aggiornare i dati.
      */
     public void updateUserData(Utente utente, long id) throws EntityNotFoundException, AccessDeniedException {
         utenteService.existsById(id);
@@ -172,5 +172,47 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
             throw new AccessDeniedException("Non sei autorizzato ad accedere ai dati di questo utente.");
         }
     }
+//TODO: possibilità di unire checkUserAuthorization e getAuthorizedUser, non lo faccio perchè non ho capito al meglio il funzionamento id checkUserAuthorization, se quello sotto non serve, cancellare
+
+@Override
+    public Utente getAuthorizedUser() throws AccessDeniedException {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+
+        if (authentication == null || authentication.getPrincipal() == null) {
+            throw new AccessDeniedException("Utente non autenticato.");
+        }
+
+        UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
+        return utenteService.getUtenteById(userPrincipal.getUserID());
+    }
+
+    @Override
+    public long   getAuthorizedUserId() throws AccessDeniedException {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+
+        if (authentication == null || authentication.getPrincipal() == null) {
+            throw new AccessDeniedException("Utente non autenticato.");
+        }
+
+        UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
+        return userPrincipal.getUserID();
+    }
+
+    @Override
+    public String   getAuthorizedUserEmail() throws AccessDeniedException {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+
+        if (authentication == null || authentication.getPrincipal() == null) {
+            throw new AccessDeniedException("Utente non autenticato.");
+        }
+
+        UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
+
+        return userPrincipal.getUsername();
+    }
+
 
 }

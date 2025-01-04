@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import lombok.*;
+import org.hibernate.validator.constraints.Range;
 
 @Entity
 @Data
@@ -18,10 +19,12 @@ public class Feedback {
     private long id;
 
     @Column(nullable = false)
-    @Min(1) @Max(5)
+    @Min(1)
+    @Max(5)
+    //@Range(min = 1, max = 5)
     private int numStelle;
-    @Column(nullable = false)
-    String descrizione;
+    @Column(nullable = false)//TODO: potrebbe anche non commentare, no???
+    private String descrizione;
 
     @OneToOne
     private Prenotazione prenotazione;
