@@ -1,5 +1,6 @@
 package it.unisa.nc30.EasyClean.dto;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
 
 /**
@@ -7,6 +8,7 @@ import lombok.Data;
  * Questo DTO è particolarmente utile in contesti in cui non è necessario trasportare tutti i dati dell'utente,
  * ad esempio quando un amministratore desidera visualizzare la lista di utenti iscritti alla piattaforma.
  */
+@AllArgsConstructor
 @Data
 public class UtenteSummaryDTO {
 

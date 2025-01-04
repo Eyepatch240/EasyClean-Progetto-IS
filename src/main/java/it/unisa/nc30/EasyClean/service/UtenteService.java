@@ -1,5 +1,6 @@
 package it.unisa.nc30.EasyClean.service;
 
+import it.unisa.nc30.EasyClean.dto.UtenteSummaryDTO;
 import it.unisa.nc30.EasyClean.model.Utente;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +24,8 @@ public interface UtenteService {
 
     // Recupera una lista di tutti gli utenti presenti nel sistema.
     public List<Utente> getAllUtenti();
+
+    public List<UtenteSummaryDTO> getAllUtenteSummaries();
 
     // Aggiorna le informazioni di un utente esistente. L'operazione è transazionale.
     @Transactional

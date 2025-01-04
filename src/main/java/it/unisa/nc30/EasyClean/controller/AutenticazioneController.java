@@ -136,7 +136,7 @@ public class AutenticazioneController {
      * @return ResponseEntity con un messaggio di successo o di errore.
      */
     @DeleteMapping("/users/{id}")
-    public ResponseEntity<String> deleteUser(@PathVariable long id, HttpServletResponse response) {
+    public ResponseEntity<String> deleteUser(@PathVariable long id) {
         try {
             // Tenta di eliminare i dati dell'utente
             service.deleteUserData(id);
@@ -165,7 +165,7 @@ public class AutenticazioneController {
     public ResponseEntity<List<UtenteSummaryDTO>> getAllUsers() {
         try {
             // Recupera l'elenco dei riepiloghi degli utenti dal servizio
-            List<UtenteSummaryDTO> userSummaries = service.getAllUsers();
+            List<UtenteSummaryDTO> userSummaries = service.getAllUserSummaries();
 
             // Restituisce l'elenco con uno status 200 OK
             return ResponseEntity.ok(userSummaries);

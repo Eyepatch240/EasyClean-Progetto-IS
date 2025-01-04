@@ -1,5 +1,6 @@
 package it.unisa.nc30.EasyClean.service;
 
+import it.unisa.nc30.EasyClean.dto.UtenteSummaryDTO;
 import it.unisa.nc30.EasyClean.model.Utente;
 import it.unisa.nc30.EasyClean.repo.UtenteRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -57,6 +58,8 @@ public class UtenteServiceImpl implements UtenteService {
     public List<Utente> getAllUtenti() {
         return repo.findAll();
     }
+
+    public List<UtenteSummaryDTO> getAllUtenteSummaries() {return repo.findAllUtenteSummaries();}
 
     /**
      * Aggiorna i dati di un utente esistente nel database.

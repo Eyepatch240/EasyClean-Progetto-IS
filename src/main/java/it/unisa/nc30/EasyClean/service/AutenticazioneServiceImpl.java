@@ -147,13 +147,8 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
      *
      * @return Una lista di oggetti UtenteSummaryDTO contenenti informazioni riassuntive sugli utenti.
      */
-    public List<UtenteSummaryDTO> getAllUsers() {
-        List<Utente> utenti = utenteService.getAllUtenti();
-        List<UtenteSummaryDTO> utenteSummaries = new java.util.ArrayList<>(List.of());
-        for(Utente utente : utenti) {
-            utenteSummaries.add(mapToUtenteSummaryDTO(utente));
-        }
-        return utenteSummaries;
+    public List<UtenteSummaryDTO> getAllUserSummaries() {
+        return utenteService.getAllUtenteSummaries();
     }
 
     /**
@@ -178,18 +173,4 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
         }
     }
 
-    /**
-     * Mappa un oggetto Utente in un oggetto UtenteSummaryDTO.
-     *
-     * @param utente Oggetto Utente da mappare.
-     * @return Un oggetto UtenteSummaryDTO contenente informazioni riassuntive sull'utente.
-     */
-    private UtenteSummaryDTO mapToUtenteSummaryDTO(Utente utente) {
-        UtenteSummaryDTO summary = new UtenteSummaryDTO();
-        summary.setId(utente.getId());
-        summary.setEmail(utente.getEmail());
-        summary.setNome(utente.getNome());
-        summary.setCognome(utente.getCognome());
-        return summary;
-    }
 }

@@ -71,6 +71,6 @@ public interface AutenticazioneService {
      *
      * @return Una lista di oggetti {@link UtenteSummaryDTO} contenenti i dati riassuntivi degli utenti.
      */
-    public List<UtenteSummaryDTO> getAllUsers();
+    public List<UtenteSummaryDTO> getAllUserSummaries();
 
 }
