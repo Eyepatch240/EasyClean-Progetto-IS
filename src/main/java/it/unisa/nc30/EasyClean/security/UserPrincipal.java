@@ -65,6 +65,8 @@ public class UserPrincipal implements UserDetails {
                 .anyMatch(auth -> auth.getAuthority().equals(role));
     }
 
+    public Utente getUtente() {return utente;}
+
     /**
      * Indica se l'account dell'utente è scaduto.
      *

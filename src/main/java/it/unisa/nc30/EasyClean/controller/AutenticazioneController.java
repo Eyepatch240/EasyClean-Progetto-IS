@@ -1,10 +1,10 @@
 package it.unisa.nc30.EasyClean.controller;
 
 import it.unisa.nc30.EasyClean.dto.AccessoRequest;
+import it.unisa.nc30.EasyClean.dto.UtenteFormRequest;
+import it.unisa.nc30.EasyClean.dto.UtenteProfileDTO;
 import it.unisa.nc30.EasyClean.dto.UtenteSummaryDTO;
-import it.unisa.nc30.EasyClean.model.Utente;
 import it.unisa.nc30.EasyClean.service.AutenticazioneServiceImpl;
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -13,7 +13,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import org.springframework.security.access.AccessDeniedException;
 import java.util.List;
 
 @AllArgsConstructor
@@ -24,7 +23,7 @@ public class AutenticazioneController {
 
     /**
      * Gestisce la richiesta di login.
-     * Verifica le credenziali fornite e, se valide, allega un token alla risposta, salvato come cookie.
+     * Verifica le credenziali fornite e, se valide, allega un token alla risposta come cookie.
      *
      * @param accessoRequest Oggetto contenente le credenziali di accesso.
      * @param response Oggetto HttpServletResponse per gestire la risposta HTTP.
@@ -60,117 +59,167 @@ public class AutenticazioneController {
     public ResponseEntity<String> logout(HttpServletResponse response) {
         try {
             // Tenta di eseguire il logout
-        service.logout(response);
+            service.logout(response);
 
             // Restituisce una risposta 200 OK con un messaggio di successo
-        return ResponseEntity
-                .status(HttpStatus.OK)
-                .body("Logout avvenuto con successo");
+            return ResponseEntity
+                    .status(HttpStatus.OK)
+                    .body("Logout avvenuto con successo");
         } catch (Exception e) {
             // Gestisce errori imprevisti durante il logout
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Si è verificato un errore durante il logout: " + e.getMessage());
-    }
+        }
     }
 
     /**
-     * Recupera i dati di un utente specifico tramite il suo ID.
+     * Recupera i dati dell'utente autenticato.
      *
-     * @param id ID dell'utente da recuperare.
      * @return ResponseEntity con i dati dell'utente o un messaggio di errore.
      */
-    @GetMapping("/users/{id}")
-    public ResponseEntity<?> getUser(@PathVariable long id) {
+    @GetMapping("/users/me")
+    public ResponseEntity<?> getAuthenticatedUser() {
         try {
-            // Recupera i dati dell'utente
-            Utente utente = service.getUserData(id);
+            // Recupera i dati dell'utente autenticato
+            UtenteProfileDTO utenteProfileDTO = service.getUser();
 
-            // Restituisce i dati dell'utente come JSON con uno status 200 OK
-            return ResponseEntity.ok(utente);
-        } catch (AccessDeniedException e) {
-            // Gestisce l'accesso non autorizzato
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+            // Restituisce i dati con uno status 200 OK
+            return ResponseEntity.ok(utenteProfileDTO);
         } catch (Exception e) {
-            // Gestisce altre eccezioni (ad esempio, utente non trovato, errore interno del server)
+            // Gestisce errori imprevisti
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
 
     /**
-     * Aggiorna i dati di un utente specifico tramite il suo ID.
+     * Aggiorna i dati dell'utente autenticato.
      *
-     * @param utente Oggetto Utente contenente i nuovi dati.
-     * @param id ID dell'utente da aggiornare.
+     * @param request Oggetto contenente i nuovi dati dell'utente.
      * @return ResponseEntity con un messaggio di successo o di errore.
      */
-    @PutMapping("/users/{id}")
-    public ResponseEntity<String> updateUser(@RequestBody Utente utente, @PathVariable long id) {
+    @PutMapping("/users/me")
+    public ResponseEntity<String> updateAuthenticatedUser(@Valid @RequestBody UtenteFormRequest request) {
         try {
-            // Tenta di aggiornare i dati dell'utente
-            service.updateUserData(utente, id);
+            // Aggiorna i dati dell'utente autenticato
+            service.updateUser(request);
 
-            // Restituisce una risposta 200 OK con un messaggio di successo
-            return ResponseEntity.ok("Utente con l'id " + id + " aggiornato con successo.");
-        } catch (AccessDeniedException e) {
-            // Gestisce l'accesso non autorizzato
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
-        } catch (EntityNotFoundException e) {
-            // Gestisce il caso in cui l'utente non viene trovato
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        } catch (IllegalArgumentException e) {
-            // Gestisce input non validi (ad esempio, utente nullo o ID non valido)
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+            // Restituisce uno status 204 No Content
+            return ResponseEntity
+                    .status(HttpStatus.NO_CONTENT)
+                    .body("");
         } catch (Exception e) {
-            // Gestisce altri errori imprevisti
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Si e' verificato un errore provando ad aggiornare l'utente: " + e.getMessage());
+            // Gestisce errori imprevisti
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
 
     /**
-     * Elimina un utente specifico tramite il suo ID.
+     * Elimina l'utente autenticato.
+     *
+     * @return ResponseEntity con un messaggio di successo o di errore.
+     */
+    @DeleteMapping("/users/me")
+    public ResponseEntity<String> deleteAuthenticatedUser() {
+        try {
+            // Elimina l'utente autenticato
+            service.deleteUser();
+
+            // Restituisce uno status 204 No Content
+            return ResponseEntity
+                    .status(HttpStatus.NO_CONTENT)
+                    .body("");
+        } catch (Exception e) {
+            // Gestisce errori imprevisti
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
+    }
+
+    /**
+     * Recupera i dati di un utente specifico (solo per amministratori).
+     *
+     * @param id ID dell'utente da recuperare.
+     * @return ResponseEntity con i dati dell'utente o un messaggio di errore.
+     */
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    @GetMapping("/users/{id}")
+    public ResponseEntity<?> getUser(@PathVariable long id) {
+        try {
+            // Recupera i dati dell'utente specificato
+            UtenteProfileDTO utenteProfileDTO = service.getUser(id);
+
+            // Restituisce i dati con uno status 200 OK
+            return ResponseEntity.ok(utenteProfileDTO);
+        } catch (Exception e) {
+            // Gestisce errori imprevisti
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
+    }
+
+    /**
+     * Aggiorna i dati di un utente specifico (solo per amministratori).
+     *
+     * @param request Oggetto contenente i nuovi dati dell'utente.
+     * @param id ID dell'utente da aggiornare.
+     * @return ResponseEntity con un messaggio di successo o di errore.
+     */
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    @PutMapping("/users/{id}")
+    public ResponseEntity<String> updateUser(@Valid @RequestBody UtenteFormRequest request, @PathVariable long id) {
+        try {
+            // Aggiorna i dati dell'utente specificato
+            service.updateUser(request, id);
+
+            // Restituisce uno status 204 No Content con un messaggio di successo
+            return ResponseEntity
+                    .status(HttpStatus.NO_CONTENT)
+                    .body("Dati aggiornati con successo.");
+        } catch (Exception e) {
+            // Gestisce errori imprevisti
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
+    }
+
+    /**
+     * Elimina un utente specifico (solo per amministratori).
      *
      * @param id ID dell'utente da eliminare.
      * @return ResponseEntity con un messaggio di successo o di errore.
      */
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     @DeleteMapping("/users/{id}")
     public ResponseEntity<String> deleteUser(@PathVariable long id) {
         try {
-            // Tenta di eliminare i dati dell'utente
-            service.deleteUserData(id);
+            // Elimina l'utente specificato
+            service.deleteUser(id);
 
-            // Restituisce una risposta 200 OK con un messaggio di successo
-            return ResponseEntity.ok("Utente con l'id  " + id + " eliminato con successo");
-        } catch (AccessDeniedException e) {
-            // Gestisce l'accesso non autorizzato
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
-        } catch (EntityNotFoundException e) {
-            // Gestisce il caso in cui l'utente non viene trovato
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+            // Restituisce uno status 204 No Content con un messaggio di successo
+            return ResponseEntity
+                    .status(HttpStatus.NO_CONTENT)
+                    .body("Eliminazione avvenuta con successo.");
         } catch (Exception e) {
-            // Gestisce altri errori imprevisti
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Si e' verificato un errore provando ad eliminare l'utente: " + e.getMessage());
+            // Gestisce errori imprevisti
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
 
     /**
      * Recupera un elenco di tutti gli utenti (solo per amministratori).
      *
-     * @return ResponseEntity con l'elenco degli utenti, o un messaggio di errore.
+     * @return ResponseEntity con l'elenco degli utenti o un messaggio di errore.
      */
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     @GetMapping("/users/all")
-    public ResponseEntity<List<UtenteSummaryDTO>> getAllUsers() {
+    public ResponseEntity<?> getAllUsers() {
         try {
-            // Recupera l'elenco dei riepiloghi degli utenti dal servizio
+            // Recupera l'elenco dei riepiloghi degli utenti
             List<UtenteSummaryDTO> userSummaries = service.getAllUserSummaries();
 
             // Restituisce l'elenco con uno status 200 OK
             return ResponseEntity.ok(userSummaries);
         } catch (Exception e) {
             // Gestisce errori imprevisti
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
     }
 }

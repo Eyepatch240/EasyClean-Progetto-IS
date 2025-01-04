@@ -1,20 +1,14 @@
 package it.unisa.nc30.EasyClean.controller;
 
-import it.unisa.nc30.EasyClean.dto.RegistrazioneRequest;
+import it.unisa.nc30.EasyClean.dto.UtenteFormRequest;
 import it.unisa.nc30.EasyClean.service.RegistrazioneServiceImpl;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-/**
- * Controller per la gestione delle richieste di registrazione degli utenti.
- * Espone un endpoint per la registrazione di un nuovo utente.
- */
+
 @AllArgsConstructor
 @RestController
 @RequestMapping("/signup")
@@ -29,7 +23,7 @@ public class RegistrazioneController {
      * @return ResponseEntity con messaggio e status sulla base dell'esito della richiesta.
      */
     @PostMapping
-    public ResponseEntity<String> registrazione(@Valid @RequestBody RegistrazioneRequest request) {
+    public ResponseEntity<String> registrazione(@Valid @RequestBody UtenteFormRequest request) {
         try {
         // Chiama il servizio per registrare l'utente
         service.registrazioneUtente(request);
@@ -50,5 +44,4 @@ public class RegistrazioneController {
                     .body("Si è verificato un errore durante la registrazione: " + e.getMessage());
     }
     }
-
 }

@@ -1,15 +1,11 @@
 package it.unisa.nc30.EasyClean.service;
 
 import it.unisa.nc30.EasyClean.dto.AccessoRequest;
+import it.unisa.nc30.EasyClean.dto.UtenteFormRequest;
+import it.unisa.nc30.EasyClean.dto.UtenteProfileDTO;
 import it.unisa.nc30.EasyClean.dto.UtenteSummaryDTO;
-import it.unisa.nc30.EasyClean.model.Utente;
-import it.unisa.nc30.EasyClean.security.UserPrincipal;
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 
-import java.nio.file.AccessDeniedException;
 import java.util.List;
 
 /**
@@ -28,7 +24,7 @@ public interface AutenticazioneService {
     /**
      * Allega un token JWT come cookie alla risposta HTTP in caso di autenticazione riuscita.
      *
-     * @param request  Oggetto {@link AccessoRequest} contenente l'email e la password dell'utente.
+     * @param request Oggetto {@link AccessoRequest} contenente l'email e la password dell'utente.
      * @param response Oggetto {@link HttpServletResponse} a cui allegare il token.
      */
     public void attachToken(AccessoRequest request, HttpServletResponse response);
@@ -41,33 +37,46 @@ public interface AutenticazioneService {
     public void logout(HttpServletResponse response);
 
     /**
-     * Recupera i dati di un utente specifico.
+     * Recupera il profilo dell'utente attualmente autenticato.
      *
-     * @param id Identificativo univoco dell'utente.
-     * @return Oggetto {@link Utente} contenente i dati dell'utente.
-     * @throws EntityNotFoundException se nessun utente con l'id inserito è trovato.
-     * @throws AccessDeniedException   Se l'accesso ai dati è negato.
+     * @return Un oggetto {@link UtenteProfileDTO} contenente i dettagli del profilo dell'utente.
      */
-    public Utente getUserData(long id) throws EntityNotFoundException, AccessDeniedException;
+    public UtenteProfileDTO getUser();
 
     /**
-     * Elimina i dati di un utente specifico.
+     * Recupera il profilo di un utente specifico tramite il suo ID.
      *
-     * @param id Identificativo univoco dell'utente.
-     * @throws EntityNotFoundException se nessun utente con l'id inserito è trovato.
-     * @throws AccessDeniedException   Se l'accesso ai dati è negato.
+     * @param id L'ID dell'utente di cui si desidera ottenere il profilo.
+     * @return Un oggetto {@link UtenteProfileDTO} contenente i dettagli del profilo dell'utente.
      */
-    public void deleteUserData(long id) throws EntityNotFoundException, AccessDeniedException;
+    public UtenteProfileDTO getUser(long id);
 
     /**
-     * Aggiorna i dati di un utente specifico.
+     * Aggiorna i dati dell'utente attualmente autenticato.
      *
-     * @param utente Oggetto {@link Utente} contenente i nuovi dati dell'utente.
-     * @param id     Identificativo univoco dell'utente.
-     * @throws EntityNotFoundException se nessun utente con l'id inserito è trovato.
-     * @throws AccessDeniedException   Se l'accesso ai dati è negato.
+     * @param request Oggetto {@link UtenteFormRequest} contenente i nuovi dati dell'utente.
      */
-    public void updateUserData(Utente utente, long id) throws EntityNotFoundException, AccessDeniedException;
+    public void updateUser(UtenteFormRequest request);
+
+    /**
+     * Aggiorna i dati di un utente specifico tramite il suo ID.
+     *
+     * @param request Oggetto {@link UtenteFormRequest} contenente i nuovi dati dell'utente.
+     * @param id L'ID dell'utente da aggiornare.
+     */
+    public void updateUser(UtenteFormRequest request, long id);
+
+    /**
+     * Elimina l'utente attualmente autenticato.
+     */
+    public void deleteUser();
+
+    /**
+     * Elimina un utente specifico tramite il suo ID.
+     *
+     * @param id L'ID dell'utente da eliminare.
+     */
+    public void deleteUser(long id);
 
     /**
      * Recupera un elenco di tutti gli utenti registrati.
@@ -76,28 +85,4 @@ public interface AutenticazioneService {
      */
     public List<UtenteSummaryDTO> getAllUserSummaries();
 
-
-    /**
-     * Recupera  l'utente loggato.
-     *
-     * @return Utente loggato.
-     * @throws org.springframework.security.access.AccessDeniedException Se l'utente non è autorizzato.
-     */
-    Utente getAuthorizedUser();
-
-    /**
-     * Recupera  ld dell'utente loggato.
-     *
-     * @return Utente loggato Id.
-     * @throws org.springframework.security.access.AccessDeniedException Se l'utente non è autorizzato.
-     */
-    long getAuthorizedUserId();
-
-    /**
-     * Recupera Email dell'utente loggato.
-     *
-     * @return Utente loggato Email.
-     * @throws org.springframework.security.access.AccessDeniedException Se l'utente non è autorizzato.
-     */
-    String getAuthorizedUserEmail();
 }

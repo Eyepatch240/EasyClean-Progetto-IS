@@ -1,6 +1,6 @@
 package it.unisa.nc30.EasyClean.service;
 
-import it.unisa.nc30.EasyClean.dto.RegistrazioneRequest;
+import it.unisa.nc30.EasyClean.dto.UtenteFormRequest;
 import it.unisa.nc30.EasyClean.exception.PasswordMismatchException;
 import it.unisa.nc30.EasyClean.exception.UserAlreadyRegisteredException;
 import it.unisa.nc30.EasyClean.model.Indirizzo;
@@ -8,6 +8,7 @@ import it.unisa.nc30.EasyClean.model.Utente;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 /**
  * Implementazione del servizio di registrazione utente.
@@ -46,7 +47,9 @@ public class RegistrazioneServiceImpl implements RegistrazioneService {
      * @throws UserAlreadyRegisteredException Se l'email è già registrata.
      */
     @Transactional
-    public void registrazioneUtente(RegistrazioneRequest request) {
+    public void registrazioneUtente(UtenteFormRequest request) {
+
+        validateRequest(request);
 
         if(!request.getPassword().equals(request.getRepeatPassword())) {
             throw new PasswordMismatchException();
@@ -71,7 +74,7 @@ public class RegistrazioneServiceImpl implements RegistrazioneService {
      * @param request DTO contenente i dati di registrazione.
      * @return Oggetto Utente mappato.
      */
-    private Utente mapToUtente(RegistrazioneRequest request) {
+    private Utente mapToUtente(UtenteFormRequest request) {
 
         Utente utente = new Utente();
         utente.setNome(request.getNome());
@@ -91,7 +94,7 @@ public class RegistrazioneServiceImpl implements RegistrazioneService {
      * @param request DTO contenente i dati di registrazione.
      * @return Oggetto Indirizzo mappato.
      */
-    private Indirizzo mapToIndirizzo(RegistrazioneRequest request) {
+    private Indirizzo mapToIndirizzo(UtenteFormRequest request) {
 
         Indirizzo indirizzo = new Indirizzo();
         indirizzo.setProvincia(request.getProvincia());
@@ -101,4 +104,34 @@ public class RegistrazioneServiceImpl implements RegistrazioneService {
         return indirizzo;
     }
 
+    /**
+     * Valida la richiesta di registrazione per assicurarsi che tutti i campi obbligatori siano presenti e non vuoti.
+     *
+     * @param request DTO contenente i dati di registrazione.
+     * @throws IllegalArgumentException Se un campo obbligatorio è vuoto o nullo.
+     */
+    private void validateRequest(UtenteFormRequest request) {
+        if (!StringUtils.hasText(request.getNome())) {
+            throw new IllegalArgumentException("Il nome è obbligatorio");
+        }
+        if (!StringUtils.hasText(request.getCognome())) {
+            throw new IllegalArgumentException("Il cognome è obbligatorio");
+        }
+        if (!StringUtils.hasText(request.getEmail())) {
+            throw new IllegalArgumentException("L'email è obbligatoria");
+        }
+        if (!StringUtils.hasText(request.getPassword())) {
+            throw new IllegalArgumentException("La password è obbligatoria");
+        }
+        if (!StringUtils.hasText(request.getRepeatPassword())) {
+            throw new IllegalArgumentException("La ripetizione della password è obbligatoria");
+        }
+        if (request.getProvincia() == null) {
+            throw new IllegalArgumentException("La provincia è obbligatoria");
+        }
+        if ((StringUtils.hasText(request.getCitta()) && !StringUtils.hasText(request.getVia())) ||
+            (!StringUtils.hasText(request.getCitta()) && StringUtils.hasText(request.getVia()))) {
+            throw new IllegalArgumentException("Se viene inserita la città, deve essere inserita anche la via, e viceversa.");
+        }
+    }
 }

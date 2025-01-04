@@ -51,7 +51,8 @@ public class SecurityConfig {
         http
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(request -> request
-                .requestMatchers("/signup", "/login").anonymous() // Only allow unauthenticated users
+                .requestMatchers("/signup").anonymous() // Only allow unauthenticated users for signup
+                .requestMatchers("/login").permitAll() // Allow anyone (authenticated or not) to access login
                 .anyRequest().authenticated() // All other requests require authentication
             )
             .sessionManagement(session ->

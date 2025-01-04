@@ -1,6 +1,7 @@
 package it.unisa.nc30.EasyClean.service;
 
 import it.unisa.nc30.EasyClean.dto.UtenteSummaryDTO;
+import it.unisa.nc30.EasyClean.model.Indirizzo;
 import it.unisa.nc30.EasyClean.model.Utente;
 import it.unisa.nc30.EasyClean.repo.UtenteRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -84,22 +85,33 @@ public class UtenteServiceImpl implements UtenteService {
                     .filter(cognome -> !cognome.isBlank())
                     .ifPresent(existingUser::setCognome);
 
-            Optional.ofNullable(utente.getEmail())
-                    .filter(email -> !email.isBlank())
-                    .ifPresent(existingUser::setEmail);
-
             Optional.ofNullable(utente.getPassword())
                     .filter(password -> !password.isBlank())
-                    .ifPresent(password -> existingUser.setPassword(passwordEncoder.encode(password)));
+                    .ifPresent(existingUser::setPassword);
 
             Optional.ofNullable(utente.getCellulare())
                     .filter(cellulare -> !cellulare.isBlank())
                     .ifPresent(existingUser::setCellulare);
 
-            // Aggiorna il campo indirizzo se fornito
-            Optional.ofNullable(utente.getIndirizzo())
-                    .ifPresent(existingUser::setIndirizzo);
+        // Aggiorna il campo indirizzo se fornito
+             Optional.ofNullable(utente.getIndirizzo())
+                .ifPresent(newIndirizzo -> {
+                    Indirizzo existingIndirizzo = existingUser.getIndirizzo();
 
+                    // Update via only if provided
+                    Optional.ofNullable(newIndirizzo.getVia())
+                            .filter(via -> !via.isBlank())
+                            .ifPresent(existingIndirizzo::setVia);
+
+                    // Update citta only if provided
+                    Optional.ofNullable(newIndirizzo.getCitta())
+                            .filter(citta -> !citta.isBlank())
+                            .ifPresent(existingIndirizzo::setCitta);
+
+                    // Update provincia only if provided
+                    Optional.ofNullable(newIndirizzo.getProvincia())
+                            .ifPresent(existingIndirizzo::setProvincia);
+                });
         }, () -> {
             throw new EntityNotFoundException("Utente con ID " + utente.getId() + " non trovato");
         });

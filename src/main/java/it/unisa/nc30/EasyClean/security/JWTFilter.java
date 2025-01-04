@@ -48,6 +48,12 @@ public class JWTFilter extends OncePerRequestFilter {
                                     FilterChain filterChain) throws ServletException, IOException {
         logger.debug("Processing request for JWT validation");
 
+        // Skip JWT validation for the login endpoint
+        if ("/login".equals(request.getRequestURI())) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String token = null;
         String email = null;
 
