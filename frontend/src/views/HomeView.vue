@@ -1,4 +1,5 @@
 <script setup>
+  import CarouselComponent from '@/components/carousel.vue';
   import prenotazioneImg from '@/assets/img/HomeImg1.png'
   import comeFunzionaImg from '@/assets/img/HomeImg2.png'
   import intermezzo from '@/assets/img/HomeImg3.png'
@@ -7,7 +8,7 @@
 <template>
   <div class="container">
     <div class="prenotazione-container">
-      <h2 class="prenotazioneTitle">Prenota ora la tua pulizia facile!</h2>
+      <h2 class="prenotazioneTitle">Pulizia facile, prenotazione veloce!</h2>
       <img :src="prenotazioneImg" alt="prenotazione" class="prenotazione-img" >
       <div class="prenotazione-button"><router-link to="/prenotazione" class="home-link">Prenota</router-link></div>
     </div>
@@ -25,8 +26,11 @@
     </div>
 
 
-    <div class="areeOperative">
-      <h3 class="areeOperativeTitle">Il nostro servizio è attualmente disponibile nelle seguenti città:</h3>
+    <div class="areeOperative-container">
+      <h3 class="areeOperativeTitle">Dove operiamo?</h3>
+      <div class="carousel-wrapper">
+        <CarouselComponent />
+      </div>
     </div>
 
   </div>
@@ -50,15 +54,15 @@
   color: #060729;
   font-size: 4vw;
   position: absolute;
-  transform: translate(20%, 50%);
+  transform: translate(22.5%, 50%);
 }
 
 .prenotazione-button {
   position: absolute;
   background: #060729;
   border-radius: 20px;
-  top: 60%; /* Posizione verticale al centro */
-  left: 33.2%; /* Posizione orizzontale al centro */
+  top: 59%;
+  left: 33.2%;
   transform: translate(-50%, -50%);
   padding: 0.5vw 3vw;
   font-size: 1.5vw;
@@ -132,11 +136,22 @@ h2, h3{
   height: auto;
 }
 
+.areeOperative-container {
+  text-align: center;
+  width: 100%;
+  margin: 0 auto;
+}
+
 .areeOperativeTitle {
   color: #060729;
   font-size: 2.5vw;
-  position: absolute;
-  transform: translate(10%, 50%);
+  margin-bottom: 20px;
+  transform: translate(-27%, 20%);
+}
+
+.carousel-wrapper {
+  width: 80%;
+  margin: 7vh auto;
 }
 
 </style>
