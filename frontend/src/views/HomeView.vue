@@ -3,6 +3,7 @@
   import prenotazioneImg from '@/assets/img/HomeImg1.png'
   import comeFunzionaImg from '@/assets/img/HomeImg2.png'
   import intermezzo from '@/assets/img/HomeImg3.png'
+  import workWithUsImg from '@/assets/img/HomeImg4.png'
 </script>
 
 <template>
@@ -22,7 +23,7 @@
     </div>
 
     <div class="intermezzo-container">
-      <img :src="intermezzo" alt="come funziona" class="intermezzo-img">
+      <img :src="intermezzo" alt=" " class="intermezzo-img">
     </div>
 
 
@@ -33,6 +34,14 @@
       </div>
     </div>
 
+    <div class="workWithUs-container">
+
+      <h3 class="workWithUsTitle">Vuole diventare un EasyCleaner?</h3>
+      <!--<p class="wprkWithUsDescription">Vuole entrare a far parte del nostro team di addetti esperti alle pulizie? Compili il form in pochi minuti</p>-->
+      <div class="workWithUs-button"><router-link to="/careers" class="home-link">Compili il form</router-link></div>
+      <img :src="workWithUsImg" alt="workwithus" class="workWithUs-img">
+    </div>
+
   </div>
 </template>
 
@@ -40,12 +49,14 @@
 @import "@/assets/base.css";
 
 .prenotazione-container {
+
   position: relative;
   width: 100%;
 }
 
  .prenotazione-img {
    width: 100%;
+   margin-top: 8vh;
    height: auto;
    display: block;
  }
@@ -54,17 +65,17 @@
   color: #060729;
   font-size: 4vw;
   position: absolute;
-  transform: translate(22.5%, 50%);
+  transform: translate(22.5%, -20%);
 }
 
 .prenotazione-button {
   position: absolute;
   background: #060729;
   border-radius: 20px;
-  top: 59%;
-  left: 33.2%;
+  top: 50%;
+  left: 50%;
   transform: translate(-50%, -50%);
-  padding: 0.5vw 3vw;
+  padding: 0.8vw 3.3vw;
   font-size: 1.5vw;
 }
 
@@ -75,12 +86,11 @@
   font-style: normal;
 }
 
- .prenotazione-button a {
+.prenotazione-button a {
    color: white;
    font-family: "Codec Pro ExtraBold",serif;
    text-decoration: none;
-   transition: transform 0.2s ease-in-out;
- }
+}
 
 .prenotazione-button a:hover {
   transform: scale(1.1);
@@ -89,7 +99,6 @@
 h2, h3{
   font-family: "Codec Pro ExtraBold",serif;
 }
-
 
 .comeFunzionaTitle{
   color: white;
@@ -154,4 +163,40 @@ h2, h3{
   margin: 7vh auto;
 }
 
+.workWithUs-container{
+  text-align: center;
+  width: 100%;
+  margin: 0 auto;
+  padding-top: 8vh;
+}
+
+.workWithUsTitle {
+  color: #060729;
+  font-size: 2.5vw;
+  transform: translate(-16.7%, 20%);
+}
+
+.workWithUs-button{
+  position: absolute;
+  background: #060729;
+  border-radius: 20px;
+
+  left: 32%;
+  transform: translate(50%, 220%);
+  padding: 0.8vw 3.3vw;
+  font-size: 1.5vw;
+}
+
+.workWithUs-button a {
+  color: white;
+  font-family: "Codec Pro ExtraBold",serif;
+  text-decoration: none;
+}
+
+.workWithUs-img {
+  width: 100%;
+  margin-top: 8vh;
+  height: auto;
+  display: block;
+}
 </style>
