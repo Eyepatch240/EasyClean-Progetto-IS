@@ -11,11 +11,27 @@ import java.util.Optional;
 
 @Repository
 public interface UtenteRepository extends JpaRepository<Utente, Long> {
+/**
+ * Trova un utente per email.
+ *
+ * @param email l'email dell'utente da trovare
+ * @return un Optional contenente l'utente se trovato, altrimenti un Optional vuoto
+ */
+Optional<Utente> findByEmail(String email);
 
-    Optional<Utente> findByEmail(String email);
+/**
+ * Trova un utente per ID.
+ *
+ * @param id l'ID dell'utente da trovare
+ * @return un Optional contenente l'utente se trovato, altrimenti un Optional vuoto
+ */
+Optional<Utente> findById(long id);
 
-    Optional<Utente> findById(long id);
-
-    @Query("SELECT new it.unisa.nc30.EasyClean.dto.UtenteSummaryDTO(u.id, u.email, u.nome, u.cognome) FROM Utente u")
-    List<UtenteSummaryDTO> findAllUtenteSummaries();
+/**
+ * Recupera un riepilogo di tutti gli utenti.
+ *
+ * @return una lista di oggetti UtenteSummaryDTO contenenti i dettagli di riepilogo di tutti gli utenti
+ */
+@Query("SELECT new it.unisa.nc30.EasyClean.dto.UtenteSummaryDTO(u.id, u.email, u.nome, u.cognome) FROM Utente u")
+List<UtenteSummaryDTO> findAllUtenteSummaries();
 }

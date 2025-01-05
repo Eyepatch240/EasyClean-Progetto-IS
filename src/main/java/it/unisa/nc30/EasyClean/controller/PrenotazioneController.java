@@ -12,6 +12,8 @@ import java.util.List;
 
 @AllArgsConstructor
 @RestController
+@RequestMapping("/prenotazione")
+
 public class PrenotazioneController {
 
     //TODO: capire se impedire all'utente che non potrebbe avere accesso a quella prenotazione, in quel caso tocca fare un altro service che usa questo service e scarporare un minimo di cose
@@ -23,7 +25,7 @@ public class PrenotazioneController {
      * @param prenotazioneRequest l'oggetto contenente i dettagli della prenotazione da creare
      * @return una risposta HTTP 200 OK se la prenotazione è stata creata con successo
      */
-    @PostMapping("/prenotazione")
+    @PostMapping
     public ResponseEntity<Void> creaPrenotazione(@RequestBody PrenotazioneRequest prenotazioneRequest) {
         prenotazioneService.creazionePrenotazione(prenotazioneRequest);
         return ResponseEntity.ok().build();
@@ -34,7 +36,7 @@ public class PrenotazioneController {
      *
      * @return una lista di oggetti PrenotazioneRequest contenenti i dettagli delle prenotazioni dell'utente
      */
-    @GetMapping("/prenotazione")
+    @GetMapping
     public ResponseEntity<List<PrenotazioneRequest>> visualizzaPrenotazioniUtente() {
         List<PrenotazioneRequest> prenotazioni = prenotazioneService.getAllPrenotazioniByUser();
         return ResponseEntity.ok((prenotazioni));
@@ -46,7 +48,7 @@ public class PrenotazioneController {
      * @param id l'ID della prenotazione da visualizzare
      * @return l'oggetto Prenotazione corrispondente all'ID fornito
      */
-    @GetMapping("/prenotazione/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<Prenotazione> visualizzaDatiPrenotazione(@PathVariable Long id) {
         Prenotazione prenotazione = prenotazioneService.getPrenotazione(id);
         return ResponseEntity.ok(prenotazione);
@@ -59,7 +61,7 @@ public class PrenotazioneController {
      * @param prenotazioneRequest l'oggetto contenente i nuovi dettagli della prenotazione
      * @return una risposta HTTP 204 No Content se la prenotazione è stata aggiornata con successo
      */
-    @PutMapping("/prenotazione/{id}")
+    @PutMapping("/{id}")
     public ResponseEntity<Void> modificaPrenotazione(@PathVariable Long id, @RequestBody PrenotazioneRequest prenotazioneRequest) {
         prenotazioneService.updatePrenotazione(id, prenotazioneRequest);
         return ResponseEntity.noContent().build();
@@ -71,7 +73,7 @@ public class PrenotazioneController {
      * @param id l'ID della prenotazione da annullare
      * @return una risposta HTTP 204 No Content se la prenotazione è stata eliminata con successo
      */
-    @DeleteMapping("/prenotazione/{id}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> annullaPrenotazione(@PathVariable Long id) {
         prenotazioneService.deletePrenotazione(id);
         return ResponseEntity.noContent().build();
@@ -83,9 +85,9 @@ public class PrenotazioneController {
      * @return una lista di oggetti PrenotazioneRequest contenenti i dettagli di tutte le prenotazioni
      */
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    @GetMapping("/prenotazione/all")
+    @GetMapping("/all")
     public ResponseEntity<List<PrenotazioneRequest>> visualizzaPrenotazioni() {
-        List<Prenotazione> prenotazioni = prenotazioneService.getAllPrenotazioni();
-        return ResponseEntity.ok(prenotazioneService.mapToPrenotazioneRequest(prenotazioni));
+        List<PrenotazioneRequest> prenotazioni = prenotazioneService.getAllPrenotazioni();
+        return ResponseEntity.ok(prenotazioni);
     }
 }

@@ -2,9 +2,7 @@ package it.unisa.nc30.EasyClean.service;
 
 import it.unisa.nc30.EasyClean.dto.PrenotazioneRequest;
 import it.unisa.nc30.EasyClean.model.Prenotazione;
-import jakarta.validation.constraints.NotNull;
 
-import java.util.Collection;
 import java.util.List;
 
 public interface PrenotazioneService {
@@ -51,13 +49,5 @@ public interface PrenotazioneService {
      *
      * @return una lista di oggetti Prenotazione contenenti tutte le prenotazioni
      */
-    List<Prenotazione> getAllPrenotazioni();
-
-    /**
-     * Mappa una collezione di oggetti Prenotazione in una lista di oggetti PrenotazioneRequest.
-     *
-     * @param prenotazioni la collezione di oggetti Prenotazione da mappare
-     * @return una lista di oggetti PrenotazioneRequest contenenti i dettagli delle prenotazioni
-     */
-    List<PrenotazioneRequest> mapToPrenotazioneRequest(@NotNull Collection<Prenotazione> prenotazioni);
+    List<PrenotazioneRequest> getAllPrenotazioni();
 }

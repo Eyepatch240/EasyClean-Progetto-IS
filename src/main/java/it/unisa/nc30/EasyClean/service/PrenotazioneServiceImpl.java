@@ -119,8 +119,8 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
     }
 
     @Override
-    public List<Prenotazione> getAllPrenotazioni() {
-        return repo.findAll();
+    public List<PrenotazioneRequest> getAllPrenotazioni() {
+        return mapToPrenotazioneRequest(repo.findAll());
     }
 
 
@@ -142,7 +142,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         return prenotazioneRequest;
     }
 
-    public List<PrenotazioneRequest> mapToPrenotazioneRequest(@NotNull Collection<Prenotazione> prenotazioni) {
+    private List<PrenotazioneRequest> mapToPrenotazioneRequest(@NotNull Collection<Prenotazione> prenotazioni) {
         List<PrenotazioneRequest> prenotazioneRequests = new ArrayList<>();
         for (Prenotazione prenotazione : prenotazioni) {
             prenotazioneRequests.add(mapToPrenotazioneRequest(prenotazione));
