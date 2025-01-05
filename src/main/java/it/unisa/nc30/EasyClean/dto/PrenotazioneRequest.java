@@ -1,6 +1,5 @@
 package it.unisa.nc30.EasyClean.dto;
 
-
 import it.unisa.nc30.EasyClean.model.Cadenza;
 import it.unisa.nc30.EasyClean.model.Indirizzo;
 import jakarta.validation.constraints.Min;
@@ -12,26 +11,45 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+/**
+ * Classe di richiesta per la creazione o l'aggiornamento di una prenotazione.
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class PrenotazioneRequest {
-//TODO da finire con patter e cose da fare dopo aver finito con stripe
+    // TODO: da finire con pattern e cose da fare dopo aver finito con Stripe
 
-
+    /**
+     * Data e ora della prenotazione.
+     */
     private LocalDateTime dataEOra;
 
+    /**
+     * Durata della prenotazione in ore.
+     * Deve essere almeno di 1 ora.
+     */
     @Min(value = 1, message = "La durata deve essere almeno di 1 ora")
     private int durata;
 
-    @NotBlank(message = "La cadenza è obbligatoria")//TODO, eventualemnte mettere valore di default
+    /**
+     * Cadenza della prenotazione.
+     * Campo obbligatorio.
+     */
+    @NotBlank(message = "La cadenza è obbligatoria") // TODO: eventualmente mettere valore di default
     private Cadenza cadenza;
 
+    /**
+     * Indica se la prenotazione include prodotti.
+     * Campo obbligatorio.
+     */
     @NotNull(message = "Il campo prodotti è obbligatorio")
     private Boolean prodotti;
-    //Todo: è opzionale, se non lo inserisce scatta quello di default, quello dell'utente, però tocca chiederglielo poi
+
+    /**
+     * Indirizzo della prenotazione.
+     * Campo opzionale, se non inserito viene utilizzato l'indirizzo di default dell'utente.
+     */
+    // TODO: è opzionale, se non lo inserisce scatta quello di default, quello dell'utente, però tocca chiederglielo poi
     private Indirizzo indirizzo;
-
-
-
 }
