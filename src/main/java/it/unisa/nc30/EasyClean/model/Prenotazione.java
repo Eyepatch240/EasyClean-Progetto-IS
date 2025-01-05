@@ -3,10 +3,12 @@ package it.unisa.nc30.EasyClean.model;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.ToString;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+@ToString(exclude = "utente")
 @Data
 @Entity
 public class Prenotazione {
@@ -30,4 +32,6 @@ public class Prenotazione {
 
     @ManyToOne
     private Dipendente dipendente;
+
+
 }
