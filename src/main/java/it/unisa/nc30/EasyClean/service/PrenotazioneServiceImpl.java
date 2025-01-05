@@ -50,7 +50,10 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         Utente utente = utenteRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("Utente con ID " + userId + " non trovato"));
 
-        prenotazione.setIndirizzo(prenotazione.getIndirizzo() == null ? utente.getIndirizzo() : prenotazioneRequest.getIndirizzo());
+        Indirizzo indirizzovalido =  prenotazioneRequest.getIndirizzo() == null ? utente.getIndirizzo() : prenotazioneRequest.getIndirizzo();
+        Indirizzo nuovo = new Indirizzo(0, indirizzovalido.getVia(), indirizzovalido.getCitta(), indirizzovalido.getProvincia());
+        prenotazione.setIndirizzo(nuovo);
+        indirizzoRepository.save(nuovo);
         utente.getPrenotazioni().add(prenotazione);
         prenotazione.setUtente(utente);
         repo.save(prenotazione);
@@ -100,11 +103,10 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         //Todo: pulisci indirizzi morti, senza collegamenti
         Optional.ofNullable(prenotazioneRequest.getIndirizzo())
                 .ifPresent(newIndirizzo -> {
-                    Indirizzo indirizzo = new Indirizzo();
-                    indirizzo.setVia(Optional.ofNullable(newIndirizzo.getVia()).filter(via -> !via.isBlank()).orElse(existingPrenotazione.getIndirizzo().getVia()));
-                    indirizzo.setCitta(Optional.ofNullable(newIndirizzo.getCitta()).filter(citta -> !citta.isBlank()).orElse(existingPrenotazione.getIndirizzo().getCitta()));
-                    indirizzo.setProvincia(Optional.ofNullable(newIndirizzo.getProvincia()).orElse(existingPrenotazione.getIndirizzo().getProvincia()));
-                    indirizzoRepository.save(indirizzo);
+                    Indirizzo indirizzo = existingPrenotazione.getIndirizzo();
+                    indirizzo.setVia(Optional.ofNullable(newIndirizzo.getVia()).filter(via -> !via.isBlank()).orElse(indirizzo.getVia()));
+                    indirizzo.setCitta(Optional.ofNullable(newIndirizzo.getCitta()).filter(citta -> !citta.isBlank()).orElse(indirizzo.getCitta()));
+                    indirizzo.setProvincia(Optional.ofNullable(newIndirizzo.getProvincia()).orElse(indirizzo.getProvincia()));
                     existingPrenotazione.setIndirizzo(indirizzo);
                 });
 
