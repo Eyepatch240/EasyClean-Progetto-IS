@@ -41,6 +41,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         long userId = userPrincipal.getUserID();
 
 
+        prenotazioneRequest.setId(0);
         Prenotazione prenotazione = mapToPrenotazione(prenotazioneRequest);
         prenotazione.setStato(Stato.IN_ATTESA);
         prenotazione.setCosto(prenotazione.getProdotti() ? BigDecimal.valueOf(20) : BigDecimal.valueOf(30));
@@ -50,7 +51,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         Utente utente = utenteRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("Utente con ID " + userId + " non trovato"));
 
-        Indirizzo indirizzovalido =  prenotazioneRequest.getIndirizzo() == null ? utente.getIndirizzo() : prenotazioneRequest.getIndirizzo();
+        Indirizzo indirizzovalido = prenotazioneRequest.getIndirizzo() == null ? utente.getIndirizzo() : prenotazioneRequest.getIndirizzo();
         Indirizzo nuovo = new Indirizzo(0, indirizzovalido.getVia(), indirizzovalido.getCitta(), indirizzovalido.getProvincia());
         prenotazione.setIndirizzo(nuovo);
         indirizzoRepository.save(nuovo);
@@ -100,6 +101,9 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         Optional.of(prenotazioneRequest.getDurata())
                 .ifPresent(existingPrenotazione::setDurata);
 
+        Optional.ofNullable(prenotazioneRequest.getStato())
+                .ifPresent(existingPrenotazione::setStato);
+
         //Todo: pulisci indirizzi morti, senza collegamenti
         Optional.ofNullable(prenotazioneRequest.getIndirizzo())
                 .ifPresent(newIndirizzo -> {
@@ -128,18 +132,22 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
 
     private Prenotazione mapToPrenotazione(@NotNull PrenotazioneRequest prenotazioneRequest) {
         Prenotazione prenotazione = new Prenotazione();
+        prenotazione.setId(prenotazioneRequest.getId());
         prenotazione.setDataEOra(prenotazioneRequest.getDataEOra());
         prenotazione.setDurata(prenotazioneRequest.getDurata());
         prenotazione.setCadenza(prenotazioneRequest.getCadenza());
+        prenotazione.setStato(prenotazioneRequest.getStato());
         prenotazione.setProdotti(prenotazioneRequest.getProdotti());
         return prenotazione;
     }
 
     private PrenotazioneRequest mapToPrenotazioneRequest(@NotNull Prenotazione prenotazione) {
         PrenotazioneRequest prenotazioneRequest = new PrenotazioneRequest();
+        prenotazioneRequest.setId(prenotazione.getId());
         prenotazioneRequest.setDataEOra(prenotazione.getDataEOra());
         prenotazioneRequest.setDurata(prenotazione.getDurata());
         prenotazioneRequest.setCadenza(prenotazione.getCadenza());
+        prenotazioneRequest.setStato(prenotazione.getStato());
         prenotazioneRequest.setProdotti(prenotazione.getProdotti());
         return prenotazioneRequest;
     }

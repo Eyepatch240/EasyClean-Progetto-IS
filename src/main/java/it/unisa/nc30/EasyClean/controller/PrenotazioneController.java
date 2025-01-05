@@ -2,6 +2,7 @@ package it.unisa.nc30.EasyClean.controller;
 
 import it.unisa.nc30.EasyClean.dto.PrenotazioneRequest;
 import it.unisa.nc30.EasyClean.model.Prenotazione;
+import it.unisa.nc30.EasyClean.model.Stato;
 import it.unisa.nc30.EasyClean.service.PrenotazioneService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -75,7 +76,7 @@ public class PrenotazioneController {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> annullaPrenotazione(@PathVariable Long id) {
-        prenotazioneService.deletePrenotazione(id);
+        prenotazioneService.updatePrenotazione(id, PrenotazioneRequest.builder().stato(Stato.ANNULLATA).build());
         return ResponseEntity.noContent().build();
     }
 

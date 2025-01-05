@@ -2,10 +2,12 @@ package it.unisa.nc30.EasyClean.dto;
 
 import it.unisa.nc30.EasyClean.model.Cadenza;
 import it.unisa.nc30.EasyClean.model.Indirizzo;
+import it.unisa.nc30.EasyClean.model.Stato;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -17,8 +19,16 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class PrenotazioneRequest {
     // TODO: da finire con pattern e cose da fare dopo aver finito con Stripe
+
+
+    /**
+     * Identificativo della prenotazione.
+     */
+
+    private long    id;
 
     /**
      * Data e ora della prenotazione.
@@ -45,6 +55,12 @@ public class PrenotazioneRequest {
      */
     @NotNull(message = "Il campo prodotti è obbligatorio")
     private Boolean prodotti;
+
+    /**
+     * Indica lo stato della prenotazione.
+     * Campo obbligatorio.
+     */
+    private Stato stato;
 
     /**
      * Indirizzo della prenotazione.
