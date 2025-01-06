@@ -11,7 +11,7 @@
     <div class="prenotazione-container">
       <h2 class="prenotazioneTitle">Pulizia facile, prenotazione veloce!</h2>
       <img :src="prenotazioneImg" alt="prenotazione" class="prenotazione-img" >
-      <div class="prenotazione-button"><router-link to="/prenotazione" class="home-link">Prenota</router-link></div>
+      <div class="prenotazione-button"><router-link to="/nuova-prenotazione" class="home-link">Prenota</router-link></div>
     </div>
 
     <div class="come-funziona-container">
