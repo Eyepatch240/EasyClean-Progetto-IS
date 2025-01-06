@@ -1,5 +1,25 @@
 <script setup>
 import logo from '@/assets/img/logo/LogoBianco.png'
+import { ref, onMounted } from 'vue';
+import axios from 'axios';
+
+const user = ref(null);
+const error = ref(null);
+const loading = ref(true);
+
+onMounted(async () => {
+  try {
+    const response = await axios.get('http://localhost:8080/users/me');
+    user.value = response.data; // Assuming the response contains user data
+  } catch (err) {
+    error.value = err.message || 'Failed to fetch user data';
+  } finally {
+    loading.value = false;
+  }
+});
+
+
+
 </script>
 
 <template>
@@ -9,7 +29,8 @@ import logo from '@/assets/img/logo/LogoBianco.png'
       <router-link to="/" class="navbar-logo"><img :src="logo" alt="logo" /></router-link>
       <!-- Login -->
       <div class="navbar-links">
-        <router-link to="/login" class="navbar-link">Login</router-link>
+        <div v-if="user.value === null"><router-link to="/login" class="navbar-link">Login</router-link></div>
+        <div v-else> {{ user.value.nome }}</div>
       </div>
     </div>
   </nav>
