@@ -28,7 +28,7 @@
         </div>
 
         <div class="form-group">
-          <button type="submit" class="login-button">Accedi</button>
+          <button type="submit" class="login-button" >Accedi</button>
         </div>
 
         <div class="form-links">
@@ -39,21 +39,31 @@
   </div>
 </template>
 
+
 <script setup>
+import axios from 'axios'
 import { ref } from 'vue'
+import router from "@/router/index.js";
 
 const email = ref('')
 const password = ref('')
 
-const handleSubmit = () => {
-  console.log('Form submitted:', {
-    email: email.value,
-    password: password.value
-  })
-
-  // TODO: Implementare la logica di autenticazione
+function handleSubmit() {
+  axios
+      .post('https://localhost:8443/login', {
+        email: email.value,
+        password: password.value
+      }, {
+        withCredentials: true
+      })
+      .then((response) => console.log(response))
+      .then(() => router.push('/'))
+      .catch((error) => console.error(error))
 }
+
+
 </script>
+
 
 <style scoped>
 @import '@/assets/form.css';

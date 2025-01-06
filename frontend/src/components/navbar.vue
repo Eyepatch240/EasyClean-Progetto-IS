@@ -1,5 +1,45 @@
 <script setup>
-import logo from '@/assets/img/logo/LogoBianco.png'
+import logo from '@/assets/img/logo/LogoBianco.png';
+import { ref, onMounted, watch } from 'vue';
+import { useRoute } from 'vue-router'; // Import useRoute to access the current route
+import axios from 'axios';
+
+const user = ref(null); // Stores user data if logged in
+const error = ref(null); // Stores error messages
+const loading = ref(true); // Tracks loading state
+const route = useRoute(); // Access the current route
+
+// Function to fetch user data
+const fetchUser = async () => {
+  try {
+    const response = await axios.get('https://localhost:8443/users/me', {
+      withCredentials: true, // Include cookies for authentication
+    });
+
+    // Check if the response contains valid user data
+    if (response.data && typeof response.data === 'object' && response.data.nome) {
+      user.value = response.data; // Store user data
+    } else {
+      error.value = 'No user data found'; // Handle case where user data is missing
+    }
+  } catch (err) {
+    // Handle errors (e.g., user not logged in or backend error)
+    error.value = err.response?.data || err.message || 'Failed to fetch user data';
+  } finally {
+    loading.value = false; // Stop loading
+  }
+};
+
+// Fetch user data when the component is mounted
+onMounted(fetchUser);
+
+// Watch for route changes and re-fetch user data
+watch(
+    () => route.path, // Watch for changes in the route path
+    () => {
+      fetchUser(); // Re-fetch user data when the route changes
+    }
+);
 </script>
 
 <template>
@@ -9,7 +49,8 @@ import logo from '@/assets/img/logo/LogoBianco.png'
       <router-link to="/" class="navbar-logo"><img :src="logo" alt="logo" /></router-link>
       <!-- Login -->
       <div class="navbar-links">
-        <router-link to="/login" class="navbar-link">Login</router-link>
+        <div v-if="user">{{ user.nome }}</div>
+        <div v-else><router-link to="/login" class="navbar-link">Login</router-link></div>
       </div>
     </div>
   </nav>
