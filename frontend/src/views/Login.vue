@@ -50,9 +50,11 @@ const password = ref('')
 
 function handleSubmit() {
   axios
-      .post('http://localhost:8080/login', {
+      .post('https://localhost:8443/login', {
         email: email.value,
         password: password.value
+      }, {
+        withCredentials: true
       })
       .then((response) => console.log(response))
       .then(() => router.push('/'))

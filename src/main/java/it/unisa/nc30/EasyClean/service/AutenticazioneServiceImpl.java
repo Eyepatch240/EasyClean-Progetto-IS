@@ -64,7 +64,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
         Utente utente = utenteService.getUtenteByEmail(accessoRequest.getEmail()).orElseThrow();
         String jwtToken = jwtService.generateToken(utente);
         String cookieHeader = String.format(
-                "jwtToken=%s; Path=/; SameSite=Strict; Max-Age=%d",
+                "jwtToken=%s; Path=/; SameSite=None; httpOnly; Max-Age=%d; Secure",
                 jwtToken,
                 expirationTime
         );
