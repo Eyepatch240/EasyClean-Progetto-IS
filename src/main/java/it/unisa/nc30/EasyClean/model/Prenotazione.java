@@ -27,7 +27,7 @@ public class Prenotazione {
     private Utente utente;
 
     //Todo: da modificare la documentazione
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL)
     private Indirizzo indirizzo;
 
     @ManyToOne
