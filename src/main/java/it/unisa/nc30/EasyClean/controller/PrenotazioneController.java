@@ -2,13 +2,13 @@ package it.unisa.nc30.EasyClean.controller;
 
 import it.unisa.nc30.EasyClean.dto.PrenotazioneRequest;
 import it.unisa.nc30.EasyClean.model.Prenotazione;
-import it.unisa.nc30.EasyClean.model.Stato;
 import it.unisa.nc30.EasyClean.service.PrenotazioneService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.file.AccessDeniedException;
 import java.util.List;
 
 @AllArgsConstructor
@@ -27,9 +27,15 @@ public class PrenotazioneController {
      * @return una risposta HTTP 200 OK se la prenotazione è stata creata con successo
      */
     @PostMapping
-    public ResponseEntity<Void> creaPrenotazione(@RequestBody PrenotazioneRequest prenotazioneRequest) {
-        prenotazioneService.creazionePrenotazione(prenotazioneRequest);
-        return ResponseEntity.ok().build();
+    public ResponseEntity<?> creaPrenotazione(@RequestBody PrenotazioneRequest prenotazioneRequest) {
+        try {
+            prenotazioneService.creazionePrenotazione(prenotazioneRequest);
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            return ResponseEntity
+                    .status(500)
+                    .body(e.getMessage());
+        }
     }
 
     /**
@@ -50,9 +56,15 @@ public class PrenotazioneController {
      * @return l'oggetto Prenotazione corrispondente all'ID fornito
      */
     @GetMapping("/{id}")
-    public ResponseEntity<Prenotazione> visualizzaDatiPrenotazione(@PathVariable Long id) {
-        Prenotazione prenotazione = prenotazioneService.getPrenotazione(id);
-        return ResponseEntity.ok(prenotazione);
+    public ResponseEntity<?> visualizzaDatiPrenotazione(@PathVariable Long id) {
+        try {
+            Prenotazione prenotazione = prenotazioneService.getPrenotazione(id);
+            return ResponseEntity.ok(prenotazione);
+        } catch (Exception e) {
+            return ResponseEntity
+                    .status(500)
+                    .body(e.getMessage());
+        }
     }
 
     /**
@@ -63,9 +75,15 @@ public class PrenotazioneController {
      * @return una risposta HTTP 204 No Content se la prenotazione è stata aggiornata con successo
      */
     @PutMapping("/{id}")
-    public ResponseEntity<Void> modificaPrenotazione(@PathVariable Long id, @RequestBody PrenotazioneRequest prenotazioneRequest) {
-        prenotazioneService.updatePrenotazione(id, prenotazioneRequest);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<?> modificaPrenotazione(@PathVariable Long id, @RequestBody PrenotazioneRequest prenotazioneRequest) {
+        try {
+            prenotazioneService.updatePrenotazione(id, prenotazioneRequest);
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            return ResponseEntity
+                    .status(500)
+                    .body(e.getMessage());
+        }
     }
 
     /**
@@ -75,9 +93,15 @@ public class PrenotazioneController {
      * @return una risposta HTTP 204 No Content se la prenotazione è stata eliminata con successo
      */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> annullaPrenotazione(@PathVariable Long id) {
-        prenotazioneService.updatePrenotazione(id, PrenotazioneRequest.builder().stato(Stato.ANNULLATA).build());
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<?> annullaPrenotazione(@PathVariable Long id) {
+        try {
+            prenotazioneService.cancelPrenotazione(id);
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            return ResponseEntity
+                    .status(500)
+                    .body(e.getMessage());
+        }
     }
 
     /**

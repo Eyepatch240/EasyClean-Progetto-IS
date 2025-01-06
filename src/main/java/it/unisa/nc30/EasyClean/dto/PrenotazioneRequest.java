@@ -68,4 +68,5 @@ public class PrenotazioneRequest {
      */
     // TODO: è opzionale, se non lo inserisce scatta quello di default, quello dell'utente, però tocca chiederglielo poi
     private Indirizzo indirizzo;
+
 }

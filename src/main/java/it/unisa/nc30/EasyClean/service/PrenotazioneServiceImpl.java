@@ -18,6 +18,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.nio.file.AccessDeniedException;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -79,14 +81,20 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
     }
 
     @Override
-    public Prenotazione getPrenotazione(long id) {
-        return repo.findById(id).orElse(null);
+    public Prenotazione getPrenotazione(long id) throws AccessDeniedException {
+
+        Prenotazione prenotazione = repo.findById(id).orElseThrow(() -> new EntityNotFoundException("Prenotazione con ID " + id + " non trovata"));
+
+        isPrenotazioneEditable(prenotazione);
+
+        return prenotazione;
+
     }
 
     //Todo: da raffinare, tocca fare admin, altrimenti non cambiano mai di stato
     @Transactional
     @Override
-    public void updatePrenotazione(long id, PrenotazioneRequest prenotazioneRequest) {
+    public void updatePrenotazione(long id, PrenotazioneRequest prenotazioneRequest) throws AccessDeniedException {
 
         if (prenotazioneRequest == null || id == 0) {
             throw new IllegalArgumentException("La prenotazione o l'ID della prenotazione non può essere null");
@@ -94,6 +102,8 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
 
         Prenotazione existingPrenotazione = repo.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Prenotazione con ID " + id + " non trovata"));
+
+        isPrenotazioneEditable(existingPrenotazione);
 
         Optional.ofNullable(prenotazioneRequest.getDataEOra())
                 .ifPresent(existingPrenotazione::setDataEOra);
@@ -118,10 +128,18 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
     }
 
     @Override
+    public void cancelPrenotazione(long id) throws AccessDeniedException {
+        Prenotazione prenotazione = repo.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Prenotazione con ID " + id + " non trovata"));
+
+        isPrenotazioneEditable(prenotazione);
+
+        prenotazione.setStato(Stato.ANNULLATA);
+    }
+
+    @Override
     public void deletePrenotazione(long id) {
         repo.deleteById(id);
-
-        //Todo: liberate le signore
     }
 
     @Override
@@ -129,6 +147,23 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         return mapToPrenotazioneRequest(repo.findAll());
     }
 
+
+    private void isPrenotazioneEditable(Prenotazione prenotazione) throws AccessDeniedException {
+
+        if(LocalDateTime.now().isAfter(prenotazione.getDataEOra().minusHours(24))) {
+            throw new IllegalStateException("E' troppo tardi per applicare cambiamenti alla prenotazione.");
+        }
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
+
+        if(!(userPrincipal.getUtente().isAdmin())) {
+            if(!(prenotazione.getUtente().getId() == userPrincipal.getUserID()))
+                throw new AccessDeniedException("Non hai i permessi per applicare cambiamenti alla prenotazione.");
+        }
+
+    }
 
     private Prenotazione mapToPrenotazione(@NotNull PrenotazioneRequest prenotazioneRequest) {
         Prenotazione prenotazione = new Prenotazione();
