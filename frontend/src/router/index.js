@@ -6,7 +6,7 @@ import Registrazione from '@/views/Registrazione.vue';
 import Privacy from '@/views/Privacy.vue';
 import Careers from '@/views/Careers.vue';
 import Support from '@/views/Support.vue';
-import Prenotazione from "@/views/Prenotazione.vue";
+import NuovaPrenotazione from "@/views/NuovaPrenotazione.vue";
 
 const routes = [
   {
@@ -52,9 +52,9 @@ const routes = [
     meta: { title: 'Assistenza' }
   },
   {
-    path: '/prenotazione',
-    component: Prenotazione,
-    name: 'prenotazione',
+    path: '/nuova-prenotazione',
+    component: NuovaPrenotazione,
+    name: 'nuova-prenotazione',
     meta: { title: 'Nuova Prenotazione' }
   }
 ];
