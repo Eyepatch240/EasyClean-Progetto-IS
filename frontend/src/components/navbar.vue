@@ -29,8 +29,9 @@ onMounted(async () => {
       <router-link to="/" class="navbar-logo"><img :src="logo" alt="logo" /></router-link>
       <!-- Login -->
       <div class="navbar-links">
-        <div v-if="user.value === null"><router-link to="/login" class="navbar-link">Login</router-link></div>
-        <div v-else> {{ user.value.nome }}</div>
+        <div v-if="loading">Loading...</div>
+        <div v-else-if="user.value">{{ user.value.nome }}</div>
+        <div v-else><router-link to="/login" class="navbar-link">Login</router-link></div>
       </div>
     </div>
   </nav>
