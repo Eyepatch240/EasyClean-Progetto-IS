@@ -76,6 +76,8 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
         Cookie cookie = new Cookie("jwtToken", null);
         cookie.setMaxAge(0);
         cookie.setPath("/");
+        cookie.setHttpOnly(true);
+        cookie.setSecure(true);
         response.addCookie(cookie);
         SecurityContextHolder.clearContext();
     }

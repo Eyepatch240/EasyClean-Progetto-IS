@@ -7,6 +7,8 @@ import Privacy from '@/views/Privacy.vue';
 import Careers from '@/views/Careers.vue';
 import Support from '@/views/Support.vue';
 import NuovaPrenotazione from "@/views/NuovaPrenotazione.vue";
+import AreaUtente from "@/views/AreaUtente.vue";
+import listaPrenotazioni from "@/views/ListaPrenotazioni-User.vue";
 
 const routes = [
   {
@@ -56,6 +58,18 @@ const routes = [
     component: NuovaPrenotazione,
     name: 'nuova-prenotazione',
     meta: { title: 'Nuova Prenotazione' }
+  },
+  {
+    path: '/area-utente',
+    component: AreaUtente,
+    name: 'area-utente',
+    meta: { title: 'Area Utente' }
+  },
+  {
+    path: '/lista-prenotazioni',
+    component: listaPrenotazioni,
+    name: 'lista-prenotazioni',
+    meta: { title: 'Lista Prenotazioni' }
   }
 ];
 
@@ -65,7 +79,7 @@ const router = createRouter({
 });
 
 router.beforeEach((to, from, next) => {
-  document.title = to.meta.title ? `${to.meta.title} - EasyClean` : 'EasyClean';
+  document.title = to.meta.title ? `${to.meta.title} | EasyClean` : 'EasyClean';
   next();
 });
 
