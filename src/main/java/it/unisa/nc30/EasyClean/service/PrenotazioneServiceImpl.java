@@ -55,20 +55,18 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         Indirizzo indirizzovalido = prenotazioneRequest.getIndirizzo() == null ? utente.getIndirizzo() : prenotazioneRequest.getIndirizzo();
         Indirizzo nuovo = new Indirizzo(0, indirizzovalido.getVia(), indirizzovalido.getCitta(), indirizzovalido.getProvincia());
 
-        List<Dipendente> dipendentiDisponibili = dipendenteRepository.findDipendentiDisponibili(String.valueOf(indirizzovalido.getProvincia()), prenotazione.getDataEOra(), prenotazione.getDurata());
+        List<Dipendente> dipendentiDisponibili = dipendenteRepository.findDipendentiDisponibili(indirizzovalido.getProvincia(), prenotazione.getDataEOra(), prenotazione.getDurata());
 
         if (dipendentiDisponibili.isEmpty()) {
             throw new IllegalStateException("Nessun dipendente disponibile per la data e l'ora selezionate.");
         }
 
-        prenotazione.setDipendente(dipendentiDisponibili.get(0));
-        dipendentiDisponibili.get(0).getPrenotazioni().add(prenotazione);
-
+        prenotazione.setDipendente(dipendentiDisponibili.getFirst());
+        dipendentiDisponibili.getFirst().getPrenotazioni().add(prenotazione);
 
 
         prenotazione.setIndirizzo(nuovo);
         indirizzoRepository.save(nuovo);
-
 
 
         utente.getPrenotazioni().add(prenotazione);
@@ -161,10 +159,34 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         return mapToPrenotazioneRequest(repo.findAll());
     }
 
+    public List<Boolean> getAvailableDates(LocalDateTime dataEOra, int durata) {
+
+
+        // Recupera l'autenticazione corrente dal contesto di sicurezza
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        // Ottiene l'utente principale dall'autenticazione
+        UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
+
+        // Imposta l'ID dell'oggetto utente con quello dell'utente autenticato
+        Utente utente = userPrincipal.getUtente();
+
+
+        ArrayList<Boolean> availableSlots = new ArrayList<>(Collections.nCopies(11, false));
+        dataEOra = dataEOra.withHour(8).withMinute(0);
+
+
+        for (int i = 0; i < 11; i++) {
+            availableSlots.set(i, repo.findHoursSlot(utente.getIndirizzo().getProvincia(), dataEOra, durata));
+            dataEOra = dataEOra.plusHours(1);
+        }
+
+        return availableSlots;
+    }
 
     private void isPrenotazioneEditable(Prenotazione prenotazione) throws AccessDeniedException {
 
-        if(LocalDateTime.now().isAfter(prenotazione.getDataEOra().minusHours(24))) {
+        if (LocalDateTime.now().isAfter(prenotazione.getDataEOra().minusHours(24))) {
             throw new IllegalStateException("E' troppo tardi per applicare cambiamenti alla prenotazione.");
         }
 
@@ -172,8 +194,8 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
 
         UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
 
-        if(!(userPrincipal.getUtente().isAdmin())) {
-            if(!(prenotazione.getUtente().getId() == userPrincipal.getUserID()))
+        if (!(userPrincipal.getUtente().isAdmin())) {
+            if (!(prenotazione.getUtente().getId() == userPrincipal.getUserID()))
                 throw new AccessDeniedException("Non hai i permessi per applicare cambiamenti alla prenotazione.");
         }
 

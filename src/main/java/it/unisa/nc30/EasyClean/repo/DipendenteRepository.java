@@ -22,6 +22,16 @@ public interface DipendenteRepository extends JpaRepository<Dipendente, Long> {
     Optional<Dipendente> findByEmail(String email);
 
 
+    /**
+     * Query per trovare i dipendenti disponibili in una determinata provincia, data e ora.
+     * La query seleziona i dipendenti che non hanno prenotazioni in corso o in attesa
+     * per la data e l'ora specificate e con una durata inferiore o uguale a quella fornita.
+     *
+     * @param provincia la provincia in cui cercare i dipendenti disponibili
+     * @param dataEOra  la data e l'ora per cui verificare la disponibilità
+     * @param durata    la durata massima della prenotazione
+     * @return una lista di dipendenti disponibili
+     */
     @Query(
             "SELECT d " +
                     "FROM Dipendente d " +
@@ -33,11 +43,11 @@ public interface DipendenteRepository extends JpaRepository<Dipendente, Long> {
                     "    AND p.dataEOra = :dataEOra " +
                     "    AND (p.stato = it.unisa.nc30.EasyClean.model.Stato.IN_CORSO " +
                     "         OR p.stato = it.unisa.nc30.EasyClean.model.Stato.IN_ATTESA) " +
-                    "    AND p.durata = :durata" +
+                    "    AND p.durata <= :durata" +
                     ") "
     )
     List<Dipendente> findDipendentiDisponibili(
-            @Param("provincia") String provincia,
+            @Param("provincia") Provincia provincia,
             @Param("dataEOra") LocalDateTime dataEOra,
             @Param("durata") int durata
     );
