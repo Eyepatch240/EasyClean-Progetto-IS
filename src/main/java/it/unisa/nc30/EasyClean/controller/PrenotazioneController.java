@@ -8,8 +8,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.nio.file.AccessDeniedException;
+
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @AllArgsConstructor
 @RestController
@@ -70,7 +72,7 @@ public class PrenotazioneController {
     /**
      * Modifica una prenotazione esistente.
      *
-     * @param id l'ID della prenotazione da modificare
+     * @param id                  l'ID della prenotazione da modificare
      * @param prenotazioneRequest l'oggetto contenente i nuovi dettagli della prenotazione
      * @return una risposta HTTP 204 No Content se la prenotazione è stata aggiornata con successo
      */
@@ -115,4 +117,14 @@ public class PrenotazioneController {
         List<PrenotazioneRequest> prenotazioni = prenotazioneService.getAllPrenotazioni();
         return ResponseEntity.ok(prenotazioni);
     }
+
+    @PostMapping("/getSlots")
+    public ResponseEntity<List<Boolean>> visualizzaSlots(@RequestBody Map<String, Object> payload) {
+        LocalDateTime dataEOra = LocalDateTime.parse((String) payload.get("dataEOra"));
+        int durata = (int) payload.get("durata");
+        List<Boolean> slotDisponibili = prenotazioneService.getAvailableDates(dataEOra, durata);
+        return ResponseEntity.ok(slotDisponibili);
+    }
+
+
 }

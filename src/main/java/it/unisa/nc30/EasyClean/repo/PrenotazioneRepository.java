@@ -32,18 +32,20 @@ public interface PrenotazioneRepository extends JpaRepository<Prenotazione, Long
      * @return true se esiste almeno un dipendente disponibile, altrimenti false
      */
     @Query(
-            "SELECT true " +
-                    "FROM Dipendente d " +
-                    "WHERE d.indirizzo.provincia = :provincia " +
-                    "AND NOT EXISTS ( " +
-                    "    SELECT p " +
-                    "    FROM Prenotazione p " +
-                    "    WHERE p.dipendente = d " +
-                    "    AND p.dataEOra = :dataEOra " +
-                    "    AND (p.stato = it.unisa.nc30.EasyClean.model.Stato.IN_CORSO " +
-                    "         OR p.stato = it.unisa.nc30.EasyClean.model.Stato.IN_ATTESA) " +
-                    "    AND p.durata <= :durata" +
-                    ") "
+            "SELECT CASE WHEN EXISTS ( " +
+                    "    SELECT 1 " +
+                    "    FROM Dipendente d " +
+                    "    WHERE d.indirizzo.provincia = :provincia " +
+                    "    AND NOT EXISTS ( " +
+                    "        SELECT p " +
+                    "        FROM Prenotazione p " +
+                    "        WHERE p.dipendente = d " +
+                    "        AND p.dataEOra = :dataEOra " +
+                    "        AND (p.stato = it.unisa.nc30.EasyClean.model.Stato.IN_CORSO " +
+                    "             OR p.stato = it.unisa.nc30.EasyClean.model.Stato.IN_ATTESA) " +
+                    "        AND p.durata <= :durata" +
+                    "    )" +
+                    ") THEN true ELSE false END"
     )
     boolean findHoursSlot(
             @Param("provincia") Provincia provincia,
