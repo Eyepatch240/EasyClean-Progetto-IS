@@ -1,10 +1,8 @@
 package it.unisa.nc30.EasyClean.service;
 
 import it.unisa.nc30.EasyClean.dto.PrenotazioneRequest;
-import it.unisa.nc30.EasyClean.model.Indirizzo;
-import it.unisa.nc30.EasyClean.model.Prenotazione;
-import it.unisa.nc30.EasyClean.model.Stato;
-import it.unisa.nc30.EasyClean.model.Utente;
+import it.unisa.nc30.EasyClean.model.*;
+import it.unisa.nc30.EasyClean.repo.DipendenteRepository;
 import it.unisa.nc30.EasyClean.repo.IndirizzoRepository;
 import it.unisa.nc30.EasyClean.repo.PrenotazioneRepository;
 import it.unisa.nc30.EasyClean.repo.UtenteRepository;
@@ -28,6 +26,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
     private final PrenotazioneRepository repo;
     private final UtenteRepository utenteRepository;
     private final IndirizzoRepository indirizzoRepository;
+    private final DipendenteRepository dipendenteRepository;
 
     @Transactional
     @Override
@@ -55,8 +54,23 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
 
         Indirizzo indirizzovalido = prenotazioneRequest.getIndirizzo() == null ? utente.getIndirizzo() : prenotazioneRequest.getIndirizzo();
         Indirizzo nuovo = new Indirizzo(0, indirizzovalido.getVia(), indirizzovalido.getCitta(), indirizzovalido.getProvincia());
+
+        List<Dipendente> dipendentiDisponibili = dipendenteRepository.findDipendentiDisponibili(String.valueOf(indirizzovalido.getProvincia()), prenotazione.getDataEOra(), prenotazione.getDurata());
+
+        if (dipendentiDisponibili.isEmpty()) {
+            throw new IllegalStateException("Nessun dipendente disponibile per la data e l'ora selezionate.");
+        }
+
+        prenotazione.setDipendente(dipendentiDisponibili.get(0));
+        dipendentiDisponibili.get(0).getPrenotazioni().add(prenotazione);
+
+
+
         prenotazione.setIndirizzo(nuovo);
         indirizzoRepository.save(nuovo);
+
+
+
         utente.getPrenotazioni().add(prenotazione);
         prenotazione.setUtente(utente);
         repo.save(prenotazione);
