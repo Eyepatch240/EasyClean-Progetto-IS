@@ -275,7 +275,7 @@ const handleSubmit = () => {
     })
 
     axios
-        .post('https://localhost:8443/registrazione', {
+        .post('https://localhost:8443/signup', {
           nome: nome.value,
           cognome: cognome.value,
           email: email.value,
