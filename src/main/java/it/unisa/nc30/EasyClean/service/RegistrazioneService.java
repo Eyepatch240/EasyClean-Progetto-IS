@@ -6,6 +6,6 @@ import org.springframework.transaction.annotation.Transactional;
 public interface RegistrazioneService {
 
     @Transactional
-    public void registrazioneUtente(UtenteFormRequest request);
+    void registrazioneUtente(UtenteFormRequest request);
 
 }

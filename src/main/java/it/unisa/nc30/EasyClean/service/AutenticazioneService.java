@@ -19,7 +19,7 @@ public interface AutenticazioneService {
      * @param request Oggetto {@link AccessoRequest} contenente l'email e la password dell'utente.
      * @return {@code true} se le credenziali sono valide, {@code false} altrimenti.
      */
-    public boolean verify(AccessoRequest request);
+    boolean verify(AccessoRequest request);
 
     /**
      * Allega un token JWT come cookie alla risposta HTTP in caso di autenticazione riuscita.
@@ -27,21 +27,21 @@ public interface AutenticazioneService {
      * @param request Oggetto {@link AccessoRequest} contenente l'email e la password dell'utente.
      * @param response Oggetto {@link HttpServletResponse} a cui allegare il token.
      */
-    public void attachToken(AccessoRequest request, HttpServletResponse response);
+    void attachToken(AccessoRequest request, HttpServletResponse response);
 
     /**
      * Esegue il logout dell'utente, rimuovendo il token JWT dalla risposta HTTP.
      *
      * @param response Oggetto {@link HttpServletResponse} da cui rimuovere il token.
      */
-    public void logout(HttpServletResponse response);
+    void logout(HttpServletResponse response);
 
     /**
      * Recupera il profilo dell'utente attualmente autenticato.
      *
      * @return Un oggetto {@link UtenteProfileDTO} contenente i dettagli del profilo dell'utente.
      */
-    public UtenteProfileDTO getUser();
+    UtenteProfileDTO getUser();
 
     /**
      * Recupera il profilo di un utente specifico tramite il suo ID.
@@ -49,14 +49,14 @@ public interface AutenticazioneService {
      * @param id L'ID dell'utente di cui si desidera ottenere il profilo.
      * @return Un oggetto {@link UtenteProfileDTO} contenente i dettagli del profilo dell'utente.
      */
-    public UtenteProfileDTO getUser(long id);
+    UtenteProfileDTO getUser(long id);
 
     /**
      * Aggiorna i dati dell'utente attualmente autenticato.
      *
      * @param request Oggetto {@link UtenteFormRequest} contenente i nuovi dati dell'utente.
      */
-    public void updateUser(UtenteFormRequest request);
+    void updateUser(UtenteFormRequest request);
 
     /**
      * Aggiorna i dati di un utente specifico tramite il suo ID.
@@ -64,25 +64,25 @@ public interface AutenticazioneService {
      * @param request Oggetto {@link UtenteFormRequest} contenente i nuovi dati dell'utente.
      * @param id L'ID dell'utente da aggiornare.
      */
-    public void updateUser(UtenteFormRequest request, long id);
+    void updateUser(UtenteFormRequest request, long id);
 
     /**
      * Elimina l'utente attualmente autenticato.
      */
-    public void deleteUser();
+    void deleteUser();
 
     /**
      * Elimina un utente specifico tramite il suo ID.
      *
      * @param id L'ID dell'utente da eliminare.
      */
-    public void deleteUser(long id);
+    void deleteUser(long id);
 
     /**
      * Recupera un elenco di tutti gli utenti registrati.
      *
      * @return Una lista di oggetti {@link UtenteSummaryDTO} contenenti i dati riassuntivi degli utenti.
      */
-    public List<UtenteSummaryDTO> getAllUserSummaries();
+    List<UtenteSummaryDTO> getAllUserSummaries();
 
 }

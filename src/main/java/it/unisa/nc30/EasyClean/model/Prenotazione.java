@@ -17,8 +17,10 @@ public class Prenotazione {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
     private LocalDateTime dataEOra;//data e ora scelta per la prenotazione
-    private int durata; // Todo: eventualemnte LocalTime
+    private int durata; // Todo: eventualmente LocalTime
+    @Enumerated(EnumType.STRING)
     private Cadenza cadenza;
+    @Enumerated(EnumType.STRING)
     private Stato stato = Stato.IN_ATTESA;
     private Boolean prodotti;
     private BigDecimal costo;
@@ -26,8 +28,7 @@ public class Prenotazione {
     @ManyToOne
     private Utente utente;
 
-    //Todo: da modificare la documentazione
-    @ManyToOne
+    @OneToOne(cascade = CascadeType.ALL)
     private Indirizzo indirizzo;
 
     @ManyToOne

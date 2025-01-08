@@ -2,6 +2,7 @@ package it.unisa.nc30.EasyClean.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.time.LocalDate;
 import java.util.Collection;
@@ -10,7 +11,7 @@ import java.util.Collection;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString
+@ToString(exclude = "prenotazioni")
 
 public class Dipendente {
 
@@ -38,6 +39,7 @@ public class Dipendente {
 
     @OneToMany(mappedBy = "dipendente")
     @OrderBy("dataEOra")
+    @JsonIgnore
     private Collection<Prenotazione> prenotazioni;
 
 }
