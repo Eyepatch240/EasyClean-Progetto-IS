@@ -4,16 +4,19 @@ import it.unisa.nc30.EasyClean.dto.PrenotazioneRequest;
 import it.unisa.nc30.EasyClean.model.*;
 import it.unisa.nc30.EasyClean.repo.PrenotazioneRepository;
 import it.unisa.nc30.EasyClean.security.UserPrincipal;
+import jakarta.annotation.PostConstruct;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.nio.file.AccessDeniedException;
+import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -24,62 +27,63 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
     private final UtenteService utenteService;
     private final IndirizzoService indirizzoService;
     private final DipendenteService dipendenteService;
+    private final PrenotazioneRepository prenotazioneRepository;
 
-@Transactional
-@Override
-public void creazionePrenotazione(PrenotazioneRequest prenotazioneRequest) {
-    // Recupera l'autenticazione corrente dal contesto di sicurezza
-    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-    UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
-    long userId = userPrincipal.getUserID();
+    @Transactional
+    @Override
+    public void creazionePrenotazione(PrenotazioneRequest prenotazioneRequest) {
+        // Recupera l'autenticazione corrente dal contesto di sicurezza
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
+        long userId = userPrincipal.getUserID();
 
-    // Recupera l'utente autenticato
-    Utente utente = utenteService.getUtenteById(userId);
-    if(utente == null)
-        throw new EntityNotFoundException("Utente con ID " + userId + " non trovato");
+        // Recupera l'utente autenticato
+        Utente utente = utenteService.getUtenteById(userId);
+        if (utente == null)
+            throw new EntityNotFoundException("Utente con ID " + userId + " non trovato");
 
-    // Crea la prenotazione
-    Prenotazione prenotazione = mapToPrenotazione(prenotazioneRequest);
+        // Crea la prenotazione
+        Prenotazione prenotazione = mapToPrenotazione(prenotazioneRequest);
 
-    // Gestione dell'indirizzo
-    Indirizzo indirizzoValido =
-            prenotazioneRequest.getIndirizzo() == null ? utente.getIndirizzo() : prenotazioneRequest.getIndirizzo();
-    Indirizzo indirizzoNuovo = new Indirizzo();
-    indirizzoNuovo.setProvincia(indirizzoValido.getProvincia());
-    indirizzoNuovo.setCitta(indirizzoValido.getCitta());
-    indirizzoNuovo.setVia(indirizzoValido.getVia());
+        // Gestione dell'indirizzo
+        Indirizzo indirizzoValido =
+                prenotazioneRequest.getIndirizzo() == null ? utente.getIndirizzo() : prenotazioneRequest.getIndirizzo();
+        Indirizzo indirizzoNuovo = new Indirizzo();
+        indirizzoNuovo.setProvincia(indirizzoValido.getProvincia());
+        indirizzoNuovo.setCitta(indirizzoValido.getCitta());
+        indirizzoNuovo.setVia(indirizzoValido.getVia());
 
-    // Trova dipendenti disponibili
-    List<Dipendente> dipendentiDisponibili = dipendenteService.getAvailableDipendenti (
-            indirizzoValido.getProvincia().name(),
-            prenotazione.getDataEOra(),
-            prenotazione.getDurata()
-    );
+        // Trova dipendenti disponibili
+        List<Dipendente> dipendentiDisponibili = dipendenteService.getAvailableDipendenti(
+                indirizzoValido.getProvincia().name(),
+                prenotazione.getDataEOra(),
+                prenotazione.getDurata()
+        );
 
-    if (dipendentiDisponibili.isEmpty()) {
-        throw new IllegalStateException("Nessun dipendente disponibile per la data e l'ora selezionate.");
+        if (dipendentiDisponibili.isEmpty()) {
+            throw new IllegalStateException("Nessun dipendente disponibile per la data e l'ora selezionate.");
+        }
+
+        // Salva il nuovo indirizzo
+        indirizzoService.createIndirizzo(indirizzoNuovo);
+
+        // Imposta l'indirizzo, il dipendente e l'utente nella prenotazione
+        prenotazione.setIndirizzo(indirizzoNuovo);
+        prenotazione.setDipendente(dipendentiDisponibili.getFirst());
+        prenotazione.setUtente(utente);
+        prenotazione.setCadenza(prenotazioneRequest.getCadenza());
+
+        // Imposta lo stato e il costo della prenotazione
+        prenotazione.setStato(Stato.IN_ATTESA);
+        prenotazione.setCosto(BigDecimal.TEN.multiply(BigDecimal.valueOf(prenotazioneRequest.getDurata())));
+
+        // Salva la prenotazione
+        repo.save(prenotazione);
+
+        // Aggiungi la prenotazione al dipendente e all'utente
+        dipendentiDisponibili.getFirst().getPrenotazioni().add(prenotazione);
+        utente.getPrenotazioni().add(prenotazione);
     }
-
-    // Salva il nuovo indirizzo
-    indirizzoService.createIndirizzo(indirizzoNuovo);
-
-    // Imposta l'indirizzo, il dipendente e l'utente nella prenotazione
-    prenotazione.setIndirizzo(indirizzoNuovo);
-    prenotazione.setDipendente(dipendentiDisponibili.getFirst());
-    prenotazione.setUtente(utente);
-    prenotazione.setCadenza(prenotazioneRequest.getCadenza());
-
-    // Imposta lo stato e il costo della prenotazione
-    prenotazione.setStato(Stato.IN_ATTESA);
-    prenotazione.setCosto(BigDecimal.valueOf(prenotazioneRequest.getDurata() * 10));
-
-    // Salva la prenotazione
-    repo.save(prenotazione);
-
-    // Aggiungi la prenotazione al dipendente e all'utente
-    dipendentiDisponibili.getFirst().getPrenotazioni().add(prenotazione);
-    utente.getPrenotazioni().add(prenotazione);
-}
 
     @Override
     public List<PrenotazioneRequest> getAllPrenotazioniByUser() {
@@ -197,7 +201,7 @@ public void creazionePrenotazione(PrenotazioneRequest prenotazioneRequest) {
         if (LocalDateTime.now().isAfter(prenotazione.getDataEOra().minusHours(24))) {
             throw new IllegalStateException("E' troppo tardi per applicare cambiamenti alla prenotazione.");
         }
-
+//TODO: caso conclusa
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
@@ -208,6 +212,92 @@ public void creazionePrenotazione(PrenotazioneRequest prenotazioneRequest) {
         }
 
     }
+
+
+    @Scheduled(cron = "0 0 0 * * *")
+    public void statusUpdater() {
+        LocalDateTime start = LocalDateTime.now().withMinute(0).withSecond(0).withNano(0);
+        LocalDateTime end = start.plusHours(1);
+
+        // Recupera tutte le prenotazioni che iniziano domani e hanno una ricorrenza
+        Set<Prenotazione> prenotazioneToRecurrence = new HashSet<>(prenotazioneRepository.findByDataEOraBetween(start, end));
+        for (Prenotazione prenotazione : prenotazioneToRecurrence) {
+            switch (prenotazione.getStato()) {
+                case IN_ATTESA:
+                    prenotazione.setStato(Stato.IN_CORSO);
+                    break;
+                case IN_CORSO:
+                    prenotazione.setStato(Stato.CONCLUSA);
+                    if (prenotazione.getCadenza() != Cadenza.UNA_TANTUM)
+                        createRecurrence(prenotazione);
+                    break;
+            }
+        }
+    }
+
+    @Transactional
+    void createRecurrence(Prenotazione prenotazione) {
+
+        // Gestione dell'indirizzo
+        Indirizzo vecchio = prenotazione.getIndirizzo();
+        Indirizzo indirizzoNuovo = Indirizzo.builder()
+                .citta(vecchio.getCitta())
+                .via(vecchio.getVia())
+                .provincia(vecchio.getProvincia())
+                .build();
+
+        // Trova dipendenti disponibili
+
+        LocalDateTime startData = prenotazione.getDataEOra();
+
+        startData = switch (prenotazione.getCadenza()) {
+            case Cadenza.SETTIMANALE -> startData.plusWeeks(1);
+            case Cadenza.BISETTIMANALE -> startData.plusWeeks(2);
+            case Cadenza.MENSILE -> startData.plusMonths(1);
+            default -> startData;///TODO: questo caso default è da rivedere
+        };
+
+
+        long i = 1;
+        List<Dipendente> dipendentiDisponibili = null;
+        do {
+
+            if (startData.getDayOfWeek() == DayOfWeek.SATURDAY || startData.getDayOfWeek() == DayOfWeek.SUNDAY) {
+                dipendentiDisponibili = dipendenteService.getAvailableDipendenti(
+                        indirizzoNuovo.getProvincia().name(),
+                        startData,
+                        prenotazione.getDurata()
+                );
+            }
+            startData = startData.plusDays(i++);
+
+        } while (Objects.requireNonNull(dipendentiDisponibili).isEmpty());
+
+
+        // Imposta l'indirizzo, il dipendente e l'utente nella prenotazione
+        Prenotazione prenotazioneRicorrente = Prenotazione.builder()
+                .cadenza(prenotazione.getCadenza())
+                .costo(prenotazione.getCosto())
+                .dataEOra(startData)
+                .durata(prenotazione.getDurata())
+                .prodotti(prenotazione.getProdotti())
+                .dipendente(dipendentiDisponibili.getFirst())
+                .indirizzo(indirizzoNuovo)
+                .utente(prenotazione.getUtente())
+                .build();
+
+        // Salva il nuovo indirizzo
+        indirizzoService.createIndirizzo(indirizzoNuovo);
+
+
+        // Salva la prenotazione
+        repo.save(prenotazioneRicorrente);
+
+        // Aggiungi la prenotazione al dipendente e all'utente
+        dipendentiDisponibili.getFirst().getPrenotazioni().add(prenotazioneRicorrente);
+        prenotazione.getUtente().getPrenotazioni().add(prenotazioneRicorrente);
+    }
+
 
     private Prenotazione mapToPrenotazione(@NotNull PrenotazioneRequest prenotazioneRequest) {
         Prenotazione prenotazione = new Prenotazione();
@@ -237,6 +327,11 @@ public void creazionePrenotazione(PrenotazioneRequest prenotazioneRequest) {
             prenotazioneRequests.add(mapToPrenotazioneRequest(prenotazione));
         }
         return prenotazioneRequests;
+    }
+
+    @PostConstruct
+    public void onStartup() {
+        statusUpdater();
     }
 
 }
