@@ -4,7 +4,7 @@ import it.unisa.nc30.EasyClean.dto.AccessoRequest;
 import it.unisa.nc30.EasyClean.dto.UtenteFormRequest;
 import it.unisa.nc30.EasyClean.dto.UtenteProfileDTO;
 import it.unisa.nc30.EasyClean.dto.UtenteSummaryDTO;
-import it.unisa.nc30.EasyClean.service.AutenticazioneServiceImpl;
+import it.unisa.nc30.EasyClean.service.AutenticazioneService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -19,7 +19,7 @@ import java.util.List;
 @RestController
 public class AutenticazioneController {
 
-    private final AutenticazioneServiceImpl service;
+    private final AutenticazioneService service;
 
     /**
      * Gestisce la richiesta di login.

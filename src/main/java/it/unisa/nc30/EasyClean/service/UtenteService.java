@@ -11,27 +11,27 @@ import java.util.Optional;
 public interface UtenteService {
 
     // Crea un nuovo utente nel sistema.
-    public void createUtente(Utente utente);
-
-    // Controlla se l'utente esiste o meno.
-    public void existsById(long id) throws EntityNotFoundException;
+    void createUtente(Utente utente);
 
     // Recupera un utente specifico in base al suo ID.
-    public Utente getUtenteById(long id);
+    Utente getUtenteById(long id);
+
+    // Controlla se l'utente esiste o meno.
+    void existsById(long id) throws EntityNotFoundException;
 
     // Recupera un utente specifico in base alla sua email. Restituisce un Optional per gestire il caso in cui l'utente non esista.
-    public Optional<Utente> getUtenteByEmail(String email);
+    Optional<Utente> getUtenteByEmail(String email);
 
     // Recupera una lista di tutti gli utenti presenti nel sistema.
-    public List<Utente> getAllUtenti();
+    List<Utente> getAllUtenti();
 
-    public List<UtenteSummaryDTO> getAllUtenteSummaries();
+    // Recupera una lista di riepiloghi degli utenti (DTO).
+    List<UtenteSummaryDTO> getAllUtenteSummaries();
 
     // Aggiorna le informazioni di un utente esistente. L'operazione è transazionale.
     @Transactional
-    public void updateUtente(Utente utente);
+    void updateUtente(Utente utente);
 
     // Elimina un utente specifico in base al suo ID.
-    public void deleteUtente(long id);
-
+    void deleteUtente(long id);
 }

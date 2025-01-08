@@ -12,6 +12,5 @@ public interface IndirizzoService {
     @Transactional
     void updateIndirizzo(Indirizzo indirizzo);
 
-
     void deleteIndirizzo(long id);
 }

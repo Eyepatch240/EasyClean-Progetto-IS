@@ -1,7 +1,6 @@
 package it.unisa.nc30.EasyClean.service;
 
 import it.unisa.nc30.EasyClean.dto.PrenotazioneRequest;
-import it.unisa.nc30.EasyClean.model.Dipendente;
 import it.unisa.nc30.EasyClean.model.Prenotazione;
 
 import java.nio.file.AccessDeniedException;

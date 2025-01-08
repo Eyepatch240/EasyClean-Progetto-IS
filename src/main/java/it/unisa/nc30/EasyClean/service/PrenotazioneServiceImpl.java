@@ -21,9 +21,9 @@ import java.util.*;
 @AllArgsConstructor
 public class PrenotazioneServiceImpl implements PrenotazioneService {
     private final PrenotazioneRepository repo;
-    private final UtenteServiceImpl utenteService;
-    private final IndirizzoServiceImpl indirizzoService;
-    private final DipendenteServiceImpl dipendenteService;
+    private final UtenteService utenteService;
+    private final IndirizzoService indirizzoService;
+    private final DipendenteService dipendenteService;
 
 @Transactional
 @Override

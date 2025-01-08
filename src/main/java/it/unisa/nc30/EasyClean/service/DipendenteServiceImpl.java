@@ -29,6 +29,10 @@ public class DipendenteServiceImpl implements DipendenteService {
         return repo.findByEmail(email);
     }
 
+    public List<Dipendente> getAvailableDipendenti(String provincia, LocalDateTime dataEOra, int durata) {
+        return repo.findAvailableDipendenti(provincia, dataEOra, durata);
+    }
+
     @Transactional
     public void updateDipendente(Dipendente dipendente) {
         if (dipendente == null || dipendente.getId() == 0) {
@@ -55,10 +59,6 @@ public class DipendenteServiceImpl implements DipendenteService {
         }, () -> {
             throw new EntityNotFoundException("Utente con ID " + dipendente.getId() + " non trovato");
         });
-    }
-
-    public List<Dipendente> getAvailableDipendenti(String provincia, LocalDateTime dataEOra, int durata) {
-        return repo.findAvailableDipendenti(provincia, dataEOra, durata);
     }
 
     @Override
