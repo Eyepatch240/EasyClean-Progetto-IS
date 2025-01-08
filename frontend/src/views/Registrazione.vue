@@ -52,7 +52,7 @@
           <label for="numTelefono">Numero di telefono</label>
           <input
               type="text"
-              id="email"
+              id="numTelefono"
               v-model="numTelefono"
               @blur="validateNumTelefono"
               placeholder="Inserisci numero di telefono"
@@ -116,7 +116,7 @@
           <input
               type="text"
               id="comune"
-              v-model="comune"
+              v-model="citta"
               @blur="validateComune"
               placeholder="Inserisci comune"
               class="form-input"
@@ -150,7 +150,9 @@
 </template>
 
 <script setup>
+import axios from 'axios'
 import { ref, computed } from 'vue'
+import router from "@/router/index.js";
 
 const nome = ref('')
 const cognome = ref('')
@@ -159,7 +161,7 @@ const numTelefono = ref('')
 const password = ref('')
 const confirmPassword = ref('')
 const provincia = ref('')
-const comune = ref('')
+const citta = ref('')
 const via = ref('')
 
 
@@ -231,7 +233,7 @@ const validateConfirmPassword = () => {
 }
 
 const validateComune = () => {
-  if (!comuneRegex.test(comune.value)) {
+  if (!comuneRegex.test(citta.value)) {
     comuneError.value = 'Il comune può contenere solo lettere, spazi, trattini e virgole'
   } else {
     comuneError.value = ''
@@ -254,7 +256,7 @@ const isFormValid = computed(() => {
       numTelefonoRegex.test(numTelefono.value) &&
       passwordRegex.test(password.value) &&
       password.value === confirmPassword.value &&
-      comuneRegex.test(comune.value) &&
+      comuneRegex.test(citta.value) &&
       viaRegex.test(via.value)
 })
 
@@ -266,12 +268,29 @@ const handleSubmit = () => {
       email: email.value,
       numTelefono: numTelefono.value,
       password: password.value,
+      confirmPassword: confirmPassword.value,
       provincia: provincia.value,
-      comune: comune.value,
+      citta: citta.value,
       via: via.value
     })
 
-    // TODO: Implementare la logica di registrazione
+    axios
+        .post('https://localhost:8443/signup', {
+          nome: nome.value,
+          cognome: cognome.value,
+          email: email.value,
+          cellulare: numTelefono.value,
+          password: password.value,
+          repeatPassword: confirmPassword.value,
+          provincia: provincia.value,
+          citta: citta.value,
+          via: via.value
+        }, {
+          withCredentials: true
+        })
+        .then((response) => console.log(response))
+        .then(() => router.push('/login'))
+        .catch((error) => console.error(error))
   }
 }
 </script>
