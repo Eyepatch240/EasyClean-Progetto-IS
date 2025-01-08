@@ -54,7 +54,7 @@
       <div class="cleaning-materials" v-if="showCleaningMaterials">
         <label>
           <input type="checkbox" v-model="hasCleaningMaterials">
-          Ho bisogno dei prodotti per la pulizia (costo aggiuntivo)
+          Ho bisogno dei prodotti per la pulizia (€5)
         </label>
       </div>
 
