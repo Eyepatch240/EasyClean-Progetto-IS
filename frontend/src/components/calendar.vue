@@ -18,17 +18,28 @@
 
     <!-- Selettore dell'Ora -->
     <div class="time-slots">
-      <div v-for="time in timeSlots" :key="time"
-           :class="['time-slot', { selected: selectedTime === time, disabled: !isTimeAvailable(time) }]"
-           @click="selectTime(time)">
+      <button v-for="(time, index) in timeSlots" :key="time"
+              :class="['time-slot', { selected: selectedTime === time }]"
+              :disabled="disabledTimeSlots[index]"
+              @click="selectTime(time)">
         {{ time }}
-      </div>
+      </button>
     </div>
   </div>
 </template>
 
 <script>
 export default {
+  props: {
+    availableTimes: {
+      type: Array,
+      default: () => []
+    },
+    selectedHours: {
+      type: Number,
+      default: 1
+    }
+  },
   data() {
     return {
       currentDate: new Date(),
@@ -49,6 +60,23 @@ export default {
       const month = this.currentDate.getMonth();
       const date = new Date(year, month + 1, 0);
       return Array.from({ length: date.getDate() }, (_, i) => i + 1);
+    },
+    disabledTimeSlots() {
+      return this.timeSlots.map((time, index) => {
+        const timeSlotHour = parseInt(time.split(':')[0]);
+
+        // Disabilita gli orari in base al numero di ore selezionate
+        if (this.selectedHours === 4 && timeSlotHour >= 16) {
+          return true; // Disabilita 16:00, 17:00, 18:00
+        } else if (this.selectedHours === 3 && timeSlotHour >= 17) {
+          return true; // Disabilita 17:00, 18:00
+        } else if (this.selectedHours === 2 && timeSlotHour >= 18) {
+          return true; // Disabilita 18:00
+        }
+
+        // Disabilita anche gli slot non disponibili dalla API
+        return !this.availableTimes[index];
+      });
     }
   },
   methods: {
@@ -65,17 +93,13 @@ export default {
       }
     },
     selectTime(time) {
-      if (this.isTimeAvailable(time)) {
+      if (!this.disabledTimeSlots[this.timeSlots.indexOf(time)]) {
         this.selectedTime = time;
         this.$emit('time-selected', time);
       }
     },
     isDayAvailable(day) {
       // Logica per determinare se il giorno è disponibile - da modificare
-      return true;
-    },
-    isTimeAvailable(time) {
-      // Logica per determinare se l'orario è disponibile - da modificare
       return true;
     }
   }
@@ -94,7 +118,7 @@ export default {
   margin-bottom: 10px;
 }
 
-.prevMonth, .nextMonth{
+.prevMonth, .nextMonth {
   background: white;
   border: none;
   border-radius: 4px;
@@ -117,6 +141,7 @@ export default {
   padding: 10px;
   text-align: center;
   border: 1px solid #ccc;
+  background: white;
   border-radius: 4px;
   cursor: pointer;
 }
@@ -126,7 +151,7 @@ export default {
   color: white;
 }
 
-.day.disabled, .time-slot.disabled {
+.day.disabled, .time-slot:disabled {
   background-color: #f0f0f0;
   color: #ccc;
   cursor: not-allowed;
