@@ -14,7 +14,6 @@
               placeholder= "Inserisci nome"
               class="form-input"
               :class="{ 'error': nomeError }"
-              value="{{user.nome}}"
           >
           <span class="error-message" v-if="nomeError">{{ nomeError }}</span>
         </div>
@@ -30,26 +29,10 @@
               placeholder="Inserisci cognome"
               class="form-input"
               :class="{ 'error': cognomeError }"
-              value="{{user.cognome}}"
           >
           <span class="error-message" v-if="cognomeError">{{ cognomeError }}</span>
         </div>
 
-        <div class="form-group">
-          <label for="email">Email</label>
-          <input
-              type="email"
-              id="email"
-              v-model="nuovaEmail"
-              required
-              @blur="validateEmail"
-              placeholder="Inserisci email"
-              class="form-input"
-              :class="{ 'error': emailError }"
-              value="{{user.email}}"
-          >
-          <span class="error-message" v-if="emailError">{{ emailError }}</span>
-        </div>
 
         <div class="form-group">
           <label for="numTelefono">Numero di telefono</label>
@@ -61,7 +44,6 @@
               placeholder="Inserisci numero di telefono"
               class="form-input"
               :class="{ 'error': numTelefonoError }"
-              value="{{user.cellulare}}"
           >
           <span class="error-message" v-if="numTelefonoError">{{ numTelefonoError }}</span>
         </div>
@@ -75,7 +57,7 @@
               required
               class="form-input"
           >
-            <option disabled value="" selected>{{ user.indirizzo.provincia}}</option>
+            <option disabled value="" selected>{{nuovaProvincia}}</option>
             <option value="MILANO">Milano</option>
             <option value="TORINO">Torino</option>
             <option value="BOLOGNA">Bologna</option>
@@ -113,7 +95,7 @@
         </div>
 
         <div class="form-group">
-          <button type="submit" class="modificaDati-button" :disabled="!isFormValid">Cambia dati</button>
+          <button type="submit" class="login-button" :disabled="!isFormValid">Cambia dati</button>
         </div>
 
         <div class="form-links">
@@ -129,43 +111,37 @@ import axios from 'axios'
 import { ref, computed, onMounted, watch } from 'vue'
 import router from "@/router/index.js";
 
-const user = ref(null);
+const user = ref(null); // User data
 
-// Function to fetch user data
 const fetchUser = async () => {
   try {
     const response = await axios.get('https://localhost:8443/users/me', {
       withCredentials: true, // Include cookies for authentication
     });
-
-    // Check if the response contains valid user data
     if (response.data && typeof response.data === 'object' && response.data.nome) {
-      user.value = response.data; // Store user data
+      user.value = response.data;
+      nuovoNome.value = response.data.nome;
+      nuovoCognome.value = response.data.cognome;
+      nuovoNumTelefono.value = response.data.cellulare;
+      nuovaProvincia.value = response.data.indirizzo.provincia;
+      nuovaCitta.value = response.data.indirizzo.citta;
+      nuovaVia.value = response.data.indirizzo.via;
+      console.log(user.value)
     } else {
       error.value = 'No user data found'; // Handle case where user data is missing
     }
-  } catch (err) {
-    // Handle errors (e.g., user not logged in or backend error)
-    error.value = err.response?.data || err.message || 'Failed to fetch user data';
-  } finally {
-    loading.value = false; // Stop loading
+  } catch (error) {
+    console.error("Errore durante il recupero dei dati dell'utente:", error);
+    this.error = "Si è verificato un errore durante il recupero dei dati dell'utente.";
   }
 };
 
 // Fetch user data when the component is mounted
 onMounted(fetchUser);
 
-// Watch for route changes and re-fetch user data
-watch(
-    () => route.path, // Watch for changes in the route path
-    () => {
-      fetchUser(); // Re-fetch user data when the route changes
-    }
-);
 
 const nuovoNome = ref('')
 const nuovoCognome = ref('')
-const nuovaEmail = ref('')
 const nuovoNumTelefono = ref('')
 const nuovaProvincia = ref('')
 const nuovaCitta = ref('')
@@ -175,21 +151,18 @@ const nuovaVia = ref('')
 // Error messages
 const nomeError = ref('')
 const cognomeError = ref('')
-const emailError = ref('')
 const numTelefonoError = ref('')
 const comuneError = ref('')
 const viaError = ref('')
 
 // Regex patterns
 const nameRegex = /^[A-z,À-ù '-]{2,30}$/
-const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 const numTelefonoRegex = /^(([+])?39)?\s?((3[0-9][0-9]))(\d{7})$/ // solo numero italiano
 const comuneRegex = /^[a-zA-ZÀ-ÿ'\s-,.]+$/
 const viaRegex =  /^[a-zA-ZÀ-ÿ0-9,\s'-.]+$/
 
-// Validation functions
 const validateNome = () => {
-  if (!nameRegex.test(nome.value)) {
+  if (!nameRegex.test(nuovoNome.value)) {
     nomeError.value = 'Il nome deve contenere tra 2 e 30 caratteri e può contenere solo lettere, spazi e trattini'
   } else {
     nomeError.value = ''
@@ -197,23 +170,15 @@ const validateNome = () => {
 }
 
 const validateCognome = () => {
-  if (!nameRegex.test(cognome.value)) {
+  if (!nameRegex.test(nuovoCognome.value)) {
     cognomeError.value = 'Il cognome deve contenere tra 2 e 30 caratteri e può contenere solo lettere, spazi e trattini'
   } else {
     cognomeError.value = ''
   }
 }
 
-const validateEmail = () => {
-  if (!emailRegex.test(email.value)) {
-    emailError.value = 'Inserisci un indirizzo email valido'
-  } else {
-    emailError.value = ''
-  }
-}
-
 const validateNumTelefono = () => {
-  if (!numTelefonoRegex.test(numTelefono.value)) {
+  if (!numTelefonoRegex.test(nuovoNumTelefono.value)) {
     numTelefonoError.value = 'Inserisci un numero di telefono valido'
   } else {
     numTelefonoError.value = ''
@@ -221,7 +186,7 @@ const validateNumTelefono = () => {
 }
 
 const validateComune = () => {
-  if (!comuneRegex.test(citta.value)) {
+  if (!comuneRegex.test(nuovaCitta.value)) {
     comuneError.value = 'Il comune può contenere solo lettere, spazi, trattini e virgole'
   } else {
     comuneError.value = ''
@@ -229,7 +194,7 @@ const validateComune = () => {
 }
 
 const validateVia = () => {
-  if (!viaRegex.test(via.value)) {
+  if (!viaRegex.test(nuovaVia.value)) {
     viaError.value = 'La via può contenere solo lettere, numeri, spazi, trattini, apostrofi e punti'
   } else {
     viaError.value = ''
@@ -238,12 +203,11 @@ const validateVia = () => {
 
 // Verifica che il form sia valido
 const isFormValid = computed(() => {
-  return nameRegex.test(nome.value) &&
-      nameRegex.test(cognome.value) &&
-      emailRegex.test(email.value) &&
-      numTelefonoRegex.test(numTelefono.value) &&
-      comuneRegex.test(citta.value) &&
-      viaRegex.test(via.value)
+  return nameRegex.test(nuovoNome.value) &&
+      nameRegex.test(nuovoCognome.value) &&
+      numTelefonoRegex.test(nuovoNumTelefono.value) &&
+      comuneRegex.test(nuovaCitta.value) &&
+      viaRegex.test(nuovaVia.value)
 })
 
 const handleSubmit = () => {
@@ -251,7 +215,6 @@ const handleSubmit = () => {
     console.log('Form submitted:', {
       nuovoNome: nuovoNome.value,
       nuovoCognome: nuovoCognome.value,
-      nuovaEmail: nuovaEmail.value,
       nuovoNumTelefono: nuovoNumTelefono.value,
       nuovaProvincia: nuovaProvincia.value,
       nuovaCitta: nuovaCitta.value,
@@ -259,19 +222,18 @@ const handleSubmit = () => {
     })
 
     axios
-        .put('https://localhost:8443//users/me', {
-          nuovoNome: nuovoNome.value,
-          nuovoCognome: nuovoCognome.value,
-          nuovaEmail: nuovaEmail.value,
-          nuovoNumTelefono: nuovoNumTelefono.value,
-          nuovaProvincia: nuovaProvincia.value,
-          nuovaCitta: nuovaCitta.value,
-          nuovaVia: nuovaVia.value
+        .put('https://localhost:8443/users/me', {
+          nome: nuovoNome.value,
+          cognome: nuovoCognome.value,
+          cellulare: nuovoNumTelefono.value,
+          provincia: nuovaProvincia.value,
+          citta: nuovaCitta.value,
+          via: nuovaVia.value
         }, {
           withCredentials: true
         })
         .then((response) => console.log(response))
-        .then(() => router.push('/area-utente'))
+        .then(() => window.location.reload())
         .catch((error) => console.error(error))
   }
 }
@@ -284,7 +246,6 @@ const handleSubmit = () => {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-top: 10vh;
   min-height: 90vh;
   padding: 20px;
 }
@@ -293,7 +254,7 @@ const handleSubmit = () => {
   background: white;
   padding: 2rem;
   border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
   width: 100%;
   max-width: 400px;
 }

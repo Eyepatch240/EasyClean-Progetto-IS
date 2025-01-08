@@ -302,7 +302,7 @@ const handleSubmit = () => {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-top: 10vh;
+  margin: 10vh 0;
   min-height: 90vh;
   padding: 20px;
 }
@@ -311,7 +311,7 @@ const handleSubmit = () => {
   background: white;
   padding: 2rem;
   border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
   width: 100%;
   max-width: 400px;
 }
