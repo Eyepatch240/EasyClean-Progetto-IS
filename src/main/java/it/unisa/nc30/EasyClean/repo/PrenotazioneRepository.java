@@ -1,8 +1,8 @@
 package it.unisa.nc30.EasyClean.repo;
 
 
+import it.unisa.nc30.EasyClean.model.Dipendente;
 import it.unisa.nc30.EasyClean.model.Prenotazione;
-import it.unisa.nc30.EasyClean.model.Provincia;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -31,25 +31,29 @@ public interface PrenotazioneRepository extends JpaRepository<Prenotazione, Long
      * @param durata    la durata massima della prenotazione
      * @return true se esiste almeno un dipendente disponibile, altrimenti false
      */
-    @Query(
-            "SELECT CASE WHEN EXISTS ( " +
-                    "    SELECT 1 " +
-                    "    FROM Dipendente d " +
-                    "    WHERE d.indirizzo.provincia = :provincia " +
-                    "    AND NOT EXISTS ( " +
-                    "        SELECT p " +
-                    "        FROM Prenotazione p " +
-                    "        WHERE p.dipendente = d " +
-                    "        AND p.dataEOra = :dataEOra " +
-                    "        AND (p.stato = it.unisa.nc30.EasyClean.model.Stato.IN_CORSO " +
-                    "             OR p.stato = it.unisa.nc30.EasyClean.model.Stato.IN_ATTESA) " +
-                    "        AND p.durata <= :durata" +
-                    "    )" +
-                    ") THEN true ELSE false END"
-    )
-    boolean findHoursSlot(
-            @Param("provincia") Provincia provincia,
-            @Param("dataEOra") LocalDateTime dataEOra,
-            @Param("durata") int durata
-    );
+@Query(
+    value = "SELECT CASE WHEN EXISTS ( " +
+            "SELECT 1 " +
+            "FROM Dipendente d " +
+            "JOIN Indirizzo i ON d.indirizzo_id = i.id " +
+            "WHERE i.provincia = :provincia " +
+            "AND NOT EXISTS ( " +
+            "SELECT 1 " +
+            "FROM Prenotazione p " +
+            "WHERE p.dipendente_id = d.id " +
+            "AND ( " +
+            "(p.dataEOra < DATE_ADD(:dataEOra, INTERVAL :durata HOUR)) " +
+            "AND (DATE_ADD(p.dataEOra, INTERVAL p.durata HOUR) > :dataEOra) " +
+            ") " +
+            "AND (p.stato = 'IN_ATTESA' OR p.stato = 'IN_CORSO') " + // Use string values for the enum
+            ") " +
+            ") THEN true ELSE false END",
+    nativeQuery = true
+)
+Integer findAvailableSlots(
+    @Param("provincia") String provincia,
+    @Param("dataEOra") LocalDateTime dataEOra,
+    @Param("durata") int durata
+);
+
 }

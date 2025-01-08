@@ -3,19 +3,19 @@ package it.unisa.nc30.EasyClean.service;
 import it.unisa.nc30.EasyClean.model.Dipendente;
 import it.unisa.nc30.EasyClean.repo.DipendenteRepository;
 import jakarta.persistence.EntityNotFoundException;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
+@AllArgsConstructor
 @Service
 public class DipendenteServiceImpl implements DipendenteService {
 
     private final DipendenteRepository repo;
-
-    public DipendenteServiceImpl(DipendenteRepository repo) {
-        this.repo = repo;
-    }
 
     public void createDipendente(Dipendente dipendente) {
         repo.save(dipendente);
@@ -55,6 +55,10 @@ public class DipendenteServiceImpl implements DipendenteService {
         }, () -> {
             throw new EntityNotFoundException("Utente con ID " + dipendente.getId() + " non trovato");
         });
+    }
+
+    public List<Dipendente> getAvailableDipendenti(String provincia, LocalDateTime dataEOra, int durata) {
+        return repo.findAvailableDipendenti(provincia, dataEOra, durata);
     }
 
     @Override

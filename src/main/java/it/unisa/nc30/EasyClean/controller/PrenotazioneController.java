@@ -1,8 +1,11 @@
 package it.unisa.nc30.EasyClean.controller;
 
 import it.unisa.nc30.EasyClean.dto.PrenotazioneRequest;
+import it.unisa.nc30.EasyClean.model.Dipendente;
 import it.unisa.nc30.EasyClean.model.Prenotazione;
+import it.unisa.nc30.EasyClean.service.DipendenteServiceImpl;
 import it.unisa.nc30.EasyClean.service.PrenotazioneService;
+import it.unisa.nc30.EasyClean.service.PrenotazioneServiceImpl;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -21,6 +24,8 @@ public class PrenotazioneController {
 
     //TODO: capire se impedire all'utente che non potrebbe avere accesso a quella prenotazione, in quel caso tocca fare un altro service che usa questo service e scarporare un minimo di cose
     private final PrenotazioneService prenotazioneService;
+    private final PrenotazioneServiceImpl prenotazioneServiceImpl;
+    private final DipendenteServiceImpl dipendenteServiceImpl;
 
     /**
      * Crea una nuova prenotazione.
@@ -126,5 +131,20 @@ public class PrenotazioneController {
         return ResponseEntity.ok(slotDisponibili);
     }
 
+    // per testing, andra' tolto.
+    @PostMapping("/getAvailableWorkers")
+    public ResponseEntity<List<Dipendente>> visualizzaLavoratoriDisponibili(@RequestBody Map<String, Object> payload) {
+        try {
+            LocalDateTime dataEOra = LocalDateTime.parse((String) payload.get("dataEOra"));
+            int durata = (int) payload.get("durata");
+            String provincia = (String) payload.get("provincia");
 
+            List<Dipendente> lavoratoriDisponibili = dipendenteServiceImpl.getAvailableDipendenti(provincia, dataEOra, durata);
+            return ResponseEntity.ok(lavoratoriDisponibili);
+        } catch (Exception e) {
+            return ResponseEntity
+                    .status(500)
+                    .body(null);
+        }
+    }
 }

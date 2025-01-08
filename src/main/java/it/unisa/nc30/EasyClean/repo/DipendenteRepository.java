@@ -21,33 +21,25 @@ public interface DipendenteRepository extends JpaRepository<Dipendente, Long> {
      */
     Optional<Dipendente> findByEmail(String email);
 
-
-    /**
-     * Query per trovare i dipendenti disponibili in una determinata provincia, data e ora.
-     * La query seleziona i dipendenti che non hanno prenotazioni in corso o in attesa
-     * per la data e l'ora specificate e con una durata inferiore o uguale a quella fornita.
-     *
-     * @param provincia la provincia in cui cercare i dipendenti disponibili
-     * @param dataEOra  la data e l'ora per cui verificare la disponibilità
-     * @param durata    la durata massima della prenotazione
-     * @return una lista di dipendenti disponibili
-     */
     @Query(
-            "SELECT d " +
+            value = "SELECT d.* " +
                     "FROM Dipendente d " +
-                    "WHERE d.indirizzo.provincia = :provincia " +
+                    "JOIN Indirizzo i ON d.indirizzo_id = i.id " +
+                    "WHERE i.provincia = :provincia " +
                     "AND NOT EXISTS ( " +
-                    "    SELECT p " +
+                    "    SELECT 1 " +
                     "    FROM Prenotazione p " +
-                    "    WHERE p.dipendente = d " +
-                    "    AND p.dataEOra = :dataEOra " +
-                    "    AND (p.stato = it.unisa.nc30.EasyClean.model.Stato.IN_CORSO " +
-                    "         OR p.stato = it.unisa.nc30.EasyClean.model.Stato.IN_ATTESA) " +
-                    "    AND p.durata <= :durata" +
-                    ") "
+                    "    WHERE p.dipendente_id = d.id " +
+                    "    AND ( " +
+                    "        (p.dataEOra < DATE_ADD(:dataEOra, INTERVAL :durata HOUR)) " +
+                    "        AND (DATE_ADD(p.dataEOra, INTERVAL p.durata HOUR) > :dataEOra) " +
+                    "    ) " +
+                    "    AND (p.stato = 'IN_ATTESA' OR p.stato = 'IN_CORSO') " +
+                    ")",
+            nativeQuery = true
     )
-    List<Dipendente> findDipendentiDisponibili(
-            @Param("provincia") Provincia provincia,
+    List<Dipendente> findAvailableDipendenti(
+            @Param("provincia") String provincia,
             @Param("dataEOra") LocalDateTime dataEOra,
             @Param("durata") int durata
     );
