@@ -4,20 +4,18 @@ import it.unisa.nc30.EasyClean.model.Indirizzo;
 import it.unisa.nc30.EasyClean.model.Provincia;
 import it.unisa.nc30.EasyClean.repo.IndirizzoRepository;
 import jakarta.persistence.EntityNotFoundException;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.EnumSet;
 import java.util.Optional;
 
+@AllArgsConstructor
 @Service
 public class IndirizzoServiceImpl implements IndirizzoService {
 
     private final IndirizzoRepository repo;
-
-    public IndirizzoServiceImpl(IndirizzoRepository repo) {
-        this.repo = repo;
-    }
 
     public void createIndirizzo(Indirizzo indirizzo) {
         repo.save(indirizzo);

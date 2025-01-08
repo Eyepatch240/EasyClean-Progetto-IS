@@ -1,15 +1,19 @@
 package it.unisa.nc30.EasyClean.controller;
 
 import it.unisa.nc30.EasyClean.dto.PrenotazioneRequest;
+import it.unisa.nc30.EasyClean.model.Dipendente;
 import it.unisa.nc30.EasyClean.model.Prenotazione;
+import it.unisa.nc30.EasyClean.service.DipendenteService;
 import it.unisa.nc30.EasyClean.service.PrenotazioneService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.nio.file.AccessDeniedException;
+
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @AllArgsConstructor
 @RestController
@@ -19,6 +23,7 @@ public class PrenotazioneController {
 
     //TODO: capire se impedire all'utente che non potrebbe avere accesso a quella prenotazione, in quel caso tocca fare un altro service che usa questo service e scarporare un minimo di cose
     private final PrenotazioneService prenotazioneService;
+    private final DipendenteService dipendenteService;
 
     /**
      * Crea una nuova prenotazione.
@@ -70,7 +75,7 @@ public class PrenotazioneController {
     /**
      * Modifica una prenotazione esistente.
      *
-     * @param id l'ID della prenotazione da modificare
+     * @param id                  l'ID della prenotazione da modificare
      * @param prenotazioneRequest l'oggetto contenente i nuovi dettagli della prenotazione
      * @return una risposta HTTP 204 No Content se la prenotazione è stata aggiornata con successo
      */
@@ -114,5 +119,30 @@ public class PrenotazioneController {
     public ResponseEntity<List<PrenotazioneRequest>> visualizzaPrenotazioni() {
         List<PrenotazioneRequest> prenotazioni = prenotazioneService.getAllPrenotazioni();
         return ResponseEntity.ok(prenotazioni);
+    }
+
+    @PostMapping("/getSlots")
+    public ResponseEntity<List<Boolean>> visualizzaSlots(@RequestBody Map<String, Object> payload) {
+        LocalDateTime dataEOra = LocalDateTime.parse((String) payload.get("dataEOra"));
+        int durata = (int) payload.get("durata");
+        List<Boolean> slotDisponibili = prenotazioneService.getAvailableDates(dataEOra, durata);
+        return ResponseEntity.ok(slotDisponibili);
+    }
+
+    // per testing, andra' tolto.
+    @PostMapping("/getAvailableWorkers")
+    public ResponseEntity<List<Dipendente>> visualizzaLavoratoriDisponibili(@RequestBody Map<String, Object> payload) {
+        try {
+            LocalDateTime dataEOra = LocalDateTime.parse((String) payload.get("dataEOra"));
+            int durata = (int) payload.get("durata");
+            String provincia = (String) payload.get("provincia");
+
+            List<Dipendente> lavoratoriDisponibili = dipendenteService.getAvailableDipendenti(provincia, dataEOra, durata);
+            return ResponseEntity.ok(lavoratoriDisponibili);
+        } catch (Exception e) {
+            return ResponseEntity
+                    .status(500)
+                    .body(null);
+        }
     }
 }

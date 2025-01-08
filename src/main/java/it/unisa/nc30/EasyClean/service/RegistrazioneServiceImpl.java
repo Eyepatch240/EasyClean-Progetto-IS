@@ -17,9 +17,9 @@ import org.springframework.util.StringUtils;
 @Service
 public class RegistrazioneServiceImpl implements RegistrazioneService {
 
-    private final UtenteServiceImpl utenteService;
+    private final UtenteService utenteService;
 
-    private final IndirizzoServiceImpl indirizzoService;
+    private final IndirizzoService indirizzoService;
 
     private final PasswordEncoder encoder;
 

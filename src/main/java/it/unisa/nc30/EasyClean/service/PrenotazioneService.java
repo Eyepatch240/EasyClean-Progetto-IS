@@ -4,6 +4,7 @@ import it.unisa.nc30.EasyClean.dto.PrenotazioneRequest;
 import it.unisa.nc30.EasyClean.model.Prenotazione;
 
 import java.nio.file.AccessDeniedException;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface PrenotazioneService {
@@ -31,6 +32,22 @@ public interface PrenotazioneService {
     Prenotazione getPrenotazione(long id) throws AccessDeniedException;
 
     /**
+     * Recupera tutte le prenotazioni.
+     *
+     * @return una lista di oggetti Prenotazione contenenti tutte le prenotazioni
+     */
+    List<PrenotazioneRequest> getAllPrenotazioni();
+
+    /**
+     * Recupera una lista di slot orari disponibili per una determinata data e durata.
+     *
+     * @param dataEOra la data e l'ora di inizio per verificare la disponibilità degli slot
+     * @param durata   la durata di ciascuno slot in minuti
+     * @return una lista di booleani che indicano la disponibilità degli slot orari
+     */
+    List<Boolean> getAvailableDates(LocalDateTime dataEOra, int durata);
+
+    /**
      * Aggiorna una prenotazione esistente.
      *
      * @param id                  l'ID della prenotazione da aggiornare
@@ -38,7 +55,9 @@ public interface PrenotazioneService {
      */
     void updatePrenotazione(long id, PrenotazioneRequest prenotazioneRequest) throws AccessDeniedException;
 
-    /** Annulla una prenotazione esistente.
+    /**
+     * Annulla una prenotazione esistente.
+     *
      * @param id l'ID della prenotazione da annullare
      */
     void cancelPrenotazione(long id) throws AccessDeniedException;
@@ -49,11 +68,4 @@ public interface PrenotazioneService {
      * @param id l'ID della prenotazione da eliminare
      */
     void deletePrenotazione(long id) throws AccessDeniedException;
-
-    /**
-     * Recupera tutte le prenotazioni.
-     *
-     * @return una lista di oggetti Prenotazione contenenti tutte le prenotazioni
-     */
-    List<PrenotazioneRequest> getAllPrenotazioni();
 }

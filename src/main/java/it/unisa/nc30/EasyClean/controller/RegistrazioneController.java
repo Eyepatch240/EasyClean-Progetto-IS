@@ -1,7 +1,7 @@
 package it.unisa.nc30.EasyClean.controller;
 
 import it.unisa.nc30.EasyClean.dto.UtenteFormRequest;
-import it.unisa.nc30.EasyClean.service.RegistrazioneServiceImpl;
+import it.unisa.nc30.EasyClean.service.RegistrazioneService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/signup")
 public class RegistrazioneController {
 
-    private final RegistrazioneServiceImpl service;
+    private final RegistrazioneService service;
 
     /**
      * Gestisce la richiesta di registrazione di un nuovo utente.
