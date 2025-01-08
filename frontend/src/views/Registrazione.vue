@@ -268,6 +268,7 @@ const handleSubmit = () => {
       email: email.value,
       numTelefono: numTelefono.value,
       password: password.value,
+      confirmPassword: confirmPassword.value,
       provincia: provincia.value,
       citta: citta.value,
       via: via.value
@@ -278,8 +279,9 @@ const handleSubmit = () => {
           nome: nome.value,
           cognome: cognome.value,
           email: email.value,
-          numTelefono: numTelefono.value,
+          cellulare: numTelefono.value,
           password: password.value,
+          repeatPassword: confirmPassword.value,
           provincia: provincia.value,
           citta: citta.value,
           via: via.value
