@@ -7,19 +7,12 @@
       <div class="address-section">
         <div class="form-group">
           <label for="provincia">Provincia:</label>
-          <select
-              id="provincia"
-              v-model="provincia"
-              required
-              class="form-input"
-          >
-            <option value=" ">{{  }}</option>
-          </select>
+          <input type="text" id="provincia" v-model="provincia" class="form-input" readonly>
         </div>
 
         <div class="form-group">
-          <label for="municipality">Comune:</label>
-          <input type="text" id="municipality" v-model="comune" placeholder="Inserisci il comune" class="form-input" required>
+          <label for="comune">Comune:</label>
+          <input type="text" id="comune" v-model="comune" placeholder="Inserisci il comune" class="form-input" required>
         </div>
 
         <div class="form-group">
@@ -34,7 +27,7 @@
         <div class="frequency-options">
           <button v-for="option in frequencyOptions" :key="option.value"
                   :class="{ active: cleaningFrequency === option.value }"
-                  @click="cleaningFrequency = option.value" >
+                  @click="cleaningFrequency = option.value">
             {{ option.label }}
           </button>
         </div>
@@ -43,19 +36,25 @@
       <!-- Selettore del numero di ore (massimo 4) -->
       <div class="hours-selector">
         <label for="hours">Numero di ore:</label>
-        <select id="hours" v-model="selectedHours" class="form-input">
+        <select id="hours" v-model="selectedHours" class="form-input" @change="updateAvailableTimes">
           <option v-for="hour in availableHours" :key="hour" :value="hour">{{ hour }} ore</option>
         </select>
       </div>
 
       <!-- Componente Calendario e Orari -->
-      <CalendarTimePicker @date-selected="selectDate" @time-selected="selectTime" :required="true" />
+      <CalendarTimePicker
+          @date-selected="selectDate"
+          @time-selected="selectTime"
+          :availableTimes="availableTimes"
+          :selectedHours="selectedHours"
+          :required="true"
+      />
 
-      <!-- Sezione per la conferma dei materiali di pulizia -->
-      <div class="cleaning-materials">
+      <!-- Sezione per la conferma dei materiali di pulizia (solo per "Una tantum") -->
+      <div class="cleaning-materials" v-if="showCleaningMaterials">
         <label>
           <input type="checkbox" v-model="hasCleaningMaterials">
-          Confermo di avere tutti i materiali necessari per la pulizia a casa.
+          Ho bisogno dei prodotti per la pulizia (€5)
         </label>
       </div>
 
@@ -66,7 +65,10 @@
 </template>
 
 <script>
-import CalendarTimePicker from '@/components/calendar.vue'
+import axios from 'axios';
+import CalendarTimePicker from '@/components/calendar.vue';
+
+
 
 export default {
   components: {
@@ -74,29 +76,70 @@ export default {
   },
   data() {
     return {
+      user: null,
       provincia: '',
       comune: '',
       via: '',
       cleaningFrequency: 'once',
       frequencyOptions: [
-        { value: 'once', label: 'Una tantum' },
-        { value: 'weekly', label: 'Settimanale' },
-        { value: 'bi-weekly', label: 'Ogni 2 settimane' },
-        { value: 'monthly', label: 'Ogni 4 settimane' }
+        {value: 'once', label: 'Una tantum'},
+        {value: 'weekly', label: 'Settimanale'},
+        {value: 'bi-weekly', label: 'Bisettimanale'},
+        {value: 'monthly', label: 'Mensile'}
       ],
       selectedHours: 1, // Valore predefinito
       availableHours: [1, 2, 3, 4], // Massimo 4 ore
       selectedDate: '',
       selectedTime: '',
-      hasCleaningMaterials: false
+      hasCleaningMaterials: false,
+      availableTimes: [] // Array per gli orari disponibili
     };
+  },
+  mounted() {
+    this.fetchUserData(); // Chiama la funzione all'apertura della pagina
   },
   computed: {
     isFormComplete() {
-      return this.provincia && this.comune && this.via && this.selectedDate && this.selectedTime;
+      return this.comune && this.via && this.selectedDate && this.selectedTime;
+    },
+    showCleaningMaterials() {
+      // Mostra la sezione solo se la frequenza è "Una tantum"
+      return this.cleaningFrequency === 'once';
     }
   },
   methods: {
+    async updateAvailableTimes() {
+      if (this.selectedDate && this.selectedHours) {
+        const dateTime = `${this.selectedDate}T00:00:00`.replace(/(\d{4})-(\d{1,2})-(\d{1,2})/, (match, year, month, day) => `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`); // Formato della data
+        const payload = {
+          dataEOra: dateTime,
+          durata: this.selectedHours
+        };
+
+        try {
+          const response = await axios.post('https://localhost:8443/prenotazione/getSlots', payload, {
+            withCredentials: true
+          });
+          this.availableTimes = response.data;
+        } catch (error) {
+          console.error('Errore nel recupero degli orari disponibili:', error);
+        }
+      }
+    },
+    async fetchUserData() {
+      try {
+        const response = await axios.get('https://localhost:8443/users/me', {
+          withCredentials: true, // Include cookies for authentication
+        });
+        this.user = response.data; // Salva i dati dell'utente
+        this.provincia = this.user.indirizzo.provincia; // Imposta la provincia predefinita
+        this.comune = this.user.indirizzo.citta; // Imposta il comune predefinito
+        this.via = this.user.indirizzo.via; // Imposta la via predefinita
+      } catch (error) {
+        console.error("Errore durante il recupero dei dati dell'utente:", error);
+        this.error = "Si è verificato un errore durante il recupero dei dati dell'utente.";
+      }
+    },
     continueBooking() {
       if (this.isFormComplete) {
         // Logica per procedere con la prenotazione
@@ -114,6 +157,7 @@ export default {
     },
     selectDate(date) {
       this.selectedDate = date;
+      this.updateAvailableTimes();
     },
     selectTime(time) {
       this.selectedTime = time;
