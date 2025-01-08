@@ -128,7 +128,9 @@ export default {
     },
     async fetchUserData() {
       try {
-        const response = await axios.get('https://localhost:8443/users/me');
+        const response = await axios.get('https://localhost:8443/users/me', {
+          withCredentials: true, // Include cookies for authentication
+        });
         this.user = response.data; // Salva i dati dell'utente
         this.provincia = this.user.indirizzo.provincia; // Imposta la provincia predefinita
         this.comune = this.user.indirizzo.citta; // Imposta il comune predefinito
