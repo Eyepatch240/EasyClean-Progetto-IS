@@ -68,4 +68,11 @@ public interface PrenotazioneService {
      * @param id l'ID della prenotazione da eliminare
      */
     void deletePrenotazione(long id) throws AccessDeniedException;
+
+
+    /**
+     * Metodo eseguito all'avvio dell'applicazione per aggiornare lo stato delle prenotazioni.
+     * Questo metodo viene eseguito una volta al momento dell'avvio.
+     */
+    void runnerStatusUpdater();
 }
