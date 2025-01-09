@@ -54,6 +54,7 @@ function logout() {
         user.value = null;
         // Reindirizza alla homepage
         router.push('/');
+        window.location.reload()
       })
       .catch((error) => {
         console.error(error);

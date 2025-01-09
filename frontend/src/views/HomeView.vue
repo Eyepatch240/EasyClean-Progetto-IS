@@ -4,6 +4,31 @@
   import comeFunzionaImg from '@/assets/img/HomeImg2.png'
   import intermezzo from '@/assets/img/HomeImg3.png'
   import workWithUsImg from '@/assets/img/HomeImg4.png'
+  import {onMounted, ref} from "vue";
+  import axios from "axios";
+
+  const user = ref(null);
+
+  const fetchUser = async () => {
+    try {
+      const response = await axios.get('https://localhost:8443/users/me', {
+        withCredentials: true, // Include cookies for authentication
+      });
+
+      // Check if the response contains valid user data
+      if (response.data && typeof response.data === 'object' && response.data.nome) {
+        user.value = response.data; // Store user data
+      } else {
+        error.value = 'No user data found'; // Handle case where user data is missing
+      }
+    } catch (error) {
+      console.error("Errore durante il recupero dei dati dell'utente:", error);
+      this.error = "Si è verificato un errore durante il recupero dei dati dell'utente.";
+    }
+  };
+
+  // Fetch user data when the component is mounted
+  onMounted(fetchUser);
 </script>
 
 <template>
@@ -11,7 +36,8 @@
     <div class="prenotazione-container">
       <h2 class="prenotazioneTitle">Pulizia facile, prenotazione veloce!</h2>
       <img :src="prenotazioneImg" alt="prenotazione" class="prenotazione-img" >
-      <div class="prenotazione-button"><router-link to="/nuova-prenotazione" class="home-link">Prenota</router-link></div>
+      <div v-if="user" class="prenotazione-button"><router-link to="/nuova-prenotazione" class="home-link">Prenota</router-link></div>
+      <div v-else class="prenotazione-button"><router-link to="/login" class="home-link">Prenota</router-link></div>
     </div>
 
     <div class="come-funziona-container">
@@ -37,7 +63,6 @@
     <div class="workWithUs-container">
 
       <h3 class="workWithUsTitle">Vuole diventare un EasyCleaner?</h3>
-      <!--<p class="wprkWithUsDescription">Vuole entrare a far parte del nostro team di addetti esperti alle pulizie? Compili il form in pochi minuti</p>-->
       <div class="workWithUs-button"><router-link to="/careers" class="home-link">Compili il form</router-link></div>
       <img :src="workWithUsImg" alt="workwithus" class="workWithUs-img">
     </div>
