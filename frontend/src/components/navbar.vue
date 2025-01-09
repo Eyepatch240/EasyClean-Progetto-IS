@@ -22,7 +22,7 @@ const fetchUser = async () => {
     // Check if the response contains valid user data
     if (response.data && typeof response.data === 'object' && response.data.nome) {
       user.value = response.data; // Store user data
-      isAdmin.value = response.data.admin;
+      isAdmin.value = user.value.admin;
     } else {
       error.value = 'No user data found'; // Handle case where user data is missing
     }
@@ -41,7 +41,8 @@ const fetchUser = async () => {
 
         // Check if the retry response contains valid user data
         if (retryResponse.data && typeof retryResponse.data === 'object' && retryResponse.data.nome) {
-          user.value = retryResponse.data; // Store user data
+          user.value = response.data; // Store user data
+          isAdmin.value = user.value.admin;
         } else {
           error.value = 'No user data found after token refresh';
         }
@@ -103,8 +104,8 @@ function logout() {
           <div class="dropdown-menu">
             <router-link to="/area-utente" class="dropdown-item">Area Utente</router-link>
             <router-link to="/lista-prenotazioni" class="dropdown-item">Prenotazioni Effettuate</router-link>
-            <router-link v-if="user.admin" to="/users-list" class="dropdown-item">Lista Utenti</router-link>
-            <router-link v-if="user.isAdmin" to="/cleaners-list" class="dropdown-item">Organico Lavorativo</router-link> -->
+            <router-link v-if="isAdmin" to="/users-list" class="dropdown-item">Lista Utenti</router-link>
+            <router-link v-if="isAdmin" to="/cleaners-list" class="dropdown-item">Organico Lavorativo</router-link> -->
             <button class="dropdown-item" @click="logout">Logout</button>
           </div>
         </div>
