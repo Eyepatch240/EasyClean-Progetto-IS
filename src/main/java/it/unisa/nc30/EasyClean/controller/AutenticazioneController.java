@@ -5,6 +5,7 @@ import it.unisa.nc30.EasyClean.dto.UtenteFormRequest;
 import it.unisa.nc30.EasyClean.dto.UtenteProfileDTO;
 import it.unisa.nc30.EasyClean.dto.UtenteSummaryDTO;
 import it.unisa.nc30.EasyClean.service.AutenticazioneService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -32,19 +33,15 @@ public class AutenticazioneController {
     @PostMapping("/login")
     public ResponseEntity<String> login(@Valid @RequestBody AccessoRequest accessoRequest,
                                         HttpServletResponse response) {
-        if (service.verify(accessoRequest)) {
-            // Allega il token alla risposta come cookie
-            service.attachToken(accessoRequest, response);
-
-            // Restituisce uno status 200 OK con un messaggio di successo
+        try {
+            service.login(accessoRequest, response);
             return ResponseEntity
                     .status(HttpStatus.OK)
-                    .body("Login avvenuto con successo");
-        } else {
-            // Restituisce uno status 401 Unauthorized con un messaggio di errore
+                    .body("Login avvenuto con successo.");
+        } catch (Exception e) {
             return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .body("Credenziali non valide");
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Si e' verificato un errore durante il login: " + e.getMessage());
         }
     }
 
@@ -56,10 +53,10 @@ public class AutenticazioneController {
      * @return ResponseEntity con un messaggio di successo o di errore.
      */
     @GetMapping("/logout")
-    public ResponseEntity<String> logout(HttpServletResponse response) {
+    public ResponseEntity<String> logout(HttpServletRequest request, HttpServletResponse response) {
         try {
             // Tenta di eseguire il logout
-            service.logout(response);
+            service.logout(request, response);
 
             // Restituisce una risposta 200 OK con un messaggio di successo
             return ResponseEntity
@@ -133,6 +130,11 @@ public class AutenticazioneController {
             // Gestisce errori imprevisti
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         }
+    }
+
+    @GetMapping("/refresh-token")
+    public void RefreshAccessToken(HttpServletRequest request, HttpServletResponse response){
+        service.refreshAccessToken(request, response);
     }
 
     /**

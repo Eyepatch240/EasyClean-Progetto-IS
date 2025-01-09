@@ -1,5 +1,6 @@
 package it.unisa.nc30.EasyClean.security;
 
+import io.jsonwebtoken.JwtException;
 import it.unisa.nc30.EasyClean.service.JWTServiceImpl;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Arrays;
 
 /**
  * Filtro per la gestione dell'autenticazione basata su JWT.
@@ -48,47 +50,61 @@ public class JWTFilter extends OncePerRequestFilter {
                                     FilterChain filterChain) throws ServletException, IOException {
         logger.debug("Processing request for JWT validation");
 
-        // Skip JWT validation for the login endpoint
-        if ("/login".equals(request.getRequestURI())) {
+        // Skip JWT validation for public endpoints
+        if (isPublicEndpoint(request.getRequestURI())) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        String token = null;
-        String email = null;
+        try {
+            String accessToken = extractAccessTokenFromCookie(request);
 
-        // Extract the token from the cookies
+            if (accessToken != null) {
+                String email = jwtService.extractEmail(accessToken);
+
+                if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                    UserDetails userDetails = context.getBean(InternalUserDetailService.class)
+                            .loadUserByUsername(email);
+                    logger.debug("Loaded user details for email: {}", email);
+
+                    if (jwtService.validateToken(accessToken, userDetails)) {
+                        logger.debug("Token is valid for email: {}", email);
+                        authenticateUser(userDetails, request);
+                    }
+                }
+            }
+        } catch (JwtException e) {
+            logger.debug("JWT validation failed: {}", e.getMessage());
+        }
+
+        filterChain.doFilter(request, response);
+    }
+
+    private boolean isPublicEndpoint(String uri) {
+        return Arrays.asList(
+                "/login",
+                "/refresh-token"
+        ).contains(uri);
+    }
+
+    private String extractAccessTokenFromCookie(HttpServletRequest request) {
         Cookie[] cookies = request.getCookies();
         if (cookies != null) {
             for (Cookie cookie : cookies) {
-                if ("jwtToken".equals(cookie.getName())) {
-                    token = cookie.getValue();
-                    email = jwtService.extractEmail(token);
-                    logger.debug("Extracted email from token: {}", email);
-                    break;
+                if ("accessToken".equals(cookie.getName())) {
+                    return cookie.getValue();
                 }
             }
         }
+        return null;
+    }
 
-        // Validate the token and set the authentication in the SecurityContext
-        if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            UserDetails userDetails = context.getBean(InternalUserDetailService.class)
-                    .loadUserByUsername(email);
-            logger.debug("Loaded user details for email: {}", email);
-
-            if (jwtService.validateToken(token, userDetails)) {
-                    logger.debug("Token is valid for email: {}", email);
-
-                    UsernamePasswordAuthenticationToken authToken =
-                            new UsernamePasswordAuthenticationToken(userDetails, null,
-                                    userDetails.getAuthorities());
-                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(authToken);
-                }
-            }
-
-        // Continue the filter chain
-        filterChain.doFilter(request, response);
+    private void authenticateUser(UserDetails userDetails, HttpServletRequest request) {
+        UsernamePasswordAuthenticationToken authToken =
+                new UsernamePasswordAuthenticationToken(userDetails, null,
+                        userDetails.getAuthorities());
+        authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+        SecurityContextHolder.getContext().setAuthentication(authToken);
     }
 
 }

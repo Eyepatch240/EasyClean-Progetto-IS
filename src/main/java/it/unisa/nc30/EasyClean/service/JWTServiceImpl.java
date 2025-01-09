@@ -4,17 +4,19 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import it.unisa.nc30.EasyClean.model.RefreshToken;
 import it.unisa.nc30.EasyClean.model.Utente;
+import it.unisa.nc30.EasyClean.repo.RefreshTokenRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
+import java.time.LocalDateTime;
+import java.util.*;
 import java.util.function.Function;
 
 @Service
@@ -25,8 +27,11 @@ public class JWTServiceImpl {
     @Value("${jwt.secret-key}")
     private String secretKey;
 
-    @Value("${jwt.expiration-time}")
-    private long expirationTime;
+    private final RefreshTokenRepository repo;
+
+    public JWTServiceImpl(RefreshTokenRepository repo) {
+        this.repo = repo;
+    }
 
     /**
      * Genera un token JWT per l'email specificata.
@@ -34,24 +39,46 @@ public class JWTServiceImpl {
      * @param utente i dati dell'utente che ha effettuato il login.
      * @return Il token JWT generato.
      */
-    public String generateToken(Utente utente) {
-        logger.debug("Generazione del token per l'email: {}", utente.toString());
+    public String generateAccessToken(Utente utente) {
+        logger.debug("Generazione dell'access token per l'utente: {}", utente.getEmail());
         try {
             Map<String, Object> claims = new HashMap<>();
-            claims.put("id", utente.getId());
+            claims.put("id", utente.getId()); // Include the user's ID
+
             String token = Jwts.builder()
                     .claims(claims)
-                    .subject(utente.getEmail())
+                    .subject(utente.getEmail()) // Use email as the subject
                     .issuedAt(new Date(System.currentTimeMillis()))
-                    .expiration(new Date(System.currentTimeMillis() +
-                            expirationTime * 1000)) // Converti i secondi in millisecondi
+                    .expiration(new Date(System.currentTimeMillis() + 10 * 60 * 1000)) // 10 minutes
                     .signWith(getKey())
                     .compact();
-            logger.debug("Token generato: {}", token);
+            logger.debug("Access token generato: {}", token);
             return token;
         } catch (Exception e) {
-            logger.error("Errore nella generazione del token per l'utente: {} - {}", utente.toString(), e.getMessage());
-            throw new RuntimeException("Errore nella generazione del token", e);
+            logger.error("Errore nella generazione dell'access token per l'utente: {} - {}", utente.getEmail(), e.getMessage());
+            throw new RuntimeException("Errore nella generazione dell'access token", e);
+        }
+    }
+
+    public String generateRefreshToken(Utente utente) {
+        logger.debug("Generazione del refresh token per l'utente: {}", utente.getEmail());
+        try {
+            Map<String, Object> claims = new HashMap<>();
+            claims.put("id", utente.getId()); // Include the user's ID
+
+            String refreshToken = Jwts.builder()
+                    .claims(claims)
+                    .subject(utente.getEmail()) // Use email as the subject
+                    .issuedAt(new Date(System.currentTimeMillis()))
+                    .expiration(new Date(System.currentTimeMillis() + 15 * 24 * 60 * 60 * 1000)) // 15 days
+                    .signWith(getKey())
+                    .compact();
+
+            logger.debug("Refresh token generato: {}", refreshToken);
+            return refreshToken;
+        } catch (Exception e) {
+            logger.error("Errore nella generazione del refresh token per l'utente: {} - {}", utente.getEmail(), e.getMessage());
+            throw new RuntimeException("Errore nella generazione del refresh token", e);
         }
     }
 
@@ -103,6 +130,23 @@ public class JWTServiceImpl {
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
+    }
+
+    public void saveToken(RefreshToken token) {
+        repo.save(token);
+    }
+
+    public void deleteToken(RefreshToken token) {
+        repo.delete(token);
+    }
+
+    public Optional<RefreshToken> findByToken(String token) {
+        return repo.findByToken(token);
+    }
+
+    @Scheduled(cron = "0 0 0 * * ?") // Runs daily at midnight
+    public void cleanupExpiredTokens() {
+        repo.deleteExpiredTokens(LocalDateTime.now());
     }
 
     /**

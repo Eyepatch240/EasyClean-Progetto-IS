@@ -4,6 +4,7 @@ import it.unisa.nc30.EasyClean.dto.AccessoRequest;
 import it.unisa.nc30.EasyClean.dto.UtenteFormRequest;
 import it.unisa.nc30.EasyClean.dto.UtenteProfileDTO;
 import it.unisa.nc30.EasyClean.dto.UtenteSummaryDTO;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.List;
@@ -13,28 +14,16 @@ import java.util.List;
  */
 public interface AutenticazioneService {
 
-    /**
-     * Verifica le credenziali di accesso fornite dall'utente.
-     *
-     * @param request Oggetto {@link AccessoRequest} contenente l'email e la password dell'utente.
-     * @return {@code true} se le credenziali sono valide, {@code false} altrimenti.
-     */
-    boolean verify(AccessoRequest request);
-
-    /**
-     * Allega un token JWT come cookie alla risposta HTTP in caso di autenticazione riuscita.
-     *
-     * @param request Oggetto {@link AccessoRequest} contenente l'email e la password dell'utente.
-     * @param response Oggetto {@link HttpServletResponse} a cui allegare il token.
-     */
-    void attachToken(AccessoRequest request, HttpServletResponse response);
+    void login(AccessoRequest request, HttpServletResponse response);
 
     /**
      * Esegue il logout dell'utente, rimuovendo il token JWT dalla risposta HTTP.
      *
      * @param response Oggetto {@link HttpServletResponse} da cui rimuovere il token.
      */
-    void logout(HttpServletResponse response);
+    void logout(HttpServletRequest request, HttpServletResponse response);
+
+    void refreshAccessToken(HttpServletRequest request, HttpServletResponse response);
 
     /**
      * Recupera il profilo dell'utente attualmente autenticato.
