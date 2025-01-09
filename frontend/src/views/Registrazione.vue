@@ -64,16 +64,27 @@
 
         <div class="form-group">
           <label for="password">Password</label>
-          <input
-              type="password"
-              id="password"
-              v-model="password"
-              required
-              @blur="validatePassword"
-              placeholder="Inserisci password"
-              class="form-input"
-              :class="{ 'error': passwordError }"
-          >
+          <div class="password-input-container">
+            <input
+                :type="showPassword ? 'text' : 'password'"
+                id="password"
+                v-model="password"
+                required
+                @blur="validatePassword"
+                placeholder="Inserisci password"
+                class="form-input"
+                :class="{ 'error': passwordError }"
+            >
+            <button
+                type="button"
+                class="password-toggle"
+                @click="togglePassword"
+                :aria-label="showPassword ? 'Nascondi password' : 'Mostra password'"
+            >
+              <Eye v-if="!showPassword" class="eye-icon"/>
+              <EyeOff v-else class="eye-icon"/>
+            </button>
+          </div>
           <span class="error-message" v-if="passwordError">{{ passwordError }}</span>
         </div>
 
@@ -138,7 +149,7 @@
         </div>
 
         <div class="form-group">
-          <button type="submit" class="login-button" :disabled="!isFormValid">Registrati</button>
+          <button type="submit" class="submit-button" :disabled="!isFormValid">Registrati</button>
         </div>
 
         <div class="form-links">
@@ -153,6 +164,23 @@
 import axios from 'axios'
 import { ref, computed } from 'vue'
 import router from "@/router/index.js";
+import { toast } from "vue3-toastify";
+import "vue3-toastify/dist/index.css";
+import { Eye, EyeOff } from 'lucide-vue-next';
+
+const errorNotify = () => {
+  toast("Errore", {
+    type: "error",
+    position: "bottom-right",
+    autoClose: 1500,
+  });
+}
+
+const showPassword = ref(false)
+
+const togglePassword = () => {
+  showPassword.value = !showPassword.value
+}
 
 const nome = ref('')
 const cognome = ref('')
@@ -290,7 +318,10 @@ const handleSubmit = () => {
         })
         .then((response) => console.log(response))
         .then(() => router.push('/login'))
-        .catch((error) => console.error(error))
+        .catch((error) => {
+          console.error(error);
+          errorNotify();
+        })
   }
 }
 </script>
@@ -320,6 +351,47 @@ const handleSubmit = () => {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+}
+
+
+.password-input-container {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-container .form-input {
+  width: 100%;
+  padding-right: 40px; /* Spazio per l'icona */
+  box-sizing: border-box;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  z-index: 2;
+}
+
+.eye-icon {
+  width: 20px;
+  height: 20px;
+  color: #666;
+}
+
+/* Assicurati che il bottone non interferisca con l'input */
+.password-toggle:focus {
+  outline: none;
+}
+
+.password-toggle:hover .eye-icon {
+  color: #333;
 }
 
 .form-input.error {
