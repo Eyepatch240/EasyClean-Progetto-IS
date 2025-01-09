@@ -1,10 +1,11 @@
 <template>
   <div class="prenotazioni-container">
-    <h1 class="title">Le tue prenotazioni</h1>
+    <h1 class="title">Lista prenotazioni utenti</h1>
     <div class="table-container">
       <table class="prenotazioni-table">
         <thead>
         <tr>
+          <th>ID Pren.</th>
           <th>Data</th>
           <th>Orario</th>
           <th>Durata</th>
@@ -17,6 +18,7 @@
         </thead>
         <tbody>
         <tr v-for="prenotazione in prenotazioni" :key="prenotazione.id">
+          <td>{{ prenotazione.id}}</td>
           <td>{{ formatDate(prenotazione.dataEOra) }}</td>
           <td>{{ formatTime(prenotazione.dataEOra) }}</td>
           <td>{{ prenotazione.durata }} ore</td>
@@ -111,6 +113,8 @@ export default {
           return 'In attesa';
         case 'IN_CORSO':
           return 'In corso';
+        case 'CONCLUSA':
+          return 'Conclusa';
         default:
           return stato;
       }
