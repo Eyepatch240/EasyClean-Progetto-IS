@@ -37,9 +37,11 @@ public interface DipendenteRepository extends JpaRepository<Dipendente, Long> {
                     ")",
             nativeQuery = true
     )
+
     List<Dipendente> findAvailableDipendenti(
             @Param("provincia") String provincia,
             @Param("dataEOra") LocalDateTime dataEOra,
             @Param("durata") int durata
     );
+
 }

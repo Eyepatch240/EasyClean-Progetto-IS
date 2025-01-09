@@ -11,6 +11,7 @@
 
   const fetchUser = async () => {
     try {
+      // Attempt to fetch user data
       const response = await axios.get('https://localhost:8443/users/me', {
         withCredentials: true, // Include cookies for authentication
       });
@@ -22,8 +23,33 @@
         error.value = 'No user data found'; // Handle case where user data is missing
       }
     } catch (error) {
-      console.error("Errore durante il recupero dei dati dell'utente:", error);
-      this.error = "Si è verificato un errore durante il recupero dei dati dell'utente.";
+      if (error.response && error.response.status === 403) {
+        // Access token is expired, attempt to refresh it
+        try {
+          // Call the refresh-token endpoint (GET request)
+          await axios.get('https://localhost:8443/refresh-token', {
+            withCredentials: true, // Include cookies for authentication
+          });
+
+          // Retry the original request after refreshing the token
+          const retryResponse = await axios.get('https://localhost:8443/users/me', {
+            withCredentials: true,
+          });
+
+          // Check if the retry response contains valid user data
+          if (retryResponse.data && typeof retryResponse.data === 'object' && retryResponse.data.nome) {
+            user.value = retryResponse.data; // Store user data
+          } else {
+            error.value = 'No user data found'; // Handle case where user data is missing
+          }
+        } catch (refreshError) {
+          console.error("Errore durante il refresh del token:", refreshError);
+          error.value = "Si è verificato un errore durante il refresh del token. Effettua il login di nuovo.";
+        }
+      } else {
+        console.error("Errore durante il recupero dei dati dell'utente:", error);
+        error.value = "Si è verificato un errore durante il recupero dei dati dell'utente.";
+      }
     }
   };
 

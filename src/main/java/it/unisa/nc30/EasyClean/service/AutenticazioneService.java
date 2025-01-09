@@ -4,6 +4,7 @@ import it.unisa.nc30.EasyClean.dto.AccessoRequest;
 import it.unisa.nc30.EasyClean.dto.UtenteFormRequest;
 import it.unisa.nc30.EasyClean.dto.UtenteProfileDTO;
 import it.unisa.nc30.EasyClean.dto.UtenteSummaryDTO;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.List;
@@ -14,35 +15,33 @@ import java.util.List;
 public interface AutenticazioneService {
 
     /**
-     * Verifica le credenziali di accesso fornite dall'utente.
+     * Esegue il login dell'utente, generando e aggiungendo un token JWT alla risposta HTTP.
      *
-     * @param request Oggetto {@link AccessoRequest} contenente l'email e la password dell'utente.
-     * @return {@code true} se le credenziali sono valide, {@code false} altrimenti.
+     * @param request Oggetto {@link AccessoRequest} contenente le credenziali dell'utente.
+     * @param response Oggetto {@link HttpServletResponse} a cui aggiungere il token JWT.
      */
-    boolean verify(AccessoRequest request);
-
-    /**
-     * Allega un token JWT come cookie alla risposta HTTP in caso di autenticazione riuscita.
-     *
-     * @param request Oggetto {@link AccessoRequest} contenente l'email e la password dell'utente.
-     * @param response Oggetto {@link HttpServletResponse} a cui allegare il token.
-     */
-    void attachToken(AccessoRequest request, HttpServletResponse response);
+    void login(AccessoRequest request, HttpServletResponse response);
 
     /**
      * Esegue il logout dell'utente, rimuovendo il token JWT dalla risposta HTTP.
      *
-     * @param response Oggetto {@link HttpServletResponse} da cui rimuovere il token.
+     * @param request Oggetto {@link HttpServletRequest} da cui ottenere il token JWT.
+     * @param response Oggetto {@link HttpServletResponse} da cui rimuovere il token JWT.
      */
-    void logout(HttpServletResponse response);
-
+    void logout(HttpServletRequest request, HttpServletResponse response);
+    /**
+     * Aggiorna il token di accesso dell'utente, generando un nuovo token JWT e aggiungendolo alla risposta HTTP.
+     *
+     * @param request Oggetto {@link HttpServletRequest} da cui ottenere il token JWT attuale.
+     * @param response Oggetto {@link HttpServletResponse} a cui aggiungere il nuovo token JWT.
+     */
+    void refreshAccessToken(HttpServletRequest request, HttpServletResponse response);
     /**
      * Recupera il profilo dell'utente attualmente autenticato.
      *
      * @return Un oggetto {@link UtenteProfileDTO} contenente i dettagli del profilo dell'utente.
      */
     UtenteProfileDTO getUser();
-
     /**
      * Recupera il profilo di un utente specifico tramite il suo ID.
      *
@@ -50,14 +49,12 @@ public interface AutenticazioneService {
      * @return Un oggetto {@link UtenteProfileDTO} contenente i dettagli del profilo dell'utente.
      */
     UtenteProfileDTO getUser(long id);
-
     /**
      * Aggiorna i dati dell'utente attualmente autenticato.
      *
      * @param request Oggetto {@link UtenteFormRequest} contenente i nuovi dati dell'utente.
      */
     void updateUser(UtenteFormRequest request);
-
     /**
      * Aggiorna i dati di un utente specifico tramite il suo ID.
      *

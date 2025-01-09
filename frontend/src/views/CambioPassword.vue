@@ -85,6 +85,15 @@ import { ref, computed } from 'vue'
 import { toast } from "vue3-toastify";
 import "vue3-toastify/dist/index.css";
 import { Eye, EyeOff } from 'lucide-vue-next';
+import router from "@/router/index.js";
+
+const successNotify = () => {
+  toast("Password modificata con successo", {
+    type: "success",
+    position: "bottom-right",
+    autoClose: 1500,
+  });
+}
 
 const errorNotify = () => {
   toast("Errore", {
@@ -136,26 +145,64 @@ const validateConfirmPassword = () => {
 const isFormValid = computed(() => {
   return passwordRegex.test(newPassword.value) &&
       newPassword.value === confirmNewPassword.value
-  //e verificare la password attuale
 })
 
 const handleSubmit = () => {
   if (isFormValid.value) {
     console.log('Form submitted:', {
-      password: newPassword.value,
-      confirmPassword: confirmNewPassword.value,
+      passwordAttuale: passwordAttuale.value,
+      newPassword: newPassword.value,
+      confirmNewPassword: confirmNewPassword.value,
     })
 
     axios
         .put('https://localhost:8443/users/me', {
+          oldPassword: passwordAttuale.value,
           password: newPassword.value,
           repeatPassword: confirmNewPassword.value,
         }, {
           withCredentials: true
         })
         .then((response) => console.log(response))
-        .then(() => window.location.reload())
+        .then(() => {
+          window.location.reload();
+          setTimeout(successNotify, 1000);
+        })
         .catch((error) => {
+          if (error.response && error.response.status === 403) {
+            // Access token is expired, attempt to refresh it
+            try {
+              // Call the refresh-token endpoint (GET request)
+                axios.get('https://localhost:8443/refresh-token', {
+                withCredentials: true, // Include cookies for authentication
+              });
+
+              // Retry the original request after refreshing the token
+              axios.put('https://localhost:8443/users/me', {
+                oldPassword: passwordAttuale.value,
+                password: newPassword.value,
+                repeatPassword: confirmNewPassword.value,
+              }, {
+                withCredentials: true
+              })
+                  .then((response) => console.log(response))
+                  .then(() => {
+                    window.location.reload();
+                    setTimeout(successNotify, 1000);
+                  })
+                  .catch((error) => {
+                    console.error("Errore durante la modifca della password", error);
+                    error.value = "Si è verificato un errore durante la modifica della password.";
+                    errorNotify()
+                  })
+            } catch (refreshError) {
+              console.error("Errore durante il refresh del token:", refreshError);
+              error.value = "Si è verificato un errore durante il refresh del token. Effettua il login di nuovo.";
+            }
+          } else {
+            console.error("Errore durante il recupero dei dati dell'utente:", error);
+            error.value = "Si è verificato un errore durante il recupero dei dati dell'utente.";
+          }
           console.error(error);
           errorNotify()
         })
