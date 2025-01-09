@@ -99,8 +99,9 @@ export default {
       }
     },
     isDayAvailable(day) {
-      // Logica per determinare se il giorno è disponibile - da modificare
-      return true;
+      const today = new Date();
+      const selectedDate = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth(), day);
+      return selectedDate > today;
     }
   }
 };

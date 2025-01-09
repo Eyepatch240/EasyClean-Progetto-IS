@@ -8,9 +8,10 @@ import Careers from '@/views/Careers.vue';
 import Support from '@/views/Support.vue';
 import NuovaPrenotazione from "@/views/NuovaPrenotazione.vue";
 import AreaUtente from "@/views/AreaUtente.vue";
-import listaPrenotazioni from "@/views/ListaPrenotazioni-User.vue";
 import cambioPassword from "@/views/CambioPassword.vue";
+import listaPrenotazioni from "@/views/ListaPrenotazioni-User.vue";
 import modificaPrenotazione from "@/views/ModificaPrenotazione-User.vue";
+import listaPrenotazioniAdmin from "@/views/ListaPrenotazioni-Admin.vue";
 
 const routes = [
   {
@@ -80,11 +81,18 @@ const routes = [
     meta: { title: 'Lista Prenotazioni' }
   },
   {
-    path: '/modifica-prenotazione',
+    path: '/modifica-prenotazione/:id',
     component: modificaPrenotazione,
     name: 'modifica-prenotazione',
     meta: { title: 'Modifica Prenotazione' }
-  }
+  },
+  {
+    path: '/lista-prenotazioni-admin',
+    component: listaPrenotazioniAdmin,
+    name: 'lista-prenotazioni-admin',
+    meta: { title: 'Lista Prenotazioni - Admin' }
+  },
+
 ];
 
 const router = createRouter({

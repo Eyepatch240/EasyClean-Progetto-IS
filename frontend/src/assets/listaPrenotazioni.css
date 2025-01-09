@@ -1,0 +1,62 @@
+.prenotazioni-container {
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    height: 90vh;
+}
+
+.title {
+    font-size: 2rem;
+    color: #333;
+    text-align: center;
+    margin: 2.5rem 0;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.prenotazioni-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #fff;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.prenotazioni-table th,
+.prenotazioni-table td {
+    font-size: 15px;
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.prenotazioni-table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+}
+
+.prenotazioni-table tbody tr:hover {
+    background-color: #f1f1f1;
+}
+
+.modifica-button {
+    background-color: #3235c8;
+    font-size: 15px;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.modifica-button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+.modifica-button:not(:disabled):hover {
+    background-color: #1c1fb5;
+}

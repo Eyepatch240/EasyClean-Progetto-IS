@@ -58,8 +58,17 @@
         </label>
       </div>
 
+      <!-- Riepilogo del pagamento -->
+      <div class="payment-summary">
+        <h3>Riepilogo del pagamento</h3>
+        <p>Costo orario: €10 x {{ selectedHours }} ore = €{{ selectedHours * 10 }}</p>
+        <p v-if="hasCleaningMaterials">Costo prodotti per la pulizia: €5</p>
+        <p v-if="cleaningFrequency !== 'once'">Questo costo verrà addebitato alla fine di ogni servizio svolto.</p>
+        <p><strong>Totale: €{{ totalCost }}</strong></p>
+      </div>
+
       <!-- Bottone per continuare -->
-      <button @click="continueBooking" :disabled="!isFormComplete" class="booking-button">Continua</button>
+      <button @click="continueBooking" :disabled="!isFormComplete" class="booking-button">Procedi al pagamento</button>
     </div>
   </div>
 </template>
@@ -105,6 +114,13 @@ export default {
     showCleaningMaterials() {
       // Mostra la sezione solo se la frequenza è "Una tantum"
       return this.cleaningFrequency === 'once';
+    },
+    totalCost() {
+      let total = this.selectedHours * 10;
+      if (this.hasCleaningMaterials) {
+        total += 5;
+      }
+      return total;
     }
   },
   methods: {
@@ -135,7 +151,7 @@ export default {
 
       // Save user data
       this.user = response.data;
-      this.provincia = this.user.indirizzo.provincia;
+      this.provincia = this.user.indirizzo.provincia.charAt(0).toUpperCase() + this.user.indirizzo.provincia.slice(1).toLowerCase();
       this.comune = this.user.indirizzo.citta;
       this.via = this.user.indirizzo.via;
     } catch (error) {
@@ -153,7 +169,7 @@ export default {
 
           // Save user data
           this.user = retryResponse.data;
-          this.provincia = this.user.indirizzo.provincia;
+          this.provincia = this.user.indirizzo.provincia.charAt(0).toUpperCase() + this.user.indirizzo.provincia.slice(1).toLowerCase();
           this.comune = this.user.indirizzo.citta;
           this.via = this.user.indirizzo.via;
         } catch (refreshError) {
@@ -284,5 +300,27 @@ label {
 .booking-button:disabled {
   background-color: #ccc;
   cursor: not-allowed;
+}
+
+.payment-summary {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: #ffffff;
+}
+
+.payment-summary h3 {
+  margin: 15px 0 20px 0;
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+.payment-summary p {
+  margin: 0.5rem 0;
+}
+
+.payment-summary strong {
+  font-weight: bold;
 }
 </style>
