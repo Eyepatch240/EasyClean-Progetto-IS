@@ -25,8 +25,32 @@ const fetchUser = async () => {
       error.value = 'No user data found'; // Handle case where user data is missing
     }
   } catch (err) {
-    // Handle errors (e.g., user not logged in or backend error)
-    error.value = err.response?.data || err.message || 'Failed to fetch user data';
+    if (err.response && err.response.status === 403) {
+      try {
+        // Attempt to refresh the token
+        await axios.get('https://localhost:8443/refresh-token',  {
+          withCredentials: true, // Include cookies for token refresh
+        });
+
+        // Retry the original request after refreshing the token
+        const retryResponse = await axios.get('https://localhost:8443/users/me', {
+          withCredentials: true,
+        });
+
+        // Check if the retry response contains valid user data
+        if (retryResponse.data && typeof retryResponse.data === 'object' && retryResponse.data.nome) {
+          user.value = retryResponse.data; // Store user data
+        } else {
+          error.value = 'No user data found after token refresh';
+        }
+      } catch (refreshError) {
+        // Handle errors during token refresh
+        error.value = refreshError.response?.data || refreshError.message || 'Failed to refresh token';
+      }
+    } else {
+      // Handle other errors (e.g., user not logged in or backend error)
+      error.value = err.response?.data || err.message || 'Failed to fetch user data';
+    }
   } finally {
     loading.value = false; // Stop loading
   }
@@ -73,7 +97,7 @@ function logout() {
       <div class="navbar-links">
         <div v-if="user" class="user-link">
           <p>{{ user.nome }}</p>
-          <img :src="userIcon">
+          <img :src="userIcon" alt="userIcon">
           <div class="dropdown-menu">
             <router-link to="/area-utente" class="dropdown-item">Area Utente</router-link>
             <router-link to="/lista-prenotazioni" class="dropdown-item">Prenotazioni Effettuate</router-link>

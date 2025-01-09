@@ -118,6 +118,7 @@ const fetchUser = async () => {
     const response = await axios.get('https://localhost:8443/users/me', {
       withCredentials: true, // Include cookies for authentication
     });
+
     if (response.data && typeof response.data === 'object' && response.data.nome) {
       user.value = response.data;
       nuovoNome.value = response.data.nome;
@@ -126,13 +127,43 @@ const fetchUser = async () => {
       nuovaProvincia.value = response.data.indirizzo.provincia;
       nuovaCitta.value = response.data.indirizzo.citta;
       nuovaVia.value = response.data.indirizzo.via;
-      console.log(user.value)
+      console.log(user.value);
     } else {
       error.value = 'No user data found'; // Handle case where user data is missing
     }
   } catch (error) {
-    console.error("Errore durante il recupero dei dati dell'utente:", error);
-    this.error = "Si è verificato un errore durante il recupero dei dati dell'utente.";
+    if (error.response && error.response.status === 403) {
+      try {
+        // Attempt to refresh the token
+        await axios.get('https://localhost:8443/refresh-token', {
+          withCredentials: true, // Include cookies for token refresh
+        });
+
+        // Retry the original request after refreshing the token
+        const retryResponse = await axios.get('https://localhost:8443/users/me', {
+          withCredentials: true,
+        });
+
+        if (retryResponse.data && typeof retryResponse.data === 'object' && retryResponse.data.nome) {
+          user.value = retryResponse.data;
+          nuovoNome.value = retryResponse.data.nome;
+          nuovoCognome.value = retryResponse.data.cognome;
+          nuovoNumTelefono.value = retryResponse.data.cellulare;
+          nuovaProvincia.value = retryResponse.data.indirizzo.provincia;
+          nuovaCitta.value = retryResponse.data.indirizzo.citta;
+          nuovaVia.value = retryResponse.data.indirizzo.via;
+          console.log(user.value);
+        } else {
+          error.value = 'No user data found after token refresh';
+        }
+      } catch (refreshError) {
+        console.error("Errore durante il refresh del token:", refreshError);
+        error.value = "Si è verificato un errore durante il refresh del token.";
+      }
+    } else {
+      console.error("Errore durante il recupero dei dati dell'utente:", error);
+      error.value = "Si è verificato un errore durante il recupero dei dati dell'utente.";
+    }
   }
 };
 
