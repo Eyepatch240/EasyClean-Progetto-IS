@@ -6,14 +6,15 @@ import it.unisa.nc30.EasyClean.dto.UtenteProfileDTO;
 import it.unisa.nc30.EasyClean.dto.UtenteSummaryDTO;
 import it.unisa.nc30.EasyClean.exception.PasswordMismatchException;
 import it.unisa.nc30.EasyClean.model.Indirizzo;
+import it.unisa.nc30.EasyClean.model.RefreshToken;
 import it.unisa.nc30.EasyClean.model.Utente;
 import it.unisa.nc30.EasyClean.security.UserPrincipal;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -23,19 +24,17 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 public class AutenticazioneServiceImpl implements AutenticazioneService {
 
-    @Value("${jwt.expiration-time}")
-    private long expirationTime;
-
     private final AuthenticationManager authManager;
     private final JWTServiceImpl jwtService;
+    private final UtenteService utenteService;
     private final PasswordEncoder encoder;
     private static final Logger logger = LoggerFactory.getLogger(AutenticazioneServiceImpl.class);
-    private final UtenteService utenteService;
 
     public AutenticazioneServiceImpl(AuthenticationManager authManager, JWTServiceImpl jwtService, PasswordEncoder encoder,
                                      UtenteService utenteService) {
@@ -45,41 +44,79 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
         this.utenteService = utenteService;
     }
 
-    @Override
-    public boolean verify(AccessoRequest request) {
+    public void login(AccessoRequest request, HttpServletResponse response) {
+        verify(request);
+
+        Utente utente = utenteService.getUtenteByEmail(request.getEmail())
+                .orElseThrow(() -> new AuthenticationException("User not found with email: " + request.getEmail()) {});
+
+        attachAccessToken(utente, response);
+        attachRefreshToken(utente, response);
+    }
+
+    private void verify(AccessoRequest request) {
         try {
             Authentication authentication = authManager.authenticate(
                     new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
             );
             logger.info("Autenticazione riuscita per l'utente: {}", request.getEmail());
-            return true;
         } catch (AuthenticationException e) {
             logger.error("Autenticazione fallita per l'utente: {}", request.getEmail(), e);
-            return false;
+            throw new AuthenticationException("Autenticazione fallita per l'utente: " + request.getEmail(), e) {};
         }
     }
 
-    @Override
-    public void attachToken(AccessoRequest accessoRequest, HttpServletResponse response) {
-        Utente utente = utenteService.getUtenteByEmail(accessoRequest.getEmail()).orElseThrow();
-        String jwtToken = jwtService.generateToken(utente);
+    private void attachAccessToken(Utente utente, HttpServletResponse response) {
+        String accessToken = jwtService.generateAccessToken(utente);
+        addSecureCookie(response, "accessToken", accessToken, 600);
+    }
+
+    private void attachRefreshToken(Utente utente, HttpServletResponse response) {
+        String refreshTokenString = jwtService.generateRefreshToken(utente);
+
+        RefreshToken refreshToken = RefreshToken.builder()
+                .token(refreshTokenString)
+                .utente(utente)
+                .expiresAt(LocalDateTime.now().plusDays(15))
+                .build();
+
+        jwtService.saveToken(refreshToken);
+        addSecureCookie(response, "refreshToken", refreshTokenString, 15 * 24 * 60 * 60);
+    }
+
+    private void addSecureCookie(HttpServletResponse response, String name, String value, int maxAgeSeconds) {
         String cookieHeader = String.format(
-                "jwtToken=%s; Path=/; SameSite=None; httpOnly; Max-Age=%d; Secure",
-                jwtToken,
-                expirationTime
+                "%s=%s; Path=/; SameSite=None; HttpOnly; Max-Age=%d; Secure",
+                name, value, maxAgeSeconds
         );
         response.addHeader("Set-Cookie", cookieHeader);
     }
 
+
     @Override
-    public void logout(HttpServletResponse response) {
-        Cookie cookie = new Cookie("jwtToken", null);
-        cookie.setMaxAge(0);
-        cookie.setPath("/");
-        cookie.setHttpOnly(true);
-        cookie.setSecure(true);
-        response.addCookie(cookie);
+    public void logout(HttpServletRequest request, HttpServletResponse response) {
+        // Invalidate accessToken cookie
+        response.addHeader("Set-Cookie", "accessToken=; Path=/; SameSite=None; HttpOnly; Secure; Max-Age=0");
+
+        // Invalidate refreshToken cookie
+        response.addHeader("Set-Cookie", "refreshToken=; Path=/; SameSite=None; HttpOnly; Secure; Max-Age=0");
+
+        // Delete the refreshToken from the database
+        Cookie[] cookies = request.getCookies();
+        if (cookies != null) {
+            for (Cookie toDelete : cookies) {
+                if (toDelete.getName().equals("refreshToken")) {
+                    RefreshToken refreshToken = jwtService.findByToken(toDelete.getValue()).orElseThrow();
+                    jwtService.deleteToken(refreshToken);
+                }
+            }
+        }
+
+        // Clear the security context
         SecurityContextHolder.clearContext();
+
+        // Log the logout event
+        logger.info("User logged out. Access and refresh tokens invalidated.");
     }
 
     @Override
@@ -146,6 +183,11 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
             if (!request.getPassword().equals(request.getRepeatPassword())) {
                 throw new PasswordMismatchException("Password e ripeti password devono essere uguali.");
             }
+            String oldPassword = request.getOldPassword();
+            oldPassword = encoder.encode(oldPassword);
+            if(!oldPassword.equals(utenteService.getUtenteByEmail(request.getEmail()).get().getPassword())) {
+                throw new PasswordMismatchException("La vecchia password e' sbagliata.");
+            }
         }
     }
 
@@ -176,8 +218,44 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
         return utenteService.getAllUtenteSummaries();
     }
 
+    @Override
+    public void refreshAccessToken(HttpServletRequest request, HttpServletResponse response) {
+        // Extract the refresh token from the cookies
+        Cookie[] cookies = request.getCookies();
+        String refreshTokenString = null;
+
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if (cookie.getName().equals("refreshToken")) {
+                    refreshTokenString = cookie.getValue();
+                    break;
+                }
+            }
+        }
+
+        if (refreshTokenString == null) {
+            throw new IllegalArgumentException("Refresh token is missing.");
+        }
+
+        // Look up the refresh token in the database
+        RefreshToken refreshToken = jwtService.findByToken(refreshTokenString)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid or expired refresh token."));
+
+        if(refreshToken.getExpiresAt().isBefore(LocalDateTime.now())) {
+            jwtService.deleteToken(refreshToken);
+            throw new IllegalArgumentException("The Refresh token has expired.");
+        }
+
+        // Get the associated user
+        Utente utente = refreshToken.getUtente();
+
+        // Attach a new access token to the response
+        attachAccessToken(utente, response);
+    }
+
     private UtenteProfileDTO mapToUtenteProfileDTO(Utente utente) {
         return new UtenteProfileDTO(
+                utente.isAdmin(),
                 utente.getEmail(),
                 utente.getNome(),
                 utente.getCognome(),

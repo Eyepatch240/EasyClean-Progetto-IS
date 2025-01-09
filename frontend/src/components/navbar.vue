@@ -10,6 +10,7 @@ const user = ref(null); // Stores user data if logged in
 const error = ref(null); // Stores error messages
 const loading = ref(true); // Tracks loading state
 const route = useRoute(); // Access the current route
+const isAdmin = ref(false);
 
 // Function to fetch user data
 const fetchUser = async () => {
@@ -21,12 +22,38 @@ const fetchUser = async () => {
     // Check if the response contains valid user data
     if (response.data && typeof response.data === 'object' && response.data.nome) {
       user.value = response.data; // Store user data
+      isAdmin.value = user.value.admin;
     } else {
       error.value = 'No user data found'; // Handle case where user data is missing
     }
   } catch (err) {
-    // Handle errors (e.g., user not logged in or backend error)
-    error.value = err.response?.data || err.message || 'Failed to fetch user data';
+    if (err.response && err.response.status === 403) {
+      try {
+        // Attempt to refresh the token
+        await axios.get('https://localhost:8443/refresh-token',  {
+          withCredentials: true, // Include cookies for token refresh
+        });
+
+        // Retry the original request after refreshing the token
+        const retryResponse = await axios.get('https://localhost:8443/users/me', {
+          withCredentials: true,
+        });
+
+        // Check if the retry response contains valid user data
+        if (retryResponse.data && typeof retryResponse.data === 'object' && retryResponse.data.nome) {
+          user.value = response.data; // Store user data
+          isAdmin.value = user.value.admin;
+        } else {
+          error.value = 'No user data found after token refresh';
+        }
+      } catch (refreshError) {
+        // Handle errors during token refresh
+        error.value = refreshError.response?.data || refreshError.message || 'Failed to refresh token';
+      }
+    } else {
+      // Handle other errors (e.g., user not logged in or backend error)
+      error.value = err.response?.data || err.message || 'Failed to fetch user data';
+    }
   } finally {
     loading.value = false; // Stop loading
   }
@@ -54,6 +81,7 @@ function logout() {
         user.value = null;
         // Reindirizza alla homepage
         router.push('/');
+        window.location.reload()
       })
       .catch((error) => {
         console.error(error);
@@ -72,12 +100,12 @@ function logout() {
       <div class="navbar-links">
         <div v-if="user" class="user-link">
           <p>{{ user.nome }}</p>
-          <img :src="userIcon">
+          <img :src="userIcon" alt="userIcon">
           <div class="dropdown-menu">
             <router-link to="/area-utente" class="dropdown-item">Area Utente</router-link>
             <router-link to="/lista-prenotazioni" class="dropdown-item">Prenotazioni Effettuate</router-link>
-           <!-- <router-link v-if="user.admin" to="/users-list" class="dropdown-item">Lista Utenti</router-link>
-            <router-link v-if="user.admin" to="/cleaners-list" class="dropdown-item">Organico Lavorativo</router-link> -->
+            <router-link v-if="isAdmin" to="/users-list" class="dropdown-item">Lista Utenti</router-link>
+            <router-link v-if="isAdmin" to="/cleaners-list" class="dropdown-item">Organico Lavorativo</router-link> -->
             <button class="dropdown-item" @click="logout">Logout</button>
           </div>
         </div>

@@ -14,7 +14,7 @@ import java.util.List;
  */
 public class UserPrincipal implements UserDetails {
 
-    private Utente utente;
+    private final Utente utente;
 
     /**
      * Costruttore che inizializza l'oggetto UserPrincipal con un'istanza di Utente.

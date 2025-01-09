@@ -126,20 +126,48 @@ export default {
         }
       }
     },
-    async fetchUserData() {
-      try {
-        const response = await axios.get('https://localhost:8443/users/me', {
-          withCredentials: true, // Include cookies for authentication
-        });
-        this.user = response.data; // Salva i dati dell'utente
-        this.provincia = this.user.indirizzo.provincia; // Imposta la provincia predefinita
-        this.comune = this.user.indirizzo.citta; // Imposta il comune predefinito
-        this.via = this.user.indirizzo.via; // Imposta la via predefinita
-      } catch (error) {
+  async fetchUserData() {
+    try {
+      // Attempt to fetch user data
+      const response = await axios.get('https://localhost:8443/users/me', {
+        withCredentials: true, // Include cookies for authentication
+      });
+
+      // Save user data
+      this.user = response.data;
+      this.provincia = this.user.indirizzo.provincia;
+      this.comune = this.user.indirizzo.citta;
+      this.via = this.user.indirizzo.via;
+    } catch (error) {
+      if (error.response && error.response.status === 403) {
+        // Access token is expired, attempt to refresh it
+        try {
+          await axios.get('https://localhost:8443/refresh-token', {
+            withCredentials: true, // Include cookies for authentication
+          });
+
+          // Retry the original request after refreshing the token
+          const retryResponse = await axios.get('https://localhost:8443/users/me', {
+            withCredentials: true,
+          });
+
+          // Save user data
+          this.user = retryResponse.data;
+          this.provincia = this.user.indirizzo.provincia;
+          this.comune = this.user.indirizzo.citta;
+          this.via = this.user.indirizzo.via;
+        } catch (refreshError) {
+          console.error("Errore durante il refresh del token:", refreshError);
+          this.error = "Si è verificato un errore durante il refresh del token. Effettua il login di nuovo.";
+          // Redirect to login or handle logout
+          this.$router.push('/login');
+        }
+      } else {
         console.error("Errore durante il recupero dei dati dell'utente:", error);
         this.error = "Si è verificato un errore durante il recupero dei dati dell'utente.";
       }
-    },
+    }
+  },
     continueBooking() {
       if (this.isFormComplete) {
         // Logica per procedere con la prenotazione
