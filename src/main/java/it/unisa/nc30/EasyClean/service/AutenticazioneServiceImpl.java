@@ -183,6 +183,11 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
             if (!request.getPassword().equals(request.getRepeatPassword())) {
                 throw new PasswordMismatchException("Password e ripeti password devono essere uguali.");
             }
+            String oldPassword = request.getOldPassword();
+            oldPassword = encoder.encode(oldPassword);
+            if(!oldPassword.equals(utenteService.getUtenteByEmail(request.getEmail()).get().getPassword())) {
+                throw new PasswordMismatchException("La vecchia password e' sbagliata.");
+            }
         }
     }
 
@@ -250,6 +255,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
 
     private UtenteProfileDTO mapToUtenteProfileDTO(Utente utente) {
         return new UtenteProfileDTO(
+                utente.isAdmin(),
                 utente.getEmail(),
                 utente.getNome(),
                 utente.getCognome(),
