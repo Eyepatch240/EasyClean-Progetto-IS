@@ -10,6 +10,7 @@ import NuovaPrenotazione from "@/views/NuovaPrenotazione.vue";
 import AreaUtente from "@/views/AreaUtente.vue";
 import listaPrenotazioni from "@/views/ListaPrenotazioni-User.vue";
 import cambioPassword from "@/views/CambioPassword.vue";
+import modificaPrenotazione from "@/views/ModificaPrenotazione-User.vue";
 
 const routes = [
   {
@@ -77,6 +78,12 @@ const routes = [
     component: listaPrenotazioni,
     name: 'lista-prenotazioni',
     meta: { title: 'Lista Prenotazioni' }
+  },
+  {
+    path: '/modifica-prenotazione',
+    component: modificaPrenotazione,
+    name: 'modifica-prenotazione',
+    meta: { title: 'Modifica Prenotazione' }
   }
 ];
 
