@@ -58,8 +58,30 @@ public interface PrenotazioneRepository extends JpaRepository<Prenotazione, Long
     );
 
 
+    /**
+     * Trova tutte le prenotazioni che si trovano tra due date specificate e che non hanno una cadenza specificata.
+     *
+     * @param start   La data e ora di inizio del periodo di ricerca.
+     * @param end     La data e ora di fine del periodo di ricerca.
+     * @param cadenza La cadenza da escludere dalla ricerca.
+     * @return Una collezione di prenotazioni che soddisfano i criteri di ricerca.
+     */
     Collection<Prenotazione> findByDataEOraBetweenAndCadenzaNot(LocalDateTime start, LocalDateTime end, Cadenza cadenza);
 
-    Collection<Prenotazione> findByDataEOraBetween(LocalDateTime start, LocalDateTime end);
-
+    /**
+     * Trova tutte le prenotazioni che si trovano tra due date specificate o che hanno una durata che si sovrappone
+     * al periodo specificato, escludendo quelle con stato 'CONCLUSA' o 'ANNULLATA'.
+     *
+     * @param start La data e ora di inizio del periodo di ricerca.
+     * @param end   La data e ora di fine del periodo di ricerca.
+     * @return Una collezione di prenotazioni che soddisfano i criteri di ricerca.
+     */
+    @Query(value = "SELECT p.* " +
+            "FROM Prenotazione p " +
+            "WHERE (p.dataEOra BETWEEN :start AND :end) " +
+            "OR (DATE_ADD(p.dataEOra, INTERVAL p.durata HOUR) BETWEEN :start AND :end) " +
+            "AND p.stato NOT IN ('CONCLUSA', 'ANNULLATA')", nativeQuery = true)
+    Collection<Prenotazione> findByDataEOraPlusDurataBetween(
+            @Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end);
 }
