@@ -43,6 +43,8 @@ public class UtenteFormRequest {
 
     private String repeatPassword;
 
+    private String oldPassword;
+
     private Provincia provincia;
 
     // Il comune deve contenere solo lettere (inclusi caratteri accentati), spazi, apostrofi, trattini e punti
