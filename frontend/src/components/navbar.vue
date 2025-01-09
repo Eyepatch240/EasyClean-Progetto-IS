@@ -10,6 +10,7 @@ const user = ref(null); // Stores user data if logged in
 const error = ref(null); // Stores error messages
 const loading = ref(true); // Tracks loading state
 const route = useRoute(); // Access the current route
+const isAdmin = ref(false);
 
 // Function to fetch user data
 const fetchUser = async () => {
@@ -21,6 +22,7 @@ const fetchUser = async () => {
     // Check if the response contains valid user data
     if (response.data && typeof response.data === 'object' && response.data.nome) {
       user.value = response.data; // Store user data
+      isAdmin.value = response.data.admin;
     } else {
       error.value = 'No user data found'; // Handle case where user data is missing
     }
@@ -101,8 +103,8 @@ function logout() {
           <div class="dropdown-menu">
             <router-link to="/area-utente" class="dropdown-item">Area Utente</router-link>
             <router-link to="/lista-prenotazioni" class="dropdown-item">Prenotazioni Effettuate</router-link>
-           <!-- <router-link v-if="user.admin" to="/users-list" class="dropdown-item">Lista Utenti</router-link>
-            <router-link v-if="user.admin" to="/cleaners-list" class="dropdown-item">Organico Lavorativo</router-link> -->
+            <router-link v-if="user.admin" to="/users-list" class="dropdown-item">Lista Utenti</router-link>
+            <router-link v-if="user.isAdmin" to="/cleaners-list" class="dropdown-item">Organico Lavorativo</router-link> -->
             <button class="dropdown-item" @click="logout">Logout</button>
           </div>
         </div>
