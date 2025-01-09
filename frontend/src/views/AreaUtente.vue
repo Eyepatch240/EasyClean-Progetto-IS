@@ -95,7 +95,7 @@
         </div>
 
         <div class="form-group">
-          <button type="submit" class="login-button" :disabled="!isFormValid">Cambia dati</button>
+          <button type="submit" class="submit-button" :disabled="!isFormValid">Cambia dati</button>
         </div>
 
         <div class="form-links">
@@ -108,8 +108,18 @@
 
 <script setup>
 import axios from 'axios'
-import { ref, computed, onMounted, watch } from 'vue'
-import router from "@/router/index.js";
+import { ref, computed, onMounted } from 'vue'
+import { toast } from "vue3-toastify";
+import "vue3-toastify/dist/index.css";
+
+
+const errorNotify = () => {
+  toast("Errore", {
+    type: "error",
+    position: "bottom-right",
+    autoClose: 1500,
+  });
+}
 
 const user = ref(null); // User data
 
@@ -265,7 +275,10 @@ const handleSubmit = () => {
         })
         .then((response) => console.log(response))
         .then(() => window.location.reload())
-        .catch((error) => console.error(error))
+        .catch((error) => {
+          console.error(error);
+          errorNotify();
+        })
   }
 }
 </script>
