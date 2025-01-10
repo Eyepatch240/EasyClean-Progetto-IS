@@ -189,6 +189,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         isPrenotazioneEditable(prenotazione);
 
         prenotazione.setStato(Stato.ANNULLATA);
+        repo.save(prenotazione);
     }
 
     @Override

@@ -13,6 +13,7 @@
           <th>Indirizzo</th>
           <th>Stato</th>
           <th>Azioni</th>
+          <th></th>
         </tr>
         </thead>
         <tbody>
@@ -27,10 +28,19 @@
           <td>
             <button
                 class="modifica-button"
-                :disabled="isButtonDisabled(prenotazione.dataEOra)"
+                :disabled="prenotazione.stato !== 'IN_ATTESA'"
                 @click="modificaPrenotazione(prenotazione.id)"
             >
               Modifica
+            </button>
+          </td>
+          <td>
+            <button
+                class="annulla-button"
+                :disabled="prenotazione.stato !== 'IN_ATTESA'"
+                @click="annullaPrenotazione(prenotazione.id)"
+            >
+              Annulla prenotazione
             </button>
           </td>
         </tr>
@@ -42,7 +52,24 @@
 
 <script>
 import axios from 'axios';
+import { toast } from "vue3-toastify";
+import "vue3-toastify/dist/index.css";
 
+const successNotify = () => {
+  toast("Prenotazione annullata, sarà accreditato il rimborso", {
+    type: "success",
+    position: "bottom-right",
+    autoClose: 1500,
+  });
+}
+
+const errorNotify = () => {
+  toast("Errore", {
+    type: "error",
+    position: "bottom-right",
+    autoClose: 1500,
+  });
+}
 
 export default {
   data() {
@@ -111,18 +138,51 @@ export default {
           return 'In attesa';
         case 'IN_CORSO':
           return 'In corso';
+        case 'CONCLUSA':
+          return 'Conclusa';
+        case 'ANNULLATA':
+          return 'Annullata';
         default:
           return stato;
       }
     },
-    isButtonDisabled(dataEOra) {
-      const now = new Date();
-      const prenotazioneDate = new Date(dataEOra);
-      const diffInHours = (prenotazioneDate - now) / (1000 * 60 * 60);
-      return diffInHours <= 24;
-    },
     modificaPrenotazione(id) {
       this.$router.push({ name: 'modifica-prenotazione', params: { id } });
+    },
+    async annullaPrenotazione(id) {
+      try {
+        await axios.delete(`https://localhost:8443/prenotazione/${id}`, {
+          withCredentials: true
+        });
+        await this.caricaPrenotazioni();
+        successNotify();
+      } catch (error) {
+        if (error.response && error.response.status === 403) {
+          // Access token is expired, attempt to refresh it
+          try {
+            // Call the refresh-token endpoint (GET request)
+            await axios.get('https://localhost:8443/refresh-token', {
+              withCredentials: true, // Include cookies for authentication
+            });
+
+            // Retry the original request after refreshing the token
+            await axios.delete(`https://localhost:8443/prenotazione/${id}`, {
+              withCredentials: true
+            });
+            await this.caricaPrenotazioni();
+            successNotify();
+          }catch (refreshError) {
+            console.error("Errore durante il refresh del token:", refreshError);
+            error.value = "Si è verificato un errore durante il refresh del token. Effettua il login di nuovo.";
+            errorNotify()
+          }
+
+        } else {
+          console.error("Errore durante l'annullamento della prenotazione dell'utente:", error);
+          error.value = "Si è verificato un errore durante il recupero delle prenotazioni dell'utente.";
+          errorNotify()
+        }
+      }
     }
   }
 };
