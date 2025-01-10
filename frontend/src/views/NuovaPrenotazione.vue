@@ -46,6 +46,8 @@
           @date-selected="selectDate"
           @time-selected="selectTime"
           :availableTimes="availableTimes"
+          :selectedDate="selectedDate"
+          :selectedTime="selectedTime"
           :selectedHours="selectedHours"
           :required="true"
       />
@@ -91,15 +93,15 @@ export default {
       via: '',
       cleaningFrequency: 'once',
       frequencyOptions: [
-        {value: 'once', label: 'Una tantum'},
-        {value: 'weekly', label: 'Settimanale'},
-        {value: 'bi-weekly', label: 'Bisettimanale'},
-        {value: 'monthly', label: 'Mensile'}
+        { value: 'once', label: 'Una tantum' },
+        { value: 'weekly', label: 'Settimanale' },
+        { value: 'bi-weekly', label: 'Bisettimanale' },
+        { value: 'monthly', label: 'Mensile' }
       ],
       selectedHours: 1, // Valore predefinito
       availableHours: [1, 2, 3, 4], // Massimo 4 ore
-      selectedDate: '',
-      selectedTime: '',
+      selectedDate: '', // Inizializza selectedDate
+      selectedTime: '', // Inizializza selectedTime
       hasCleaningMaterials: false,
       availableTimes: [] // Array per gli orari disponibili
     };
@@ -124,12 +126,20 @@ export default {
     }
   },
   methods: {
+    selectDate(date) {
+      this.selectedDate = date;
+      this.updateAvailableTimes(); // Aggiorna gli orari disponibili
+    },
+    selectTime(time) {
+      this.selectedTime = time;
+    },
     async updateAvailableTimes() {
       if (this.selectedDate && this.selectedHours) {
-        const dateTime = `${this.selectedDate}T00:00:00`.replace(/(\d{4})-(\d{1,2})-(\d{1,2})/, (match, year, month, day) => `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`); // Formato della data
+        const dateTime = `${this.selectedDate}T00:00:00`.replace(/(\d{4})-(\d{1,2})-(\d{1,2})/, (match, year, month, day) => `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`);
         const payload = {
           dataEOra: dateTime,
-          durata: this.selectedHours
+          durata: this.selectedHours,
+          provincia: this.provincia
         };
 
         try {
@@ -199,13 +209,6 @@ export default {
         });
       }
     },
-    selectDate(date) {
-      this.selectedDate = date;
-      this.updateAvailableTimes();
-    },
-    selectTime(time) {
-      this.selectedTime = time;
-    }
   }
 };
 </script>
