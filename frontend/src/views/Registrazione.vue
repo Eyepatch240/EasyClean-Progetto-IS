@@ -52,7 +52,7 @@
           <label for="numTelefono">Numero di telefono</label>
           <input
               type="text"
-              id="email"
+              id="numTelefono"
               v-model="numTelefono"
               @blur="validateNumTelefono"
               placeholder="Inserisci numero di telefono"
@@ -64,16 +64,27 @@
 
         <div class="form-group">
           <label for="password">Password</label>
-          <input
-              type="password"
-              id="password"
-              v-model="password"
-              required
-              @blur="validatePassword"
-              placeholder="Inserisci password"
-              class="form-input"
-              :class="{ 'error': passwordError }"
-          >
+          <div class="password-input-container">
+            <input
+                :type="showPassword ? 'text' : 'password'"
+                id="password"
+                v-model="password"
+                required
+                @blur="validatePassword"
+                placeholder="Inserisci password"
+                class="form-input"
+                :class="{ 'error': passwordError }"
+            >
+            <button
+                type="button"
+                class="password-toggle"
+                @click="togglePassword"
+                :aria-label="showPassword ? 'Nascondi password' : 'Mostra password'"
+            >
+              <Eye v-if="!showPassword" class="eye-icon"/>
+              <EyeOff v-else class="eye-icon"/>
+            </button>
+          </div>
           <span class="error-message" v-if="passwordError">{{ passwordError }}</span>
         </div>
 
@@ -116,7 +127,7 @@
           <input
               type="text"
               id="comune"
-              v-model="comune"
+              v-model="citta"
               @blur="validateComune"
               placeholder="Inserisci comune"
               class="form-input"
@@ -138,7 +149,7 @@
         </div>
 
         <div class="form-group">
-          <button type="submit" class="login-button" :disabled="!isFormValid">Registrati</button>
+          <button type="submit" class="submit-button" :disabled="!isFormValid">Registrati</button>
         </div>
 
         <div class="form-links">
@@ -150,7 +161,26 @@
 </template>
 
 <script setup>
+import axios from 'axios'
 import { ref, computed } from 'vue'
+import router from "@/router/index.js";
+import { toast } from "vue3-toastify";
+import "vue3-toastify/dist/index.css";
+import { Eye, EyeOff } from 'lucide-vue-next';
+
+const errorNotify = () => {
+  toast("Errore", {
+    type: "error",
+    position: "bottom-right",
+    autoClose: 1500,
+  });
+}
+
+const showPassword = ref(false)
+
+const togglePassword = () => {
+  showPassword.value = !showPassword.value
+}
 
 const nome = ref('')
 const cognome = ref('')
@@ -159,7 +189,7 @@ const numTelefono = ref('')
 const password = ref('')
 const confirmPassword = ref('')
 const provincia = ref('')
-const comune = ref('')
+const citta = ref('')
 const via = ref('')
 
 
@@ -231,7 +261,7 @@ const validateConfirmPassword = () => {
 }
 
 const validateComune = () => {
-  if (!comuneRegex.test(comune.value)) {
+  if (!comuneRegex.test(citta.value)) {
     comuneError.value = 'Il comune può contenere solo lettere, spazi, trattini e virgole'
   } else {
     comuneError.value = ''
@@ -254,7 +284,7 @@ const isFormValid = computed(() => {
       numTelefonoRegex.test(numTelefono.value) &&
       passwordRegex.test(password.value) &&
       password.value === confirmPassword.value &&
-      comuneRegex.test(comune.value) &&
+      comuneRegex.test(citta.value) &&
       viaRegex.test(via.value)
 })
 
@@ -266,12 +296,32 @@ const handleSubmit = () => {
       email: email.value,
       numTelefono: numTelefono.value,
       password: password.value,
+      confirmPassword: confirmPassword.value,
       provincia: provincia.value,
-      comune: comune.value,
+      citta: citta.value,
       via: via.value
     })
 
-    // TODO: Implementare la logica di registrazione
+    axios
+        .post('https://localhost:8443/signup', {
+          nome: nome.value,
+          cognome: cognome.value,
+          email: email.value,
+          cellulare: numTelefono.value,
+          password: password.value,
+          repeatPassword: confirmPassword.value,
+          provincia: provincia.value,
+          citta: citta.value,
+          via: via.value
+        }, {
+          withCredentials: true
+        })
+        .then((response) => console.log(response))
+        .then(() => router.push('/login'))
+        .catch((error) => {
+          console.error(error);
+          errorNotify();
+        })
   }
 }
 </script>
@@ -283,7 +333,7 @@ const handleSubmit = () => {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-top: 10vh;
+  margin: 10vh 0;
   min-height: 90vh;
   padding: 20px;
 }
@@ -292,7 +342,7 @@ const handleSubmit = () => {
   background: white;
   padding: 2rem;
   border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
   width: 100%;
   max-width: 400px;
 }
@@ -301,6 +351,47 @@ const handleSubmit = () => {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+}
+
+
+.password-input-container {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-container .form-input {
+  width: 100%;
+  padding-right: 40px; /* Spazio per l'icona */
+  box-sizing: border-box;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  z-index: 2;
+}
+
+.eye-icon {
+  width: 20px;
+  height: 20px;
+  color: #666;
+}
+
+/* Assicurati che il bottone non interferisca con l'input */
+.password-toggle:focus {
+  outline: none;
+}
+
+.password-toggle:hover .eye-icon {
+  color: #333;
 }
 
 .form-input.error {

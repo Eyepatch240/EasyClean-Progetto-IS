@@ -6,7 +6,10 @@ import Registrazione from '@/views/Registrazione.vue';
 import Privacy from '@/views/Privacy.vue';
 import Careers from '@/views/Careers.vue';
 import Support from '@/views/Support.vue';
-import Prenotazione from "@/views/Prenotazione.vue";
+import NuovaPrenotazione from "@/views/NuovaPrenotazione.vue";
+import AreaUtente from "@/views/AreaUtente.vue";
+import listaPrenotazioni from "@/views/ListaPrenotazioni-User.vue";
+import cambioPassword from "@/views/CambioPassword.vue";
 
 const routes = [
   {
@@ -52,10 +55,28 @@ const routes = [
     meta: { title: 'Assistenza' }
   },
   {
-    path: '/prenotazione',
-    component: Prenotazione,
-    name: 'prenotazione',
+    path: '/nuova-prenotazione',
+    component: NuovaPrenotazione,
+    name: 'nuova-prenotazione',
     meta: { title: 'Nuova Prenotazione' }
+  },
+  {
+    path: '/area-utente',
+    component: AreaUtente,
+    name: 'area-utente',
+    meta: { title: 'Area Utente' }
+  },
+  {
+    path: '/cambio-password',
+    component: cambioPassword,
+    name: 'cambio-password',
+    meta: { title: 'Cambio Password' }
+  },
+  {
+    path: '/lista-prenotazioni',
+    component: listaPrenotazioni,
+    name: 'lista-prenotazioni',
+    meta: { title: 'Lista Prenotazioni' }
   }
 ];
 
@@ -65,7 +86,7 @@ const router = createRouter({
 });
 
 router.beforeEach((to, from, next) => {
-  document.title = to.meta.title ? `${to.meta.title} - EasyClean` : 'EasyClean';
+  document.title = to.meta.title ? `${to.meta.title} | EasyClean` : 'EasyClean';
   next();
 });
 

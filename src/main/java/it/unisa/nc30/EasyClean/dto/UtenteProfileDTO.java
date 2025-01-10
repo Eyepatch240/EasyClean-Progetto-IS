@@ -8,6 +8,7 @@ import lombok.Data;
 @Data
 public class UtenteProfileDTO {
 
+    private boolean isAdmin;
     private String email;
     private String nome;
     private String cognome;

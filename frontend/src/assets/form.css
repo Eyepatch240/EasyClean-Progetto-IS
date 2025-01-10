@@ -28,7 +28,7 @@ label {
     outline: none;
 }
 
-.login-button {
+.submit-button {
     margin-top: 1rem;
     background-color: var(--vt-c-blue);
     font-family: Arial, sans-serif;
@@ -41,7 +41,7 @@ label {
     transition: background-color 0.2s;
 }
 
-.login-button:hover {
+.submit-button:hover {
     background-color: #2527a0;
 }
 
