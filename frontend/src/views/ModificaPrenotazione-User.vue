@@ -101,7 +101,8 @@ export default {
         const dateTime = `${this.selectedDate}T00:00:00`.replace(/(\d{4})-(\d{1,2})-(\d{1,2})/, (match, year, month, day) => `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`); // Formato della data
         const payload = {
           dataEOra: dateTime,
-          durata: this.selectedHours
+          durata: this.selectedHours,
+          provincia: this.provincia
         };
 
         try {
