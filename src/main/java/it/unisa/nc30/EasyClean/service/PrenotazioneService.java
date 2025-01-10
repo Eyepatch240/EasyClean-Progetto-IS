@@ -45,7 +45,7 @@ public interface PrenotazioneService {
      * @param durata   la durata di ciascuno slot in minuti
      * @return una lista di booleani che indicano la disponibilità degli slot orari
      */
-    List<Boolean> getAvailableDates(LocalDateTime dataEOra, int durata);
+    List<Boolean> getAvailableDates(String provincia, LocalDateTime dataEOra, int durata);
 
     /**
      * Aggiorna una prenotazione esistente.
@@ -68,4 +68,11 @@ public interface PrenotazioneService {
      * @param id l'ID della prenotazione da eliminare
      */
     void deletePrenotazione(long id) throws AccessDeniedException;
+
+
+    /**
+     * Metodo eseguito all'avvio dell'applicazione per aggiornare lo stato delle prenotazioni.
+     * Questo metodo viene eseguito una volta al momento dell'avvio.
+     */
+    void runnerStatusUpdater();
 }

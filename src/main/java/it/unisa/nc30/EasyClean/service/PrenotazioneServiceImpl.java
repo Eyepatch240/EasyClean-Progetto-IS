@@ -4,7 +4,6 @@ import it.unisa.nc30.EasyClean.dto.PrenotazioneRequest;
 import it.unisa.nc30.EasyClean.model.*;
 import it.unisa.nc30.EasyClean.repo.PrenotazioneRepository;
 import it.unisa.nc30.EasyClean.security.UserPrincipal;
-import jakarta.annotation.PostConstruct;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotNull;
@@ -16,7 +15,6 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.nio.file.AccessDeniedException;
-import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -73,9 +71,13 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         prenotazione.setUtente(utente);
         prenotazione.setCadenza(prenotazioneRequest.getCadenza());
 
+        prenotazione.setProdotti(prenotazioneRequest.getProdotti());
         // Imposta lo stato e il costo della prenotazione
         prenotazione.setStato(Stato.IN_ATTESA);
-        prenotazione.setCosto(BigDecimal.TEN.multiply(BigDecimal.valueOf(prenotazioneRequest.getDurata())));
+        boolean prodotti = prenotazioneRequest.getCadenza().equals(Cadenza.UNA_TANTUM) ? prenotazioneRequest.getProdotti() : false;
+        prenotazione.setProdotti(prodotti);
+
+        prenotazione.setCosto(BigDecimal.valueOf(prodotti ? 5 : 0).add(BigDecimal.TEN.multiply(BigDecimal.valueOf(prenotazioneRequest.getDurata()))));
 
         // Salva la prenotazione
         repo.save(prenotazione);
@@ -119,30 +121,19 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         return mapToPrenotazioneRequest(repo.findAll());
     }
 
-    public List<Boolean> getAvailableDates(LocalDateTime dataEOra, int durata) {
-
-
-        // Recupera l'autenticazione corrente dal contesto di sicurezza
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        // Ottiene l'utente principale dall'autenticazione
-        UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
-
-        // Imposta l'ID dell'oggetto utente con quello dell'utente autenticato
-        Utente utente = userPrincipal.getUtente();
-
+    public List<Boolean> getAvailableDates(String provincia, LocalDateTime dataEOra, int durata) {
 
         ArrayList<Boolean> availableSlots = new ArrayList<>(Collections.nCopies(11, false));
         dataEOra = dataEOra.withHour(8).withMinute(0);
 
-
         for (int i = 0; i < 11; i++) {
-            boolean verdict = repo.findAvailableSlots(utente.getIndirizzo().getProvincia().name(), dataEOra, durata) == 1;
+            boolean verdict = repo.findAvailableSlots(provincia, dataEOra, durata) == 1;
             availableSlots.set(i, verdict);
             dataEOra = dataEOra.plusHours(1);
         }
 
         return availableSlots;
+
     }
 
     //Todo: da raffinare, tocca fare admin, altrimenti non cambiano mai di stato
@@ -202,7 +193,10 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         if (LocalDateTime.now().isAfter(prenotazione.getDataEOra().minusHours(24))) {
             throw new IllegalStateException("E' troppo tardi per applicare cambiamenti alla prenotazione.");
         }
-//TODO: caso conclusa
+
+        if (prenotazione.getStato() == Stato.CONCLUSA || prenotazione.getStato() == Stato.ANNULLATA) {
+            throw new IllegalStateException("Non possono essere modificati i valori.");
+        }
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
@@ -214,18 +208,32 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
 
     }
 
+    @Transactional
+    @Scheduled(zone = "Europe/Rome", cron = "0 0 8-18 * * *")//TODO: confermare intervallo 8 18
+    public void statusUpdaterScheduled() {
+        statusUpdater(false);
+    }
 
-    @Scheduled(cron = "0 0 0 * * *")
-    public void statusUpdater() {
-        LocalDateTime start = LocalDateTime.now().withMinute(0).withSecond(0).withNano(0);
-        LocalDateTime end = start.plusHours(1);
+
+    private void statusUpdater(boolean force) {
+
+        LocalDateTime start;
+        LocalDateTime end;
+        if (!force) {
+            start = LocalDateTime.now().withMinute(0).withSecond(0).withNano(0);
+            end = start.plusHours(1);
+        } else {//TODO: questo serve per recuperare le ore del giorno eventualmente non prese, però non c'è modo di recuperare le ore  passate, o meglio c'è ma  è costoso è complicato, con lo sturtup a fine file
+            start = LocalDateTime.now().withHour(8).withMinute(0).withSecond(0).withNano(0);
+            end = LocalDateTime.now().withMinute(0).withSecond(0).withNano(0);
+        }
 
         // Recupera tutte le prenotazioni che iniziano domani e hanno una ricorrenza
-        Set<Prenotazione> prenotazioneToRecurrence = new HashSet<>(prenotazioneRepository.findByDataEOraBetween(start, end));
+        Set<Prenotazione> prenotazioneToRecurrence = new HashSet<>(prenotazioneRepository.findByDataEOraPlusDurataBetween(start, end));
         for (Prenotazione prenotazione : prenotazioneToRecurrence) {
             switch (prenotazione.getStato()) {
                 case IN_ATTESA:
                     prenotazione.setStato(Stato.IN_CORSO);
+                    prenotazioneRepository.save(prenotazione);
                     break;
                 case IN_CORSO:
                     prenotazione.setStato(Stato.CONCLUSA);
@@ -252,28 +260,33 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         LocalDateTime startData = prenotazione.getDataEOra();
 
         startData = switch (prenotazione.getCadenza()) {
-            case Cadenza.SETTIMANALE -> startData.plusWeeks(1);
-            case Cadenza.BISETTIMANALE -> startData.plusWeeks(2);
             case Cadenza.MENSILE -> startData.plusMonths(1);
-            default -> startData;///TODO: questo caso default è da rivedere
+            case Cadenza.BISETTIMANALE -> startData.plusWeeks(2);
+            default -> startData.plusWeeks(1);
         };
 
 
-        long i = 1;
-        List<Dipendente> dipendentiDisponibili = null;
-        do {
-
-            if (startData.getDayOfWeek() == DayOfWeek.SATURDAY || startData.getDayOfWeek() == DayOfWeek.SUNDAY) {
-                dipendentiDisponibili = dipendenteService.getAvailableDipendenti(
-                        indirizzoNuovo.getProvincia().name(),
-                        startData,
-                        prenotazione.getDurata()
-                );
+        int i = 0;
+        List<Dipendente> dipendentiDisponibili = new ArrayList<>();
+        while (dipendentiDisponibili.isEmpty()) {
+            if (i > 7) {
+                throw new IllegalStateException("Nessun dipendente disponibile per la data e l'ora selezionate.");
             }
-            startData = startData.plusDays(i++);
+            dipendentiDisponibili = dipendenteService.getAvailableDipendenti(
+                    indirizzoNuovo.getProvincia().name(),
+                    startData,
+                    prenotazione.getDurata()
+            );
+            if (dipendentiDisponibili.isEmpty()) {
+                startData = startData.plusDays(1);
+            }
+            i++;
+        }
 
-        } while (Objects.requireNonNull(dipendentiDisponibili).isEmpty());
+        long userId = prenotazione.getUtente().getId();
 
+        // Recupera l'utente autenticato
+        Utente utente = utenteService.getUtenteById(userId);
 
         // Imposta l'indirizzo, il dipendente e l'utente nella prenotazione
         Prenotazione prenotazioneRicorrente = Prenotazione.builder()
@@ -284,7 +297,8 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
                 .prodotti(prenotazione.getProdotti())
                 .dipendente(dipendentiDisponibili.getFirst())
                 .indirizzo(indirizzoNuovo)
-                .utente(prenotazione.getUtente())
+                .utente(utente)
+                .stato(Stato.IN_ATTESA)
                 .build();
 
         // Salva il nuovo indirizzo
@@ -330,9 +344,9 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         return prenotazioneRequests;
     }
 
-    @PostConstruct
-    public void onStartup() {
-        statusUpdater();
+    @Transactional
+    public void runnerStatusUpdater() {
+        statusUpdater(true);
     }
 
 }

@@ -1,5 +1,6 @@
 package it.unisa.nc30.EasyClean.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.ColumnDefault;
@@ -10,7 +11,7 @@ import java.util.Collection;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString
+@ToString(exclude = "prenotazioni")
 
 public class Utente {
 
@@ -34,6 +35,7 @@ public class Utente {
     @OneToOne(cascade = CascadeType.ALL)
     private Indirizzo indirizzo;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "utente", cascade = CascadeType.ALL)
     @OrderBy("dataEOra")
     private Collection<Prenotazione> prenotazioni;
