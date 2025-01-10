@@ -81,6 +81,7 @@ public class PrenotazioneController {
      */
     @PutMapping("/{id}")
     public ResponseEntity<?> modificaPrenotazione(@PathVariable Long id, @RequestBody PrenotazioneRequest prenotazioneRequest) {
+
         try {
             prenotazioneService.updatePrenotazione(id, prenotazioneRequest);
             return ResponseEntity.ok().build();
@@ -89,6 +90,7 @@ public class PrenotazioneController {
                     .status(500)
                     .body(e.getMessage());
         }
+
     }
 
     /**
@@ -123,9 +125,10 @@ public class PrenotazioneController {
 
     @PostMapping("/getSlots")
     public ResponseEntity<List<Boolean>> visualizzaSlots(@RequestBody Map<String, Object> payload) {
+        String provincia = (String) payload.get("provincia");
         LocalDateTime dataEOra = LocalDateTime.parse((String) payload.get("dataEOra"));
         int durata = (int) payload.get("durata");
-        List<Boolean> slotDisponibili = prenotazioneService.getAvailableDates(dataEOra, durata);
+        List<Boolean> slotDisponibili = prenotazioneService.getAvailableDates(provincia, dataEOra, durata);
         return ResponseEntity.ok(slotDisponibili);
     }
 
