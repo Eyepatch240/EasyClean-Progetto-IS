@@ -9,9 +9,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class StripeResponse {
+public class PaymentResponse {
+    private String paymentId;
     private String status;
     private String message;
     private String sessionId;
-    private String sessionUrl;
+    private String checkoutUrl;
 }
