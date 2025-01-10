@@ -28,6 +28,7 @@ public class Prenotazione {
     private Boolean prodotti;
     private BigDecimal costo;
 
+    @JsonIgnore
     @ManyToOne
     @JsonIgnore
     private Utente utente;
