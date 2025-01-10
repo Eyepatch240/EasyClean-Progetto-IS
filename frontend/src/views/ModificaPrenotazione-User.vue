@@ -116,7 +116,7 @@ export default {
       }
     },
     selectDate(date) {
-      this.selectedDate = date;
+      this.selectedDate = date.replace(/(\d{4})-(\d{1,2})-(\d{1,2})/, (match, year, month, day) => `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`);
       this.updateAvailableTimes();
     },
     selectTime(time) {
