@@ -1,6 +1,8 @@
 package it.unisa.nc30.EasyClean.service;
 
+import it.unisa.nc30.EasyClean.dto.PaymentResponse;
 import it.unisa.nc30.EasyClean.dto.PrenotazioneRequest;
+import it.unisa.nc30.EasyClean.exception.PaymentException;
 import it.unisa.nc30.EasyClean.model.Prenotazione;
 
 import java.nio.file.AccessDeniedException;
@@ -11,10 +13,11 @@ public interface PrenotazioneService {
 
     /**
      * Crea una nuova prenotazione.
-     *
+     *TODO:  da cambiare
      * @param prenotazioneRequest l'oggetto contenente i dettagli della prenotazione da creare
+     * @return
      */
-    void creazionePrenotazione(PrenotazioneRequest prenotazioneRequest);
+    PaymentResponse creazionePrenotazione(PrenotazioneRequest prenotazioneRequest) throws PaymentException;
 
     /**
      * Recupera tutte le prenotazioni dell'utente loggato.
