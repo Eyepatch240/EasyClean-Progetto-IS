@@ -127,7 +127,7 @@ export default {
         const payload = {
           id: this.prenotazioneId,
           indirizzo: {
-            provincia: this.provincia,
+            provincia: this.provincia.toUpperCase(),
             citta: this.comune,
             via: this.via
           },
@@ -140,7 +140,7 @@ export default {
             withCredentials: true
           });
 
-          this.$router.push('/lista-prenotazioni'); // Reindirizza alla lista delle prenotazioni
+          this.$router.push('/lista-prenotazioni-admin'); // Reindirizza alla lista delle prenotazioni
         } catch (error) {
           console.error('Errore durante la modifica della prenotazione:', error);
         }
