@@ -121,8 +121,8 @@ public class StripePaymentService implements PaymentService {
                 .setMode(type == PaymentType.ONE_TIME ?
                         SessionCreateParams.Mode.PAYMENT :
                         SessionCreateParams.Mode.SUBSCRIPTION)
-                .setSuccessUrl("https://localhost:8443/payment/success?prenotazione_id=" + prenotazione.getId())
-                .setCancelUrl("https://localhost:8443/payment/cancel?prenotazione_id=" + prenotazione.getId())
+                .setSuccessUrl("https://localhost:5173/successPage")
+                .setCancelUrl("https://localhost:5173/errorPage")
                 .addLineItem(createLineItem(prenotazione))
                 .build();
     }

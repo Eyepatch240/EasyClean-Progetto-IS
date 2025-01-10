@@ -30,7 +30,6 @@ public class Prenotazione {
 
     @JsonIgnore
     @ManyToOne
-    @JsonIgnore
     private Utente utente;
 
     @OneToOne(cascade = CascadeType.ALL)
