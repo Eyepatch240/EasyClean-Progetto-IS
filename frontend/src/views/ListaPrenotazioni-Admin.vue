@@ -1,6 +1,17 @@
 <template>
   <div class="prenotazioni-container">
     <h1 class="title">Lista prenotazioni utenti</h1>
+
+    <!-- Input per cercare un'operazione dall'id -->
+    <div class="search-container">
+      <input
+          type="text"
+          v-model="searchId"
+          placeholder="Cerca per ID Prenotazione"
+          class="search-input"
+      />
+    </div>
+
     <div class="table-container">
       <table class="prenotazioni-table">
         <thead>
@@ -18,7 +29,7 @@
         </tr>
         </thead>
         <tbody>
-        <tr v-for="prenotazione in prenotazioni" :key="prenotazione.id">
+        <tr v-for="prenotazione in filteredPrenotazioni" :key="prenotazione.id">
           <td>{{ prenotazione.id}}</td>
           <td>{{ formatDate(prenotazione.dataEOra) }}</td>
           <td>{{ formatTime(prenotazione.dataEOra) }}</td>
@@ -73,12 +84,23 @@ const errorNotify = () => {
   });
 }
 
-
 export default {
   data() {
     return {
-      prenotazioni: []
+      prenotazioni: [],
+      searchId: '' // Aggiungi questa proprietà per memorizzare l'ID di ricerca
     };
+  },
+  computed: {
+    // Filtra le prenotazioni in base all'ID inserito
+    filteredPrenotazioni() {
+      if (!this.searchId) {
+        return this.prenotazioni;
+      }
+      return this.prenotazioni.filter(prenotazione =>
+          prenotazione.id.toString().includes(this.searchId)
+      );
+    }
   },
   created() {
     this.caricaPrenotazioni();
@@ -100,11 +122,11 @@ export default {
             });
 
             // Retry the original request after refreshing the token
-            const response= await axios.get('https://localhost:8443/prenotazione/all', {
+            const response = await axios.get('https://localhost:8443/prenotazione/all', {
               withCredentials: true
             });
             this.prenotazioni = response.data;
-          }catch (refreshError) {
+          } catch (refreshError) {
             console.error("Errore durante il refresh del token:", refreshError);
             error.value = "Si è verificato un errore durante il refresh del token. Effettua il login di nuovo.";
           }
@@ -119,7 +141,7 @@ export default {
       return new Date(dateTime).toLocaleDateString('it-IT');
     },
     formatTime(dateTime) {
-      return new Date(dateTime).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
+      return new Date(dateTime).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
     },
     formatCadenza(cadenza) {
       switch (cadenza) {
@@ -174,7 +196,7 @@ export default {
             });
             await this.caricaPrenotazioni();
             successNotify();
-          }catch (refreshError) {
+          } catch (refreshError) {
             console.error("Errore durante il refresh del token:", refreshError);
             error.value = "Si è verificato un errore durante il refresh del token. Effettua il login di nuovo.";
             errorNotify()
@@ -193,4 +215,16 @@ export default {
 
 <style scoped>
 @import '@/assets/listaPrenotazioni.css';
+
+.search-container {
+  margin-bottom: 30px;
+}
+
+.search-input {
+  padding: 8px;
+  width: 300px;
+  border: 1px solid #1c1fb5;
+  border-radius: 4px;
+  font-size: 16px;
+}
 </style>
