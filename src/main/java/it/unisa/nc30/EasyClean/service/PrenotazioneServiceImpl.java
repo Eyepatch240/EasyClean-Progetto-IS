@@ -1,6 +1,8 @@
 package it.unisa.nc30.EasyClean.service;
 
+import it.unisa.nc30.EasyClean.dto.PaymentResponse;
 import it.unisa.nc30.EasyClean.dto.PrenotazioneRequest;
+import it.unisa.nc30.EasyClean.exception.PaymentException;
 import it.unisa.nc30.EasyClean.model.*;
 import it.unisa.nc30.EasyClean.repo.PrenotazioneRepository;
 import it.unisa.nc30.EasyClean.security.UserPrincipal;
@@ -26,10 +28,11 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
     private final IndirizzoService indirizzoService;
     private final DipendenteService dipendenteService;
     private final PrenotazioneRepository prenotazioneRepository;
+    private final PaymentService paymentService;
 
     @Transactional
     @Override
-    public void creazionePrenotazione(PrenotazioneRequest prenotazioneRequest) {
+    public PaymentResponse creazionePrenotazione(PrenotazioneRequest prenotazioneRequest) throws PaymentException {
         // Recupera l'autenticazione corrente dal contesto di sicurezza
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
@@ -85,6 +88,9 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         // Aggiungi la prenotazione al dipendente e all'utente
         dipendentiDisponibili.getFirst().getPrenotazioni().add(prenotazione);
         utente.getPrenotazioni().add(prenotazione);
+
+
+       return  paymentService.createOneTimePayment(prenotazione);
     }
 
     @Override

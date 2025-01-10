@@ -1,5 +1,6 @@
 package it.unisa.nc30.EasyClean.controller;
 
+import it.unisa.nc30.EasyClean.dto.PaymentResponse;
 import it.unisa.nc30.EasyClean.dto.PrenotazioneRequest;
 import it.unisa.nc30.EasyClean.model.Dipendente;
 import it.unisa.nc30.EasyClean.model.Prenotazione;
@@ -34,8 +35,8 @@ public class PrenotazioneController {
     @PostMapping
     public ResponseEntity<?> creaPrenotazione(@RequestBody PrenotazioneRequest prenotazioneRequest) {
         try {
-            prenotazioneService.creazionePrenotazione(prenotazioneRequest);
-            return ResponseEntity.ok().build();
+            PaymentResponse paymentResponse =  prenotazioneService.creazionePrenotazione(prenotazioneRequest);
+            return ResponseEntity.ok(paymentResponse);
         } catch (Exception e) {
             return ResponseEntity
                     .status(500)
