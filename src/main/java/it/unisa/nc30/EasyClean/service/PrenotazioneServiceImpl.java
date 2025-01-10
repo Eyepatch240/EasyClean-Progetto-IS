@@ -75,7 +75,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         // Imposta lo stato e il costo della prenotazione
         prenotazione.setStato(Stato.IN_ATTESA);
         boolean prodotti = prenotazioneRequest.getCadenza().equals(Cadenza.UNA_TANTUM) ? prenotazioneRequest.getProdotti() : false;
-prenotazione.setProdotti(prodotti);
+        prenotazione.setProdotti(prodotti);
 
         prenotazione.setCosto(BigDecimal.valueOf(prodotti ? 5 : 0).add(BigDecimal.TEN.multiply(BigDecimal.valueOf(prenotazioneRequest.getDurata()))));
 
@@ -121,30 +121,19 @@ prenotazione.setProdotti(prodotti);
         return mapToPrenotazioneRequest(repo.findAll());
     }
 
-    public List<Boolean> getAvailableDates(LocalDateTime dataEOra, int durata) {
-
-
-        // Recupera l'autenticazione corrente dal contesto di sicurezza
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        // Ottiene l'utente principale dall'autenticazione
-        UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
-
-        // Imposta l'ID dell'oggetto utente con quello dell'utente autenticato
-        Utente utente = userPrincipal.getUtente();
-
+    public List<Boolean> getAvailableDates(String provincia, LocalDateTime dataEOra, int durata) {
 
         ArrayList<Boolean> availableSlots = new ArrayList<>(Collections.nCopies(11, false));
         dataEOra = dataEOra.withHour(8).withMinute(0);
 
-
         for (int i = 0; i < 11; i++) {
-            boolean verdict = repo.findAvailableSlots(utente.getIndirizzo().getProvincia().name(), dataEOra, durata) == 1;
+            boolean verdict = repo.findAvailableSlots(provincia, dataEOra, durata) == 1;
             availableSlots.set(i, verdict);
             dataEOra = dataEOra.plusHours(1);
         }
 
         return availableSlots;
+
     }
 
     //Todo: da raffinare, tocca fare admin, altrimenti non cambiano mai di stato
@@ -282,9 +271,6 @@ prenotazione.setProdotti(prodotti);
             if (i > 7) {
                 throw new IllegalStateException("Nessun dipendente disponibile per la data e l'ora selezionate.");
             }
-           /** if (startData.getDayOfWeek() == DayOfWeek.SATURDAY || startData.getDayOfWeek() == DayOfWeek.SUNDAY) {
-                startData = startData.plusDays(1);
-            }*/
             dipendentiDisponibili = dipendenteService.getAvailableDipendenti(
                     indirizzoNuovo.getProvincia().name(),
                     startData,
