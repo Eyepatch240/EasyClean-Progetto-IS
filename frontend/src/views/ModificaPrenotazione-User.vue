@@ -26,7 +26,8 @@
           @date-selected="selectDate"
           @time-selected="selectTime"
           :availableTimes="availableTimes"
-          :selectedHours="selectedHours"
+          :selectedDate="selectedDate"
+          :selectedTime="selectedTime"
           :required="true"
       />
 
@@ -52,8 +53,8 @@ export default {
       selectedDate: '',
       selectedTime: '',
       availableTimes: [],
-      selectedHours: 1, // Durata predefinita (non modificabile)
-      prenotazioneId: null // ID della prenotazione da modificare
+      selectedHours: '', // non modificabile
+      prenotazioneId: null,
     };
   },
   computed: {
@@ -78,12 +79,16 @@ export default {
         const prenotazione = response.data;
 
         // Popola i campi con i dati della prenotazione
-        this.provincia = prenotazione.indirizzo.provincia;
+        this.provincia = prenotazione.indirizzo.provincia.charAt(0).toUpperCase() + prenotazione.indirizzo.provincia.slice(1).toLowerCase();
         this.comune = prenotazione.indirizzo.citta;
         this.via = prenotazione.indirizzo.via;
         this.selectedDate = prenotazione.dataEOra.split('T')[0]; // Estrae la data
         this.selectedTime = prenotazione.dataEOra.split('T')[1].substring(0, 5); // Estrae l'orario
         this.selectedHours = prenotazione.durata;
+
+        // Imposta la data corrente nel calendario
+        const [year, month, day] = this.selectedDate.split('-');
+        this.currentDate = new Date(year, month - 1, day); // Imposta il mese corrente nel calendario
 
         // Carica gli orari disponibili per la data selezionata
         await this.updateAvailableTimes();
