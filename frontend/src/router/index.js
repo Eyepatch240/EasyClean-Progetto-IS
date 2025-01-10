@@ -12,6 +12,8 @@ import cambioPassword from "@/views/CambioPassword.vue";
 import listaPrenotazioni from "@/views/ListaPrenotazioni-User.vue";
 import modificaPrenotazione from "@/views/ModificaPrenotazione-User.vue";
 import listaPrenotazioniAdmin from "@/views/ListaPrenotazioni-Admin.vue";
+import successPage from "@/views/SuccessPage.vue";
+import errorPage from "@/views/ErrorPage.vue";
 
 const routes = [
   {
@@ -92,6 +94,18 @@ const routes = [
     name: 'lista-prenotazioni-admin',
     meta: { title: 'Lista Prenotazioni - Admin' }
   },
+  {
+    path: '/successPage',
+    component: successPage,
+    name: 'successPage',
+    meta: { title: 'Prenotazione effettuata' }
+  },
+  {
+    path: '/errorPage',
+    component: errorPage,
+    name: 'errorPage',
+    meta: { title: 'Errore prenotazione' }
+  }
 
 ];
 
