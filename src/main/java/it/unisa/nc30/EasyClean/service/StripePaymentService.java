@@ -22,7 +22,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.Optional;
 
 
@@ -46,7 +45,7 @@ public class StripePaymentService implements PaymentService {
 
             // Crea e salva il pagamento
             Pagamento pagamento = Pagamento.builder()
-                    .sessionId(session.getId())
+                    .paymentId(session.getId())
                     .paymentType(PaymentType.ONE_TIME)
                     .status(PaymentStatus.CREATED)
                     .amount(toBigDecimalCents(prenotazione.getCosto()))
@@ -73,7 +72,7 @@ public class StripePaymentService implements PaymentService {
             Session session = Session.create(createPaymentParams(prenotazione, PaymentType.SUBSCRIPTION));
 
             Pagamento pagamento = Pagamento.builder()
-                    .sessionId(session.getId())
+                    .paymentId(session.getId())
                     .paymentType(PaymentType.SUBSCRIPTION)
                     .status(PaymentStatus.CREATED)
                     .amount(prenotazione.getCosto().multiply(BigDecimal.valueOf(100)).longValue())
@@ -97,7 +96,7 @@ public class StripePaymentService implements PaymentService {
             Stripe.apiKey = stripeSecretKey;
 
             RefundCreateParams params = RefundCreateParams.builder()
-                    .setPaymentIntent(pagamento.getSessionId())
+                    .setPaymentIntent(pagamento.getPaymentId())
                     .build();
 
             Refund refund = Refund.create(params);
@@ -147,13 +146,19 @@ public class StripePaymentService implements PaymentService {
                 .build();
     }
 
-    public void delatePaymentAndPrenotation(String sessionId) {
-        Optional<Pagamento> pagamento = pagamentoRepository.findBySessionId(sessionId);
+    public void delatePaymentAndPrenotation(String paymentId) {
+        Optional<Pagamento> pagamento = pagamentoRepository.findByPaymentId(paymentId);
         if (pagamento.isPresent()) {
             Prenotazione prenotazione = pagamento.get().getPrenotazione();
             prenotazioneRepository.delete(prenotazione);
             pagamentoRepository.delete(pagamento.get());
         }
+    }
+
+    @Transactional
+    public void successfulPayment(String paymentId) {
+        Optional<Pagamento> pagamento = pagamentoRepository.findByPaymentId(paymentId);
+        pagamento.ifPresent(value -> value.setStatus(PaymentStatus.COMPLETED));
     }
 
     // TODO: 11/01/2025  implementare lo scheduler per aggiornare lo stato dei pagamenti e delle prenotazioni

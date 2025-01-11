@@ -18,5 +18,5 @@ public interface PagamentoRepository extends JpaRepository<Pagamento, Long> {
      * @param sessionId l'ID della sessione
      * @return un Optional contenente il pagamento se trovato, altrimenti un Optional vuoto
      */
-    Optional<Pagamento> findBySessionId(String sessionId);
+    Optional<Pagamento> findByPaymentId(String sessionId);
 }

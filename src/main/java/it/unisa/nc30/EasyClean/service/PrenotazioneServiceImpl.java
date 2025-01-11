@@ -76,7 +76,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
 
         prenotazione.setProdotti(prenotazioneRequest.getProdotti());
         // Imposta lo stato e il costo della prenotazione
-        prenotazione.setStato(Stato.DA_PAGARE);
+        prenotazione.setStato(Stato.IN_ATTESA);
         boolean prodotti = prenotazioneRequest.getCadenza().equals(Cadenza.UNA_TANTUM) ? prenotazioneRequest.getProdotti() : false;
         prenotazione.setProdotti(prodotti);
 
@@ -276,6 +276,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         List<Dipendente> dipendentiDisponibili = new ArrayList<>();
         while (dipendentiDisponibili.isEmpty()) {
             if (i > 7) {
+                // anulla abbonamento
                 throw new IllegalStateException("Nessun dipendente disponibile per la data e l'ora selezionate.");
             }
             dipendentiDisponibili = dipendenteService.getAvailableDipendenti(

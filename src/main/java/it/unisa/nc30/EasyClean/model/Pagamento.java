@@ -19,7 +19,7 @@ public class Pagamento {
     private Long id;
 
     @Column(unique = true, nullable = false)
-    private String sessionId;
+    private String paymentId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

@@ -53,7 +53,7 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
             .authorizeHttpRequests(request -> request
                 .requestMatchers("/signup").anonymous() // Only allow unauthenticated users for signup
-                .requestMatchers("/login", "/refresh-token").permitAll() // Allow anyone (authenticated or not) to access login
+                .requestMatchers("/login", "/refresh-token", "/stripe/webhook").permitAll() // Allow anyone (authenticated or not)
                 .anyRequest().authenticated() // All other requests require authentication
             )
             .sessionManagement(session ->
