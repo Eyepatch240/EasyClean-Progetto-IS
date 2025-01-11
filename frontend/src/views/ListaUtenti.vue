@@ -48,6 +48,7 @@
 import axios from 'axios';
 import { toast } from "vue3-toastify";
 import "vue3-toastify/dist/index.css";
+import router from "@/router/index.js";
 
 const successNotify = () => {
   toast("L'utente è stato eliminato correttamente", {
@@ -123,8 +124,8 @@ export default {
         await axios.delete(`https://localhost:8443/users/${id}`, {
           withCredentials: true
         });
-        await this.caricaPrenotazioni();
         successNotify();
+        this.caricaUtenti();
       } catch (error) {
         if (error.response && error.response.status === 403) {
           // Access token is expired, attempt to refresh it
@@ -138,8 +139,8 @@ export default {
             await axios.delete(`https://localhost:8443/users/${id}`, {
               withCredentials: true
             });
-            await this.caricaPrenotazioni();
             successNotify();
+            this.caricaUtenti();
           } catch (refreshError) {
             console.error("Errore durante il refresh del token:", refreshError);
             error.value = "Si è verificato un errore durante il refresh del token. Effettua il login di nuovo.";
