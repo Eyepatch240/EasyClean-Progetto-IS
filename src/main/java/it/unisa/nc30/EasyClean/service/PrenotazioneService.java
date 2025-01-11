@@ -63,7 +63,7 @@ public interface PrenotazioneService {
      *
      * @param id l'ID della prenotazione da annullare
      */
-    void cancelPrenotazione(long id) throws AccessDeniedException;
+    void cancelPrenotazione(long id) throws AccessDeniedException, PaymentException;
 
     /**
      * Elimina una prenotazione specifica per ID.

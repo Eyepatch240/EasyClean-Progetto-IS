@@ -41,4 +41,6 @@ public interface PaymentService {
      * @throws PaymentException se si verifica un errore durante il recupero del pagamento
      */
     Pagamento getPagamento(Long id) throws PaymentException;
+
+    Pagamento getByPrenotazioneId(long id);
 }

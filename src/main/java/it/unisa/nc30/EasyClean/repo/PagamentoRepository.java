@@ -19,4 +19,6 @@ public interface PagamentoRepository extends JpaRepository<Pagamento, Long> {
      * @return un Optional contenente il pagamento se trovato, altrimenti un Optional vuoto
      */
     Optional<Pagamento> findByPaymentId(String sessionId);
+
+    Pagamento findByPrenotazioneId(long id);
 }

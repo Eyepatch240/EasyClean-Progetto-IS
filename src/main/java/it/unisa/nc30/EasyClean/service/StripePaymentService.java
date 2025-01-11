@@ -15,11 +15,12 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 
 @Service
@@ -115,25 +116,53 @@ public class StripePaymentService implements PaymentService {
     @Override
     public PaymentResponse refundPayment(Pagamento pagamento) throws PaymentException {
         try {
+            // Set the Stripe API key
             Stripe.apiKey = stripeSecretKey;
 
+            // Step 1: Retrieve the session using the sessionId stored in Pagamento
+            logger.debug("Retrieving session with ID: {}", pagamento.getPaymentId());
+            Session session = Session.retrieve(pagamento.getPaymentId());
+            logger.debug("Retrieved session: {}", session.getId());
+
+            // Step 2: Get the paymentIntentId from the session
+            String paymentIntentId = session.getPaymentIntent();
+            if (paymentIntentId == null) {
+                throw new PaymentException("PaymentIntent non trovato per la sessione: " + session.getId());
+            }
+            logger.debug("Retrieved paymentIntentId: {}", paymentIntentId);
+
+            // Step 3: Validate the amount
+            if (pagamento.getAmount() == null || pagamento.getAmount() <= 0) {
+                throw new PaymentException("Importo non valido per il rimborso: " + pagamento.getAmount());
+            }
+
+            // Step 4: Create a refund using the paymentIntentId
             RefundCreateParams params = RefundCreateParams.builder()
-                    .setPaymentIntent(pagamento.getPaymentId())
+                    .setPaymentIntent(paymentIntentId)
+                    .setAmount(pagamento.getAmount()) // Optional: Specify the amount for partial refunds
                     .build();
 
+            logger.debug("Creating refund with params: {}", params);
             Refund refund = Refund.create(params);
+            logger.debug("Refund created: {}", refund.getId());
 
-            // Aggiorna lo stato del pagamento
+            // Step 5: Update the payment status in your database
             pagamento.setStatus(PaymentStatus.REFUNDED);
             pagamentoRepository.save(pagamento);
+            logger.debug("Pagamento aggiornato a REFUNDED: {}", pagamento.getId());
 
+            // Step 6: Return a success response
             return PaymentResponse.builder()
                     .status("success")
                     .message("Rimborso completato")
                     .paymentId(refund.getId())
                     .build();
         } catch (StripeException e) {
-            throw new PaymentException("Errore durante il rimborso");
+            logger.error("Stripe API Error during refund: {}", e.getMessage(), e);
+            throw new PaymentException("Errore durante il rimborso: " + e.getMessage());
+        } catch (Exception e) {
+            logger.error("Unexpected error during refund: {}", e.getMessage(), e);
+            throw new PaymentException("Errore imprevisto durante il rimborso: " + e.getMessage());
         }
     }
 
@@ -151,7 +180,13 @@ public class StripePaymentService implements PaymentService {
                 .setSuccessUrl("https://localhost:5173/successPage")
                 .setCancelUrl("https://localhost:5173/errorPage")
                 .addLineItem(createLineItem(prenotazione, type))
+                .setExpiresAt(Instant.now().plus(30, ChronoUnit.MINUTES).getEpochSecond())
                 .build();
+    }
+
+    @Override
+    public Pagamento getByPrenotazioneId(long id) {
+        return pagamentoRepository.findByPrenotazioneId(id);
     }
 
     private SessionCreateParams.LineItem createLineItem(Prenotazione prenotazione, PaymentType type) {
@@ -212,6 +247,7 @@ public class StripePaymentService implements PaymentService {
         return recurringBuilder.build().getInterval();
     }
 
+    @Transactional
     public void deletePaymentAndBooking(String paymentId) {
         Optional<Pagamento> pagamento = pagamentoRepository.findByPaymentId(paymentId);
         if (pagamento.isPresent()) {
@@ -228,13 +264,6 @@ public class StripePaymentService implements PaymentService {
             value.setStatus(PaymentStatus.COMPLETED);
             pagamentoRepository.save(value);
         });
-    }
-
-    // TODO: 11/01/2025  implementare lo scheduler per aggiornare lo stato dei pagamenti e delle prenotazioni
-    @jakarta.transaction.Transactional
-    @Scheduled(zone = "Europe/Rome", cron = "0 0 * * * *")// Ogni ora
-    public void paymentstatusScheduler() {//TODO: mettere nomi, confonde con altro scheduler in prenotazioni
-        return;
     }
 
     private Long toBigDecimalCents(BigDecimal amount) {

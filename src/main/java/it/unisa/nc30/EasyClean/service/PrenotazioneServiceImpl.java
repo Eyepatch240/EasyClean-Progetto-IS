@@ -10,6 +10,8 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -29,6 +31,8 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
     private final DipendenteService dipendenteService;
     private final PrenotazioneRepository prenotazioneRepository;
     private final PaymentService paymentService;
+
+    private static final Logger logger = LoggerFactory.getLogger(PrenotazioneServiceImpl.class);
 
     @Transactional
     @Override
@@ -181,14 +185,47 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
     }
 
     @Override
-    public void cancelPrenotazione(long id) throws AccessDeniedException {
-        Prenotazione prenotazione = repo.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Prenotazione con ID " + id + " non trovata"));
+    public void cancelPrenotazione(long id) throws AccessDeniedException, PaymentException {
+        try {
+            // Step 1: Retrieve the Prenotazione
+            Prenotazione prenotazione = repo.findById(id)
+                    .orElseThrow(() -> new EntityNotFoundException("Prenotazione con ID " + id + " non trovata"));
+            logger.debug("Retrieved Prenotazione: {}", prenotazione.getId());
 
-        isPrenotazioneEditable(prenotazione);
+            // Step 2: Check if the Prenotazione is editable
+            isPrenotazioneEditable(prenotazione);
 
-        prenotazione.setStato(Stato.ANNULLATA);
-        repo.save(prenotazione);
+            // Step 3: Update the Prenotazione status to ANNULLATA
+            prenotazione.setStato(Stato.ANNULLATA);
+            logger.debug("Updated Prenotazione status to ANNULLATA: {}", prenotazione.getId());
+
+            // Step 4: Retrieve the associated Pagamento
+            Pagamento pagamento = paymentService.getByPrenotazioneId(prenotazione.getId());
+            if (pagamento == null) {
+                throw new PaymentException("Pagamento non trovato per la prenotazione: " + prenotazione.getId());
+            }
+            logger.debug("Retrieved Pagamento: {}", pagamento.getId());
+
+            // Step 5: Issue a refund
+            paymentService.refundPayment(pagamento);
+            logger.debug("Refund issued for Pagamento: {}", pagamento.getId());
+
+            // Step 6: Save the updated Prenotazione
+            repo.save(prenotazione);
+            logger.debug("Prenotazione saved: {}", prenotazione.getId());
+        } catch (EntityNotFoundException e) {
+            logger.error("Prenotazione non trovata: {}", e.getMessage(), e);
+            throw e;
+        } catch (AccessDeniedException e) {
+            logger.error("Accesso negato: {}", e.getMessage(), e);
+            throw e;
+        } catch (PaymentException e) {
+            logger.error("Errore durante il rimborso: {}", e.getMessage(), e);
+            throw e;
+        } catch (Exception e) {
+            logger.error("Errore imprevisto durante l'annullamento della prenotazione: {}", e.getMessage(), e);
+            throw new RuntimeException("Errore imprevisto durante l'annullamento della prenotazione: " + e.getMessage(), e);
+        }
     }
 
     @Override

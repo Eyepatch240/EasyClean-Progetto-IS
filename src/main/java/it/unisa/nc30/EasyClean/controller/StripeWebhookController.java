@@ -54,10 +54,11 @@ public class StripeWebhookController {
         // Handle the event
         try {
             switch (event.getType()) {
+                // Passa quando il pagamento e' completato con successo.
                 case "checkout.session.completed":
                     handleCheckoutSessionCompleted(event);
                     break;
-                case "payment_intent.payment_failed":
+                case "checkout.session.canceled":
                     handlePaymentIntentFailed(event);
                     break;
                 default:
@@ -105,16 +106,21 @@ public class StripeWebhookController {
     }
 
     private void handlePaymentIntentFailed(Event event) {
-        logger.debug("Handling payment_intent.payment_failed event: {}", event);
+        logger.debug("Handling canceled payments: {}", event);
 
         event.getDataObjectDeserializer().getObject()
                 .ifPresentOrElse(
-                        paymentIntent -> {
-                            String paymentIntentId = ((PaymentIntent) paymentIntent).getId();
-                            logger.debug("Handling payment_intent.payment_failed for ID: {}", paymentIntentId);
-                            logger.debug("PaymentIntent amount: {}", ((PaymentIntent) paymentIntent).getAmount());
-                            logger.debug("PaymentIntent status: {}", ((PaymentIntent) paymentIntent).getStatus());
-                            stripePaymentService.deletePaymentAndBooking(paymentIntentId);
+                        session -> {
+                            Session checkoutSession = (Session) session;
+                            String sessionId = checkoutSession.getId();
+
+                            if (sessionId == null || sessionId.isEmpty()) {
+                                logger.error("Session ID is null or empty");
+                                return;
+                            }
+
+                            logger.debug("Handling payment_intent.payment_failed for ID: {}", checkoutSession);
+                            stripePaymentService.deletePaymentAndBooking(sessionId);
                         },
                         () -> logger.error("PaymentIntent object is null or could not be deserialized")
                 );
