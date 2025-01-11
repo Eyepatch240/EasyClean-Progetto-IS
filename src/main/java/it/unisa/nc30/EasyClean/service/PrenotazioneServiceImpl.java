@@ -76,7 +76,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
 
         prenotazione.setProdotti(prenotazioneRequest.getProdotti());
         // Imposta lo stato e il costo della prenotazione
-        prenotazione.setStato(Stato.IN_ATTESA);
+        prenotazione.setStato(Stato.DA_PAGARE);
         boolean prodotti = prenotazioneRequest.getCadenza().equals(Cadenza.UNA_TANTUM) ? prenotazioneRequest.getProdotti() : false;
         prenotazione.setProdotti(prodotti);
 
@@ -216,7 +216,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
 
     @Transactional
     @Scheduled(zone = "Europe/Rome", cron = "0 0 8-18 * * *")//TODO: confermare intervallo 8 18
-    public void statusUpdaterScheduled() {
+    public void waitingStatusUpdaterScheduled() {
         statusUpdater(false);
     }
 

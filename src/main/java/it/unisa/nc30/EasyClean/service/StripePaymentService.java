@@ -14,12 +14,16 @@ import it.unisa.nc30.EasyClean.model.PaymentStatus;
 import it.unisa.nc30.EasyClean.model.PaymentType;
 import it.unisa.nc30.EasyClean.model.Prenotazione;
 import it.unisa.nc30.EasyClean.repo.PagamentoRepository;
+import it.unisa.nc30.EasyClean.repo.PrenotazioneRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.Optional;
 
 
 @Service
@@ -31,6 +35,7 @@ public class StripePaymentService implements PaymentService {
     private String stripeSecretKey;
 
     private final PagamentoRepository pagamentoRepository;
+    private final PrenotazioneRepository prenotazioneRepository;
 
     @Override
     public PaymentResponse createOneTimePayment(Prenotazione prenotazione) throws PaymentException {
@@ -48,6 +53,7 @@ public class StripePaymentService implements PaymentService {
                     .build();
 
             pagamentoRepository.save(pagamento);
+            pagamento.setPrenotazione(prenotazione);
 
             return PaymentResponse.builder()
                     .status("success")
@@ -140,6 +146,23 @@ public class StripePaymentService implements PaymentService {
                 .setQuantity(1L)
                 .build();
     }
+
+    public void delatePaymentAndPrenotation(String sessionId) {
+        Optional<Pagamento> pagamento = pagamentoRepository.findBySessionId(sessionId);
+        if (pagamento.isPresent()) {
+            Prenotazione prenotazione = pagamento.get().getPrenotazione();
+            prenotazioneRepository.delete(prenotazione);
+            pagamentoRepository.delete(pagamento.get());
+        }
+    }
+
+    // TODO: 11/01/2025  implementare lo scheduler per aggiornare lo stato dei pagamenti e delle prenotazioni
+    @jakarta.transaction.Transactional
+    @Scheduled(zone = "Europe/Rome", cron = "0 0 * * * *")// Ogni ora
+    public void paymentstatusScheduler() {//TODO: mettere nomi, confonde con altro scheduler in prenotazioni
+        return;
+    }
+
 
     private Long toBigDecimalCents(BigDecimal amount) {
         return amount.multiply(BigDecimal.valueOf(100)).longValue();

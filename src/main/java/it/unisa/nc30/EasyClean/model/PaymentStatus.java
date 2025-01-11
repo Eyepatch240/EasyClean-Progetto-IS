@@ -4,5 +4,6 @@ package it.unisa.nc30.EasyClean.model;
 public enum PaymentStatus {
     CREATED,
     COMPLETED,
-    REFUNDED, CANCELED
+    REFUNDED,
+    CANCELED
 }

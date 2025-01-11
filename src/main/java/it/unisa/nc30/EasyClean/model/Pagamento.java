@@ -5,8 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.validator.constraints.UniqueElements;
-import org.springframework.data.annotation.Id;
+
+
 
 @AllArgsConstructor
 @Builder
@@ -14,8 +14,6 @@ import org.springframework.data.annotation.Id;
 @Data
 @Entity
 public class Pagamento {
-//TODO: aggiungere relazione con prenotazione
-    @jakarta.persistence.Id
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -23,14 +21,19 @@ public class Pagamento {
     @Column(unique = true, nullable = false)
     private String sessionId;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private PaymentType paymentType;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private PaymentStatus status;
 
     @Column(nullable = false)
     private Long amount;
+
+    @OneToOne
+    private Prenotazione prenotazione;
 
 }
 
