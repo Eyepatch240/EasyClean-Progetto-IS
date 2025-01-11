@@ -3,8 +3,10 @@ package it.unisa.nc30.EasyClean.controller;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.Event;
 import com.stripe.model.PaymentIntent;
+import com.stripe.model.checkout.Session;
 import com.stripe.net.Webhook;
 import it.unisa.nc30.EasyClean.service.StripePaymentService;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,13 +26,17 @@ public class StripeWebhookController {
 
     @Value("${stripe.webhook-secret}")
     private String webhookSecret;
-    private StripePaymentService stripePaymentService;
+    private final StripePaymentService stripePaymentService;
 
-    @PostMapping
+    public StripeWebhookController(StripePaymentService stripePaymentService) {
+        this.stripePaymentService = stripePaymentService;
+    }
+
+    @PostMapping(consumes = "application/json")
     public String handleWebhookEvent(@RequestBody String payload, @RequestHeader("Stripe-Signature") String sigHeader) {
-        // Log the payload and headers for debugging
-        logger.debug("Received webhook payload: {}", payload);
-        logger.debug("Received Stripe-Signature header: {}", sigHeader);
+        // Log the raw payload and headers for debugging
+        logger.debug("Raw payload: {}", payload);
+        logger.debug("Stripe-Signature header: {}", sigHeader);
 
         // Verify the signature and construct the event
         Event event = null;
@@ -40,39 +46,77 @@ public class StripeWebhookController {
         } catch (SignatureVerificationException e) {
             logger.error("Webhook signature verification failed: {}", e.getMessage());
             return "Webhook signature verification failed";
+        } catch (Exception e) {
+            logger.error("Unexpected error while constructing event: {}", e.getMessage());
+            return "Unexpected error";
         }
 
         // Handle the event
-        switch (event.getType()) {
-            case "payment_intent.succeeded":
-                handlePaymentIntentSucceeded(event);
-                break;
-            case "payment_intent.payment_failed":
-                handlePaymentIntentFailed(event);
-                break;
-            default:
-                logger.warn("Unexpected event type: {}", event.getType());
-                return "Unexpected event type";
+        try {
+            switch (event.getType()) {
+                case "checkout.session.completed":
+                    handleCheckoutSessionCompleted(event);
+                    break;
+                case "payment_intent.payment_failed":
+                    handlePaymentIntentFailed(event);
+                    break;
+                default:
+                    logger.warn("Unexpected event type: {}", event.getType());
+                    return "Unexpected event type";
+            }
+        } catch (Exception e) {
+            logger.error("Error handling event type {}: {}", event.getType(), e.getMessage());
+            return "Error handling event";
         }
 
         return "Success";
     }
 
-    private void handlePaymentIntentSucceeded(Event event) {
+    private void handleCheckoutSessionCompleted(Event event) {
+        logger.debug("Handling checkout.session.completed event: {}", event);
+
         event.getDataObjectDeserializer().getObject()
-                .ifPresent(paymentIntent -> {
-                    String paymentIntentId = ((PaymentIntent) paymentIntent).getId();
-                    logger.debug("Handling payment_intent.succeeded for ID: {}", paymentIntentId);
-                    stripePaymentService.successfulPayment(paymentIntentId);
-                });
+                .ifPresentOrElse(
+                        session -> {
+                            Session checkoutSession = (Session) session;
+                            String sessionId = checkoutSession.getId();
+
+                            if (sessionId == null || sessionId.isEmpty()) {
+                                logger.error("Session ID is null or empty");
+                                return;
+                            }
+
+                            logger.debug("Processing checkout session with ID: {}", sessionId);
+
+                            // Retrieve additional details if needed
+                            String paymentIntentId = checkoutSession.getPaymentIntent();
+                            Long amountTotal = checkoutSession.getAmountTotal();
+                            String paymentStatus = checkoutSession.getPaymentStatus();
+
+                            logger.debug("PaymentIntent ID: {}", paymentIntentId);
+                            logger.debug("Amount Total: {}", amountTotal);
+                            logger.debug("Payment Status: {}", paymentStatus);
+
+                            // Call your service to handle the successful checkout session
+                            stripePaymentService.successfulPayment(sessionId);
+                        },
+                        () -> logger.error("Session object is null or could not be deserialized")
+                );
     }
 
     private void handlePaymentIntentFailed(Event event) {
+        logger.debug("Handling payment_intent.payment_failed event: {}", event);
+
         event.getDataObjectDeserializer().getObject()
-                .ifPresent(paymentIntent -> {
-                    String paymentIntentId = ((PaymentIntent) paymentIntent).getId();
-                    logger.debug("Handling payment_intent.payment_failed for ID: {}", paymentIntentId);
-                    stripePaymentService.delatePaymentAndPrenotation(paymentIntentId);
-                });
+                .ifPresentOrElse(
+                        paymentIntent -> {
+                            String paymentIntentId = ((PaymentIntent) paymentIntent).getId();
+                            logger.debug("Handling payment_intent.payment_failed for ID: {}", paymentIntentId);
+                            logger.debug("PaymentIntent amount: {}", ((PaymentIntent) paymentIntent).getAmount());
+                            logger.debug("PaymentIntent status: {}", ((PaymentIntent) paymentIntent).getStatus());
+                            stripePaymentService.deletePaymentAndBooking(paymentIntentId);
+                        },
+                        () -> logger.error("PaymentIntent object is null or could not be deserialized")
+                );
     }
 }

@@ -1,6 +1,5 @@
 package it.unisa.nc30.EasyClean.service;
 
-
 import com.stripe.Stripe;
 import com.stripe.exception.StripeException;
 import com.stripe.model.Refund;
@@ -9,13 +8,12 @@ import com.stripe.param.RefundCreateParams;
 import com.stripe.param.checkout.SessionCreateParams;
 import it.unisa.nc30.EasyClean.dto.PaymentResponse;
 import it.unisa.nc30.EasyClean.exception.PaymentException;
-import it.unisa.nc30.EasyClean.model.Pagamento;
-import it.unisa.nc30.EasyClean.model.PaymentStatus;
-import it.unisa.nc30.EasyClean.model.PaymentType;
-import it.unisa.nc30.EasyClean.model.Prenotazione;
+import it.unisa.nc30.EasyClean.model.*;
 import it.unisa.nc30.EasyClean.repo.PagamentoRepository;
 import it.unisa.nc30.EasyClean.repo.PrenotazioneRepository;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -23,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.Optional;
-
 
 @Service
 @Transactional
@@ -35,6 +32,7 @@ public class StripePaymentService implements PaymentService {
 
     private final PagamentoRepository pagamentoRepository;
     private final PrenotazioneRepository prenotazioneRepository;
+    private static final Logger logger = LoggerFactory.getLogger(StripePaymentService.class);
 
     @Override
     public PaymentResponse createOneTimePayment(Prenotazione prenotazione) throws PaymentException {
@@ -67,10 +65,24 @@ public class StripePaymentService implements PaymentService {
     @Override
     public PaymentResponse createSubscription(Prenotazione prenotazione) throws PaymentException {
         try {
+            logger.debug("Creating subscription for Prenotazione: {}", prenotazione.getId());
+
+            // Verify Stripe API Key
+            if (stripeSecretKey == null || stripeSecretKey.isEmpty()) {
+                throw new PaymentException("Stripe API key is not configured");
+            }
             Stripe.apiKey = stripeSecretKey;
+            logger.debug("Using Stripe API Key: {}", stripeSecretKey);
 
-            Session session = Session.create(createPaymentParams(prenotazione, PaymentType.SUBSCRIPTION));
+            // Generate payment parameters
+            SessionCreateParams params = createPaymentParams(prenotazione, PaymentType.SUBSCRIPTION);
+            logger.debug("Payment Parameters: {}", params);
 
+            // Create Stripe session
+            Session session = Session.create(params);
+            logger.debug("Stripe Session Created: {}", session.getId());
+
+            // Create and save the payment
             Pagamento pagamento = Pagamento.builder()
                     .paymentId(session.getId())
                     .paymentType(PaymentType.SUBSCRIPTION)
@@ -78,15 +90,25 @@ public class StripePaymentService implements PaymentService {
                     .amount(prenotazione.getCosto().multiply(BigDecimal.valueOf(100)).longValue())
                     .build();
 
+            logger.debug("Saving Pagamento: {}", pagamento);
             pagamentoRepository.save(pagamento);
 
+            // Associate the payment with the booking
+            pagamento.setPrenotazione(prenotazione);
+            logger.debug("Pagamento associated with Prenotazione: {}", prenotazione.getId());
+
+            // Return success response
             return PaymentResponse.builder()
                     .status("success")
                     .paymentId(session.getId())
                     .checkoutUrl(session.getUrl())
                     .build();
         } catch (StripeException e) {
-            throw new PaymentException("Errore durante la creazione dell'abbonamento");
+            logger.error("Stripe API Error during subscription creation: {}", e.getMessage(), e);
+            throw new PaymentException("Errore durante la creazione dell'abbonamento: " + e.getMessage());
+        } catch (Exception e) {
+            logger.error("Unexpected error during subscription creation: {}", e.getMessage(), e);
+            throw new PaymentException("Errore imprevisto durante la creazione dell'abbonamento: " + e.getMessage());
         }
     }
 
@@ -128,25 +150,69 @@ public class StripePaymentService implements PaymentService {
                         SessionCreateParams.Mode.SUBSCRIPTION)
                 .setSuccessUrl("https://localhost:5173/successPage")
                 .setCancelUrl("https://localhost:5173/errorPage")
-                .addLineItem(createLineItem(prenotazione))
+                .addLineItem(createLineItem(prenotazione, type))
                 .build();
     }
 
-    private SessionCreateParams.LineItem createLineItem(Prenotazione prenotazione) {
+    private SessionCreateParams.LineItem createLineItem(Prenotazione prenotazione, PaymentType type) {
+        SessionCreateParams.LineItem.PriceData priceData;
+
+        if (type == PaymentType.SUBSCRIPTION) {
+            // Use recurring price for subscriptions
+            priceData = SessionCreateParams.LineItem.PriceData.builder()
+                    .setCurrency("eur")
+                    .setUnitAmount(prenotazione.getCosto().multiply(BigDecimal.valueOf(100)).longValue())
+                    .setProductData(SessionCreateParams.LineItem.PriceData.ProductData.builder()
+                            .setName("Servizio Pulizie")
+                            .setDescription("Prenotazione #" + prenotazione.getId())
+                            .build())
+                    .setRecurring(SessionCreateParams.LineItem.PriceData.Recurring.builder()
+                            .setInterval(getRecurringInterval(prenotazione.getCadenza()))
+                            .build())
+                    .build();
+        } else {
+            // Use one-time price for one-time payments
+            priceData = SessionCreateParams.LineItem.PriceData.builder()
+                    .setCurrency("eur")
+                    .setUnitAmount(prenotazione.getCosto().multiply(BigDecimal.valueOf(100)).longValue())
+                    .setProductData(SessionCreateParams.LineItem.PriceData.ProductData.builder()
+                            .setName("Servizio Pulizie")
+                            .setDescription("Prenotazione #" + prenotazione.getId())
+                            .build())
+                    .build();
+        }
+
         return SessionCreateParams.LineItem.builder()
-                .setPriceData(SessionCreateParams.LineItem.PriceData.builder()
-                        .setCurrency("eur")
-                        .setUnitAmount(prenotazione.getCosto().multiply(BigDecimal.valueOf(100)).longValue())
-                        .setProductData(SessionCreateParams.LineItem.PriceData.ProductData.builder()
-                                .setName("Servizio Pulizie")
-                                .setDescription("Prenotazione #" + prenotazione.getId())
-                                .build())
-                        .build())
+                .setPriceData(priceData)
                 .setQuantity(1L)
                 .build();
     }
 
-    public void delatePaymentAndPrenotation(String paymentId) {
+    private SessionCreateParams.LineItem.PriceData.Recurring.Interval getRecurringInterval(Cadenza cadenza) {
+        SessionCreateParams.LineItem.PriceData.Recurring.Builder recurringBuilder =
+                SessionCreateParams.LineItem.PriceData.Recurring.builder();
+
+        switch (cadenza) {
+            case SETTIMANALE:
+                recurringBuilder.setInterval(SessionCreateParams.LineItem.PriceData.Recurring.Interval.WEEK)
+                        .setIntervalCount(1L); // Weekly
+                break;
+            case BISETTIMANALE:
+                recurringBuilder.setInterval(SessionCreateParams.LineItem.PriceData.Recurring.Interval.WEEK)
+                        .setIntervalCount(2L); // Every 2 weeks
+                break;
+            case MENSILE:
+                recurringBuilder.setInterval(SessionCreateParams.LineItem.PriceData.Recurring.Interval.MONTH)
+                        .setIntervalCount(1L); // Monthly
+                break;
+            default:
+                throw new IllegalArgumentException("Cadenza non supportata: " + cadenza);
+        }
+
+        return recurringBuilder.build().getInterval();
+    }
+
+    public void deletePaymentAndBooking(String paymentId) {
         Optional<Pagamento> pagamento = pagamentoRepository.findByPaymentId(paymentId);
         if (pagamento.isPresent()) {
             Prenotazione prenotazione = pagamento.get().getPrenotazione();
@@ -158,7 +224,10 @@ public class StripePaymentService implements PaymentService {
     @Transactional
     public void successfulPayment(String paymentId) {
         Optional<Pagamento> pagamento = pagamentoRepository.findByPaymentId(paymentId);
-        pagamento.ifPresent(value -> value.setStatus(PaymentStatus.COMPLETED));
+        pagamento.ifPresent(value -> {
+            value.setStatus(PaymentStatus.COMPLETED);
+            pagamentoRepository.save(value);
+        });
     }
 
     // TODO: 11/01/2025  implementare lo scheduler per aggiornare lo stato dei pagamenti e delle prenotazioni
@@ -168,13 +237,12 @@ public class StripePaymentService implements PaymentService {
         return;
     }
 
-
     private Long toBigDecimalCents(BigDecimal amount) {
         return amount.multiply(BigDecimal.valueOf(100)).longValue();
-
     }
 
     private BigDecimal fromCents(Long cents) {
         return BigDecimal.valueOf(cents, 2); // Scala automatica di 2
     }
+
 }

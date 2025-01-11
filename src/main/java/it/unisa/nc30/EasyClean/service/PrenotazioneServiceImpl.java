@@ -89,8 +89,10 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         dipendentiDisponibili.getFirst().getPrenotazioni().add(prenotazione);
         utente.getPrenotazioni().add(prenotazione);
 
-
-       return  paymentService.createOneTimePayment(prenotazione);
+        if(prenotazione.getCadenza().equals(Cadenza.UNA_TANTUM)) {
+            return paymentService.createOneTimePayment(prenotazione);
+        }
+        else return paymentService.createSubscription(prenotazione);
     }
 
     @Override
