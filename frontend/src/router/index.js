@@ -8,8 +8,12 @@ import Careers from '@/views/Careers.vue';
 import Support from '@/views/Support.vue';
 import NuovaPrenotazione from "@/views/NuovaPrenotazione.vue";
 import AreaUtente from "@/views/AreaUtente.vue";
-import listaPrenotazioni from "@/views/ListaPrenotazioni-User.vue";
 import cambioPassword from "@/views/CambioPassword.vue";
+import listaPrenotazioni from "@/views/ListaPrenotazioni-User.vue";
+import modificaPrenotazione from "@/views/ModificaPrenotazione-User.vue";
+import listaPrenotazioniAdmin from "@/views/ListaPrenotazioni-Admin.vue";
+import successPage from "@/views/SuccessPage.vue";
+import errorPage from "@/views/ErrorPage.vue";
 
 const routes = [
   {
@@ -77,7 +81,32 @@ const routes = [
     component: listaPrenotazioni,
     name: 'lista-prenotazioni',
     meta: { title: 'Lista Prenotazioni' }
+  },
+  {
+    path: '/modifica-prenotazione/:id',
+    component: modificaPrenotazione,
+    name: 'modifica-prenotazione',
+    meta: { title: 'Modifica Prenotazione' }
+  },
+  {
+    path: '/lista-prenotazioni-admin',
+    component: listaPrenotazioniAdmin,
+    name: 'lista-prenotazioni-admin',
+    meta: { title: 'Lista Prenotazioni - Admin' }
+  },
+  {
+    path: '/successPage',
+    component: successPage,
+    name: 'successPage',
+    meta: { title: 'Prenotazione effettuata' }
+  },
+  {
+    path: '/errorPage',
+    component: errorPage,
+    name: 'errorPage',
+    meta: { title: 'Errore prenotazione' }
   }
+
 ];
 
 const router = createRouter({

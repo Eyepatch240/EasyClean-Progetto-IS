@@ -10,7 +10,7 @@
     <!-- Griglia dei Giorni -->
     <div class="calendar-grid">
       <div v-for="day in daysInMonth" :key="day"
-           :class="['day', { selected: selectedDate === day, disabled: !isDayAvailable(day) }]"
+           :class="['day', { selected: isSelectedDay(day), disabled: !isDayAvailable(day) }]"
            @click="selectDay(day)">
         {{ day }}
       </div>
@@ -38,13 +38,19 @@ export default {
     selectedHours: {
       type: Number,
       default: 1
+    },
+    selectedDate: {
+      type: String,
+      default: ''
+    },
+    selectedTime: {
+      type: String,
+      default: ''
     }
   },
   data() {
     return {
-      currentDate: new Date(),
-      selectedDate: null,
-      selectedTime: null,
+      currentDate: this.selectedDate ? new Date(this.selectedDate) : new Date(), // Imposta la data corrente o quella selezionata
       timeSlots: ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00']
     };
   },
@@ -79,6 +85,14 @@ export default {
       });
     }
   },
+  watch: {
+    selectedDate(newDate) {
+      // Aggiorna currentDate quando selectedDate cambia
+      if (newDate) {
+        this.currentDate = new Date(newDate);
+      }
+    }
+  },
   methods: {
     prevMonth() {
       this.currentDate = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth() - 1, 1);
@@ -88,19 +102,26 @@ export default {
     },
     selectDay(day) {
       if (this.isDayAvailable(day)) {
-        this.selectedDate = day;
-        this.$emit('date-selected', `${this.currentYear}-${this.currentDate.getMonth() + 1}-${day}`);
+        const formattedDate = `${this.currentYear}-${String(this.currentDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        this.$emit('date-selected', formattedDate);
       }
     },
     selectTime(time) {
       if (!this.disabledTimeSlots[this.timeSlots.indexOf(time)]) {
-        this.selectedTime = time;
         this.$emit('time-selected', time);
       }
     },
     isDayAvailable(day) {
-      // Logica per determinare se il giorno è disponibile - da modificare
-      return true;
+      const today = new Date();
+      const selectedDate = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth(), day);
+      return selectedDate > today;
+    },
+    isSelectedDay(day) {
+      if (!this.selectedDate) return false;
+      const [year, month, selectedDay] = this.selectedDate.split('-');
+      return this.currentDate.getFullYear() === parseInt(year) &&
+          this.currentDate.getMonth() + 1 === parseInt(month) &&
+          day === parseInt(selectedDay);
     }
   }
 };

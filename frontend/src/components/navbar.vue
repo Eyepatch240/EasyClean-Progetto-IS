@@ -103,9 +103,9 @@ function logout() {
           <img :src="userIcon" alt="userIcon">
           <div class="dropdown-menu">
             <router-link to="/area-utente" class="dropdown-item">Area Utente</router-link>
-            <router-link to="/lista-prenotazioni" class="dropdown-item">Prenotazioni Effettuate</router-link>
-            <router-link v-if="isAdmin" to="/users-list" class="dropdown-item">Lista Utenti</router-link>
-            <router-link v-if="isAdmin" to="/cleaners-list" class="dropdown-item">Organico Lavorativo</router-link> -->
+            <router-link to="/lista-prenotazioni" class="dropdown-item">Storico prenotazioni</router-link>
+            <router-link v-if="isAdmin" to="/lista-utenti" class="dropdown-item">Lista Utenti</router-link>
+            <router-link v-if="isAdmin" to="/lista-prenotazioni-admin" class="dropdown-item">Prenotazioni Utenti</router-link>
             <button class="dropdown-item" @click="logout">Logout</button>
           </div>
         </div>

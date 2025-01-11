@@ -45,7 +45,7 @@ public interface PrenotazioneService {
      * @param durata   la durata di ciascuno slot in minuti
      * @return una lista di booleani che indicano la disponibilità degli slot orari
      */
-    List<Boolean> getAvailableDates(LocalDateTime dataEOra, int durata);
+    List<Boolean> getAvailableDates(String provincia, LocalDateTime dataEOra, int durata);
 
     /**
      * Aggiorna una prenotazione esistente.
