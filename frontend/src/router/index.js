@@ -14,6 +14,7 @@ import modificaPrenotazione from "@/views/ModificaPrenotazione-User.vue";
 import listaPrenotazioniAdmin from "@/views/ListaPrenotazioni-Admin.vue";
 import successPage from "@/views/SuccessPage.vue";
 import errorPage from "@/views/ErrorPage.vue";
+import listaUtenti from "@/views/ListaUtenti.vue";
 
 const routes = [
   {
@@ -105,13 +106,27 @@ const routes = [
     component: errorPage,
     name: 'errorPage',
     meta: { title: 'Errore prenotazione' }
+  },
+  {
+    path: '/lista-utenti',
+    component: listaUtenti,
+    name: 'lista-utenti',
+    meta: { title: 'Lista Utenti - Admin' }
   }
-
 ];
 
 const router = createRouter({
   history: createWebHistory(),
   routes,
+  scrollBehavior(to, from, savedPosition) {
+    // Se c'è una posizione salvata (ad esempio, quando si usa il tasto indietro),
+    // ritorna a quella posizione, altrimenti scrolla in cima alla pagina.
+    if (savedPosition) {
+      return savedPosition;
+    } else {
+      return { top: 0 };
+    }
+  }
 });
 
 router.beforeEach((to, from, next) => {

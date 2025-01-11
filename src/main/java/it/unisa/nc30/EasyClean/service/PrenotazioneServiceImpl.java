@@ -329,6 +329,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         prenotazione.setCadenza(prenotazioneRequest.getCadenza());
         prenotazione.setStato(prenotazioneRequest.getStato());
         prenotazione.setProdotti(prenotazioneRequest.getProdotti());
+        prenotazione.setIndirizzo(prenotazioneRequest.getIndirizzo());
         return prenotazione;
     }
 
@@ -340,6 +341,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         prenotazioneRequest.setCadenza(prenotazione.getCadenza());
         prenotazioneRequest.setStato(prenotazione.getStato());
         prenotazioneRequest.setProdotti(prenotazione.getProdotti());
+        prenotazioneRequest.setIndirizzo(prenotazione.getIndirizzo());
         return prenotazioneRequest;
     }
 

@@ -90,7 +90,7 @@ export default {
       provincia: '',
       comune: '',
       via: '',
-      cleaningFrequency: 'once',
+      cleaningFrequency: '',
       frequencyOptions: [
         { value: 'UNA_TANTUM', label: 'Una tantum' },
         { value: 'SETTIMANALE', label: 'Settimanale' },
@@ -111,7 +111,7 @@ export default {
   },
   computed: {
     isFormComplete() {
-      return this.comune && this.via && this.selectedDate && this.selectedTime;
+      return this.comune && this.via && this.selectedDate && this.selectedTime && this.cleaningFrequency;
     },
     showCleaningMaterials() {
       // Mostra la sezione solo se la frequenza è "Una tantum"
