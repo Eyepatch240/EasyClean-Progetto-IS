@@ -102,6 +102,17 @@
           <p>Vuoi cambiare password? <router-link to="/cambio-password" class="cambioPassword-link">Cambia password</router-link></p>
         </div>
       </form>
+
+      <div class="eliminaButton-box">
+        <button @click="showConfirmationDialog" class="eliminaButton">Elimina Account</button>
+
+        <ConfirmationDialog
+            :visible="isConfirmationDialogVisible"
+            @confirm="deleteAccount"
+            @cancel="hideConfirmationDialog"
+        />
+      </div>
+
     </div>
   </div>
 </template>
@@ -111,7 +122,7 @@ import axios from 'axios'
 import { ref, computed, onMounted } from 'vue'
 import { toast } from "vue3-toastify";
 import "vue3-toastify/dist/index.css";
-
+import ConfirmationDialog from '@/components/confirmationPopup.vue';
 
 const errorNotify = () => {
   toast("Errore", {
@@ -122,6 +133,8 @@ const errorNotify = () => {
 }
 
 const user = ref(null); // User data
+
+const isConfirmationDialogVisible = ref(false);
 
 const fetchUser = async () => {
   try {
@@ -281,6 +294,45 @@ const handleSubmit = () => {
         })
   }
 }
+
+const showConfirmationDialog = () => {
+  isConfirmationDialogVisible.value = true;
+}
+
+const hideConfirmationDialog = () => {
+  isConfirmationDialogVisible.value = false;
+}
+
+const deleteAccount = async () => {
+  try{
+      await axios.delete('https://localhost:8443/users/me', {
+        withCredentials: true
+      })
+      window.location.href = '/';
+    } catch (error) {
+    if (error.response && error.response.status === 403) {
+      try {
+        // Attempt to refresh the token
+        await axios.get('https://localhost:8443/refresh-token', {
+          withCredentials: true, // Include cookies for token refresh
+        });
+
+        await axios.delete('https://localhost:8443/users/me', {
+          withCredentials: true
+        });
+
+        window.location.href = '/';
+
+      } catch (refreshError) {
+        console.error("Errore durante il refresh del token:", refreshError);
+        error.value = "Si è verificato un errore durante il refresh del token.";
+      }
+    }else{
+      console.error("Errore durante l'eliminazione dell'utente dal database:", error);
+      error.value = "Si è verificato un errore durante  l'eliminazione dell'utente dal database.";
+    }
+  }
+}
 </script>
 
 <style scoped>
@@ -326,5 +378,19 @@ select.form-input option[disabled] {
 button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.eliminaButton-box{
+  margin-top: 30px;
+  text-align: center;
+}
+
+.eliminaButton{
+  background-color: #C83232FF;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 10px 20px;
+  cursor: pointer;
 }
 </style>
