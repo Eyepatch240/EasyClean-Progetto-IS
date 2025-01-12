@@ -4,6 +4,7 @@ import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.Event;
 import com.stripe.model.checkout.Session;
 import com.stripe.net.Webhook;
+import it.unisa.nc30.EasyClean.service.PaymentAdapter;
 import it.unisa.nc30.EasyClean.service.StripePaymentAdapter;
 import lombok.Data;
 import org.slf4j.Logger;
@@ -24,10 +25,10 @@ public class StripeWebhookController {
 
     @Value("${stripe.webhook-secret}")
     private String webhookSecret;
-    private final StripePaymentAdapter stripePaymentAdapter;
+    private final PaymentAdapter paymentAdapter;
 
-    public StripeWebhookController(StripePaymentAdapter stripePaymentAdapter) {
-        this.stripePaymentAdapter = stripePaymentAdapter;
+    public StripeWebhookController(StripePaymentAdapter paymentAdapter) {
+        this.paymentAdapter = paymentAdapter;
     }
 
     @PostMapping(consumes = "application/json")
@@ -57,8 +58,10 @@ public class StripeWebhookController {
                     handleCheckoutSessionCompleted(event);
                     break;
                 case "checkout.session.canceled":
-                    handlePaymentIntentFailed(event);
+                    handlePaymentIntentCanceled(event);
                     break;
+                case "invoice.paid":
+                    handleInvoicePaid(event);
                 default:
                     logger.warn("Unexpected event type: {}", event.getType());
                     return "Unexpected event type";
@@ -97,13 +100,13 @@ public class StripeWebhookController {
                             logger.debug("Payment Status: {}", paymentStatus);
 
                             // Call your service to handle the successful checkout session
-                            stripePaymentAdapter.successfulPayment(sessionId);
+                            PaymentAdapter.successfulPayment(sessionId);
                         },
                         () -> logger.error("Session object is null or could not be deserialized")
                 );
     }
 
-    private void handlePaymentIntentFailed(Event event) {
+    private void handlePaymentIntentCanceled(Event event) {
         logger.debug("Handling canceled payments: {}", event);
 
         event.getDataObjectDeserializer().getObject()
@@ -118,9 +121,14 @@ public class StripeWebhookController {
                             }
 
                             logger.debug("Handling payment_intent.payment_failed for ID: {}", checkoutSession);
-                            stripePaymentAdapter.deletePaymentAndBooking(sessionId);
+                            PaymentAdapter.deletePaymentAndBooking(sessionId);
                         },
                         () -> logger.error("PaymentIntent object is null or could not be deserialized")
                 );
+    }
+
+    private void handleInvoicePaid(Event event) {
+        // check per vedere se e la prima volta
+        // crea prenotazione ricorrente
     }
 }

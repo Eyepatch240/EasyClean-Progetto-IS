@@ -116,12 +116,9 @@ public class StripePaymentAdapter implements PaymentAdapter {
     @Override
     public PaymentResponse refundPayment(Pagamento pagamento) throws PaymentException {
         try {
-            // Set the Stripe API key
-            Stripe.apiKey = stripeSecretKey;
-
             // Step 1: Retrieve the session using the sessionId stored in Pagamento
             logger.debug("Retrieving session with ID: {}", pagamento.getPaymentId());
-            Session session = Session.retrieve(pagamento.getPaymentId());
+            Session session = retrieveCheckoutSession(pagamento.getPaymentId());
             logger.debug("Retrieved session: {}", session.getId());
 
             // Step 2: Get the paymentIntentId from the session
@@ -259,11 +256,38 @@ public class StripePaymentAdapter implements PaymentAdapter {
 
     @Transactional
     public void successfulPayment(String paymentId) {
+        // Retrieve the Checkout Session from Stripe using the session ID (paymentId)
+        Session session = retrieveCheckoutSession(paymentId);
+
+        // Find the payment record in your database
         Optional<Pagamento> pagamento = pagamentoRepository.findByPaymentId(paymentId);
-        pagamento.ifPresent(value -> {
-            value.setStatus(PaymentStatus.COMPLETED);
-            pagamentoRepository.save(value);
-        });
+
+        if (pagamento.isPresent()) {
+            Pagamento payment = pagamento.get();
+
+            // Check if the payment is for a subscription
+            if (session.getSubscription() != null) {
+                // This is a subscription payment
+                // Update the paymentId to the subscription ID for future reference
+                payment.setPaymentId(session.getSubscription());
+            }
+
+            payment.setStatus(PaymentStatus.COMPLETED);
+
+            // Save the updated payment record
+            pagamentoRepository.save(payment);
+        } else {
+            logger.error("Payment not found for paymentId: {}", paymentId);
+        }
+    }
+
+    private Session retrieveCheckoutSession(String sessionId) {
+        try {
+            return Session.retrieve(sessionId);
+        } catch (StripeException e) {
+            logger.error("Error retrieving Checkout Session: {}", e.getMessage());
+            throw new RuntimeException("Failed to retrieve Checkout Session", e);
+        }
     }
 
     private Long toBigDecimalCents(BigDecimal amount) {

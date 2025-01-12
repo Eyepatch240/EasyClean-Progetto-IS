@@ -43,4 +43,11 @@ public interface PaymentAdapter {
     Pagamento getPagamento(Long id) throws PaymentException;
 
     Pagamento getByPrenotazioneId(long id);
+
+    static void deletePaymentAndBooking(String sessionId) {
+    }
+
+    static void successfulPayment(String sessionId) {
+    }
+
 }

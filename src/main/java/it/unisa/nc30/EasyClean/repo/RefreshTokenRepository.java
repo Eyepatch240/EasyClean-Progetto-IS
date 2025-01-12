@@ -32,4 +32,6 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Inte
     @Query("DELETE FROM RefreshToken rt WHERE rt.expiresAt < :now")
     void deleteExpiredTokens(@Param("now") LocalDateTime now);
 
+    void deleteAllByUtente_Id(long id);
+
 }

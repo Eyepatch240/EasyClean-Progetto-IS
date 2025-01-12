@@ -163,6 +163,9 @@ public class JWTServiceImpl {
         repo.delete(token);
     }
 
+    public void deleteAllByUtente_Id(long id) {
+        repo.deleteAllByUtente_Id(id);
+    }
     /**
      * Trova un token di refresh nel repository tramite il valore del token.
      *
