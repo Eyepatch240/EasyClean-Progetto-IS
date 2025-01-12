@@ -94,7 +94,7 @@ export default {
       frequencyOptions: [
         { value: 'UNA_TANTUM', label: 'Una tantum' },
         { value: 'SETTIMANALE', label: 'Settimanale' },
-        { value: 'BISETTIMNALE', label: 'Bisettimanale' },
+        { value: 'BISETTIMANALE', label: 'Bisettimanale' },
         { value: 'MENSILE', label: 'Mensile' }
       ],
       selectedHours: 1, // Valore predefinito
