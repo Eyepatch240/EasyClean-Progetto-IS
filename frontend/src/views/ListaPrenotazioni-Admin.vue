@@ -57,7 +57,7 @@
                 :disabled="prenotazione.stato !== 'IN_ATTESA'"
                 @click="annullaPrenotazione(prenotazione.id)"
             >
-              Annulla prenotazione
+              Annulla
             </button>
           </td>
         </tr>
