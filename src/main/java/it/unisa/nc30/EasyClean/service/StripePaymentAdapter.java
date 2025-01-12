@@ -26,14 +26,14 @@ import java.util.Optional;
 @Service
 @Transactional
 @RequiredArgsConstructor
-public class StripePaymentService implements PaymentService {
+public class StripePaymentAdapter implements PaymentAdapter {
 
     @Value("${stripe.secret.key}")
     private String stripeSecretKey;
 
     private final PagamentoRepository pagamentoRepository;
     private final PrenotazioneRepository prenotazioneRepository;
-    private static final Logger logger = LoggerFactory.getLogger(StripePaymentService.class);
+    private static final Logger logger = LoggerFactory.getLogger(StripePaymentAdapter.class);
 
     @Override
     public PaymentResponse createOneTimePayment(Prenotazione prenotazione) throws PaymentException {

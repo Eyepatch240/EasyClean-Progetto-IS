@@ -3,6 +3,7 @@ package it.unisa.nc30.EasyClean.dto;
 import it.unisa.nc30.EasyClean.model.Cadenza;
 import it.unisa.nc30.EasyClean.model.Indirizzo;
 import it.unisa.nc30.EasyClean.model.Stato;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -39,7 +40,8 @@ public class PrenotazioneRequest {
      * Durata della prenotazione in ore.
      * Deve essere almeno di 1 ora.
      */
-    @Min(value = 1, message = "La durata deve essere almeno di 1 ora")
+    @Min(value = 1, message = "La durata deve essere almeno di 1 ora.")
+    @Max(value = 4, message = "La durata deve essere di massimo 4 ore.")
     private int durata;
 
     /**

@@ -4,7 +4,7 @@ import it.unisa.nc30.EasyClean.dto.PaymentResponse;
 import it.unisa.nc30.EasyClean.exception.PaymentException;
 import it.unisa.nc30.EasyClean.model.Pagamento;
 import it.unisa.nc30.EasyClean.model.Prenotazione;
-public interface PaymentService {
+public interface PaymentAdapter {
 
     /**
      * Crea un pagamento una tantum per una prenotazione.

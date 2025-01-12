@@ -2,11 +2,9 @@ package it.unisa.nc30.EasyClean.controller;
 
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.Event;
-import com.stripe.model.PaymentIntent;
 import com.stripe.model.checkout.Session;
 import com.stripe.net.Webhook;
-import it.unisa.nc30.EasyClean.service.StripePaymentService;
-import lombok.AllArgsConstructor;
+import it.unisa.nc30.EasyClean.service.StripePaymentAdapter;
 import lombok.Data;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,10 +24,10 @@ public class StripeWebhookController {
 
     @Value("${stripe.webhook-secret}")
     private String webhookSecret;
-    private final StripePaymentService stripePaymentService;
+    private final StripePaymentAdapter stripePaymentAdapter;
 
-    public StripeWebhookController(StripePaymentService stripePaymentService) {
-        this.stripePaymentService = stripePaymentService;
+    public StripeWebhookController(StripePaymentAdapter stripePaymentAdapter) {
+        this.stripePaymentAdapter = stripePaymentAdapter;
     }
 
     @PostMapping(consumes = "application/json")
@@ -99,7 +97,7 @@ public class StripeWebhookController {
                             logger.debug("Payment Status: {}", paymentStatus);
 
                             // Call your service to handle the successful checkout session
-                            stripePaymentService.successfulPayment(sessionId);
+                            stripePaymentAdapter.successfulPayment(sessionId);
                         },
                         () -> logger.error("Session object is null or could not be deserialized")
                 );
@@ -120,7 +118,7 @@ public class StripeWebhookController {
                             }
 
                             logger.debug("Handling payment_intent.payment_failed for ID: {}", checkoutSession);
-                            stripePaymentService.deletePaymentAndBooking(sessionId);
+                            stripePaymentAdapter.deletePaymentAndBooking(sessionId);
                         },
                         () -> logger.error("PaymentIntent object is null or could not be deserialized")
                 );

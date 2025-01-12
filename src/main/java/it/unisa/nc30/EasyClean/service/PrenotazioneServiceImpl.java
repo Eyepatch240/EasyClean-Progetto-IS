@@ -30,7 +30,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
     private final IndirizzoService indirizzoService;
     private final DipendenteService dipendenteService;
     private final PrenotazioneRepository prenotazioneRepository;
-    private final PaymentService paymentService;
+    private final PaymentAdapter paymentAdapter;
 
     private static final Logger logger = LoggerFactory.getLogger(PrenotazioneServiceImpl.class);
 
@@ -94,9 +94,9 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         utente.getPrenotazioni().add(prenotazione);
 
         if(prenotazione.getCadenza().equals(Cadenza.UNA_TANTUM)) {
-            return paymentService.createOneTimePayment(prenotazione);
+            return paymentAdapter.createOneTimePayment(prenotazione);
         }
-        else return paymentService.createSubscription(prenotazione);
+        else return paymentAdapter.createSubscription(prenotazione);
     }
 
     @Override
@@ -200,14 +200,14 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
             logger.debug("Updated Prenotazione status to ANNULLATA: {}", prenotazione.getId());
 
             // Step 4: Retrieve the associated Pagamento
-            Pagamento pagamento = paymentService.getByPrenotazioneId(prenotazione.getId());
+            Pagamento pagamento = paymentAdapter.getByPrenotazioneId(prenotazione.getId());
             if (pagamento == null) {
                 throw new PaymentException("Pagamento non trovato per la prenotazione: " + prenotazione.getId());
             }
             logger.debug("Retrieved Pagamento: {}", pagamento.getId());
 
             // Step 5: Issue a refund
-            paymentService.refundPayment(pagamento);
+            paymentAdapter.refundPayment(pagamento);
             logger.debug("Refund issued for Pagamento: {}", pagamento.getId());
 
             // Step 6: Save the updated Prenotazione
