@@ -10,7 +10,9 @@
           <th>Durata</th>
           <th>Cadenza</th>
           <th>Prodotti</th>
-          <th>Indirizzo</th>
+          <th>Provincia</th>
+          <th>Comune</th>
+          <th>Via</th>
           <th>Stato</th>
           <th>Azioni</th>
           <th></th>
@@ -23,7 +25,9 @@
           <td>{{ prenotazione.durata }} ore</td>
           <td>{{ formatCadenza(prenotazione.cadenza) }}</td>
           <td>{{ prenotazione.prodotti ? 'Sì' : 'No' }}</td>
-          <td>{{ prenotazione.indirizzo || 'Indirizzo di default' }}</td>
+          <td>{{ prenotazione.indirizzo.provincia }}</td>
+          <td>{{ prenotazione.indirizzo.citta }}</td>
+          <td>{{ prenotazione.indirizzo.via }}</td>
           <td>{{ formatStato(prenotazione.stato) }}</td>
           <td>
             <button

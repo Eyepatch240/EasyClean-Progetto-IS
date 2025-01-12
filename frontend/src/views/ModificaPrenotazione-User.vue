@@ -177,7 +177,7 @@ export default {
             withCredentials: true
           });
 
-          this.$router.push('/lista-prenotazioni-admin'); // Reindirizza alla lista delle prenotazioni
+          this.$router.go(-1); // Reindirizza alla pagina precedente
         } catch (error) {
           console.error('Errore durante la modifica della prenotazione:', error);
         }

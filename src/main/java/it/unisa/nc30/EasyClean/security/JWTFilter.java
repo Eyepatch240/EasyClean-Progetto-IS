@@ -83,7 +83,8 @@ public class JWTFilter extends OncePerRequestFilter {
     private boolean isPublicEndpoint(String uri) {
         return Arrays.asList(
                 "/login",
-                "/refresh-token"
+                "/refresh-token",
+                "/stripe/webhook"
         ).contains(uri);
     }
 

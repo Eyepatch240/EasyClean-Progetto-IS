@@ -1,7 +1,7 @@
 package it.unisa.nc30.EasyClean.model;
 
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -28,8 +28,8 @@ public class Prenotazione {
     private Boolean prodotti;
     private BigDecimal costo;
 
+
     @ManyToOne
-    @JsonIgnore
     private Utente utente;
 
     @OneToOne(cascade = CascadeType.ALL)

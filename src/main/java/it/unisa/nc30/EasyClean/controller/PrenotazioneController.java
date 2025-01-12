@@ -1,5 +1,6 @@
 package it.unisa.nc30.EasyClean.controller;
 
+import it.unisa.nc30.EasyClean.dto.PaymentResponse;
 import it.unisa.nc30.EasyClean.dto.PrenotazioneRequest;
 import it.unisa.nc30.EasyClean.model.Dipendente;
 import it.unisa.nc30.EasyClean.model.Prenotazione;
@@ -21,7 +22,8 @@ import java.util.Map;
 
 public class PrenotazioneController {
 
-    //TODO: capire se impedire all'utente che non potrebbe avere accesso a quella prenotazione, in quel caso tocca fare un altro service che usa questo service e scarporare un minimo di cose
+    //TODO: capire se impedire all'utente che non potrebbe avere accesso a quella prenotazione,
+    // in quel caso tocca fare un altro service che usa questo service e scarporare un minimo di cose
     private final PrenotazioneService prenotazioneService;
     private final DipendenteService dipendenteService;
 
@@ -34,8 +36,8 @@ public class PrenotazioneController {
     @PostMapping
     public ResponseEntity<?> creaPrenotazione(@RequestBody PrenotazioneRequest prenotazioneRequest) {
         try {
-            prenotazioneService.creazionePrenotazione(prenotazioneRequest);
-            return ResponseEntity.ok().build();
+            PaymentResponse paymentResponse =  prenotazioneService.creazionePrenotazione(prenotazioneRequest);
+            return ResponseEntity.ok(paymentResponse);
         } catch (Exception e) {
             return ResponseEntity
                     .status(500)

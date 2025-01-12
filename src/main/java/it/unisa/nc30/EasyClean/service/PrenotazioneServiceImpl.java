@@ -1,6 +1,8 @@
 package it.unisa.nc30.EasyClean.service;
 
+import it.unisa.nc30.EasyClean.dto.PaymentResponse;
 import it.unisa.nc30.EasyClean.dto.PrenotazioneRequest;
+import it.unisa.nc30.EasyClean.exception.PaymentException;
 import it.unisa.nc30.EasyClean.model.*;
 import it.unisa.nc30.EasyClean.repo.PrenotazioneRepository;
 import it.unisa.nc30.EasyClean.security.UserPrincipal;
@@ -8,6 +10,8 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -26,10 +30,13 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
     private final IndirizzoService indirizzoService;
     private final DipendenteService dipendenteService;
     private final PrenotazioneRepository prenotazioneRepository;
+    private final PaymentAdapter paymentAdapter;
+
+    private static final Logger logger = LoggerFactory.getLogger(PrenotazioneServiceImpl.class);
 
     @Transactional
     @Override
-    public void creazionePrenotazione(PrenotazioneRequest prenotazioneRequest) {
+    public PaymentResponse creazionePrenotazione(PrenotazioneRequest prenotazioneRequest) throws PaymentException {
         // Recupera l'autenticazione corrente dal contesto di sicurezza
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
@@ -85,6 +92,11 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         // Aggiungi la prenotazione al dipendente e all'utente
         dipendentiDisponibili.getFirst().getPrenotazioni().add(prenotazione);
         utente.getPrenotazioni().add(prenotazione);
+
+        if(prenotazione.getCadenza().equals(Cadenza.UNA_TANTUM)) {
+            return paymentAdapter.createOneTimePayment(prenotazione);
+        }
+        else return paymentAdapter.createSubscription(prenotazione);
     }
 
     @Override
@@ -173,14 +185,47 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
     }
 
     @Override
-    public void cancelPrenotazione(long id) throws AccessDeniedException {
-        Prenotazione prenotazione = repo.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Prenotazione con ID " + id + " non trovata"));
+    public void cancelPrenotazione(long id) throws AccessDeniedException, PaymentException {
+        try {
+            // Step 1: Retrieve the Prenotazione
+            Prenotazione prenotazione = repo.findById(id)
+                    .orElseThrow(() -> new EntityNotFoundException("Prenotazione con ID " + id + " non trovata"));
+            logger.debug("Retrieved Prenotazione: {}", prenotazione.getId());
 
-        isPrenotazioneEditable(prenotazione);
+            // Step 2: Check if the Prenotazione is editable
+            isPrenotazioneEditable(prenotazione);
 
-        prenotazione.setStato(Stato.ANNULLATA);
-        repo.save(prenotazione);
+            // Step 3: Update the Prenotazione status to ANNULLATA
+            prenotazione.setStato(Stato.ANNULLATA);
+            logger.debug("Updated Prenotazione status to ANNULLATA: {}", prenotazione.getId());
+
+            // Step 4: Retrieve the associated Pagamento
+            Pagamento pagamento = paymentAdapter.getByPrenotazioneId(prenotazione.getId());
+            if (pagamento == null) {
+                throw new PaymentException("Pagamento non trovato per la prenotazione: " + prenotazione.getId());
+            }
+            logger.debug("Retrieved Pagamento: {}", pagamento.getId());
+
+            // Step 5: Issue a refund
+            paymentAdapter.refundPayment(pagamento);
+            logger.debug("Refund issued for Pagamento: {}", pagamento.getId());
+
+            // Step 6: Save the updated Prenotazione
+            repo.save(prenotazione);
+            logger.debug("Prenotazione saved: {}", prenotazione.getId());
+        } catch (EntityNotFoundException e) {
+            logger.error("Prenotazione non trovata: {}", e.getMessage(), e);
+            throw e;
+        } catch (AccessDeniedException e) {
+            logger.error("Accesso negato: {}", e.getMessage(), e);
+            throw e;
+        } catch (PaymentException e) {
+            logger.error("Errore durante il rimborso: {}", e.getMessage(), e);
+            throw e;
+        } catch (Exception e) {
+            logger.error("Errore imprevisto durante l'annullamento della prenotazione: {}", e.getMessage(), e);
+            throw new RuntimeException("Errore imprevisto durante l'annullamento della prenotazione: " + e.getMessage(), e);
+        }
     }
 
     @Override
@@ -210,7 +255,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
 
     @Transactional
     @Scheduled(zone = "Europe/Rome", cron = "0 0 8-18 * * *")//TODO: confermare intervallo 8 18
-    public void statusUpdaterScheduled() {
+    public void waitingStatusUpdaterScheduled() {
         statusUpdater(false);
     }
 
@@ -270,6 +315,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         List<Dipendente> dipendentiDisponibili = new ArrayList<>();
         while (dipendentiDisponibili.isEmpty()) {
             if (i > 7) {
+                // anulla abbonamento
                 throw new IllegalStateException("Nessun dipendente disponibile per la data e l'ora selezionate.");
             }
             dipendentiDisponibili = dipendenteService.getAvailableDipendenti(
@@ -322,6 +368,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         prenotazione.setCadenza(prenotazioneRequest.getCadenza());
         prenotazione.setStato(prenotazioneRequest.getStato());
         prenotazione.setProdotti(prenotazioneRequest.getProdotti());
+        prenotazione.setIndirizzo(prenotazioneRequest.getIndirizzo());
         return prenotazione;
     }
 
@@ -333,6 +380,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         prenotazioneRequest.setCadenza(prenotazione.getCadenza());
         prenotazioneRequest.setStato(prenotazione.getStato());
         prenotazioneRequest.setProdotti(prenotazione.getProdotti());
+        prenotazioneRequest.setIndirizzo(prenotazione.getIndirizzo());
         return prenotazioneRequest;
     }
 

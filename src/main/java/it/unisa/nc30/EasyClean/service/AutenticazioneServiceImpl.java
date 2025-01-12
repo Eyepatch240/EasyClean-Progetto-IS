@@ -194,21 +194,29 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
 
     @Override
     public void deleteUser() {
+
         // Recupera l'autenticazione corrente dal contesto di sicurezza
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         // Ottiene l'utente principale dall'autenticazione
         UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
 
+        jwtService.deleteAllByUtente_Id(userPrincipal.getUserID());
+
         // Elimina l'utente dal database
         utenteService.deleteUtente(userPrincipal.getUserID());
+
     }
 
 
     @Override
     public void deleteUser(long id) throws EntityNotFoundException {
+
+        jwtService.deleteAllByUtente_Id(id);
+
         // Elimina l'utente dal database
         utenteService.deleteUtente(id);
+
     }
 
 
