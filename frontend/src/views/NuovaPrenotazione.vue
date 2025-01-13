@@ -49,8 +49,13 @@
           :selectedDate="selectedDate"
           :selectedTime="selectedTime"
           :selectedHours="selectedHours"
+          :isNewBooking="true"
           :required="true"
       />
+
+      <div class="avvertenza">
+        <p>Attenzione! La prenotazione non sarà annullabile o modificabile se mancano meno di 24 ore</p>
+      </div>
 
       <!-- Sezione per la conferma dei materiali di pulizia (solo per "Una tantum") -->
       <div class="cleaning-materials" v-if="showCleaningMaterials">
@@ -80,7 +85,6 @@ import axios from 'axios';
 import CalendarTimePicker from '@/components/calendar.vue';
 
 
-
 export default {
   components: {
     CalendarTimePicker
@@ -91,19 +95,20 @@ export default {
       provincia: '',
       comune: '',
       via: '',
-      cleaningFrequency: 'once',
+      cleaningFrequency: '',
       frequencyOptions: [
-        { value: 'once', label: 'Una tantum' },
-        { value: 'weekly', label: 'Settimanale' },
-        { value: 'bi-weekly', label: 'Bisettimanale' },
-        { value: 'monthly', label: 'Mensile' }
+        { value: 'UNA_TANTUM', label: 'Una tantum' },
+        { value: 'SETTIMANALE', label: 'Settimanale' },
+        { value: 'BISETTIMANALE', label: 'Bisettimanale' },
+        { value: 'MENSILE', label: 'Mensile' }
       ],
       selectedHours: 1, // Valore predefinito
       availableHours: [1, 2, 3, 4], // Massimo 4 ore
       selectedDate: '', // Inizializza selectedDate
       selectedTime: '', // Inizializza selectedTime
       hasCleaningMaterials: false,
-      availableTimes: [] // Array per gli orari disponibili
+      availableTimes: [], // Array per gli orari disponibili
+      responsePayementURL: ''
     };
   },
   mounted() {
@@ -111,11 +116,11 @@ export default {
   },
   computed: {
     isFormComplete() {
-      return this.comune && this.via && this.selectedDate && this.selectedTime;
+      return this.comune && this.via && this.selectedDate && this.selectedTime && this.cleaningFrequency;
     },
     showCleaningMaterials() {
       // Mostra la sezione solo se la frequenza è "Una tantum"
-      return this.cleaningFrequency === 'once';
+      return this.cleaningFrequency === 'UNA_TANTUM';
     },
     totalCost() {
       let total = this.selectedHours * 10;
@@ -194,19 +199,31 @@ export default {
       }
     }
   },
-    continueBooking() {
+    async continueBooking() {
       if (this.isFormComplete) {
         // Logica per procedere con la prenotazione
-        console.log('Prenotazione confermata:', {
-          provincia: this.provincia,
-          comune: this.comune,
-          via: this.via,
-          cleaningFrequency: this.cleaningFrequency,
-          selectedHours: this.selectedHours,
-          selectedDate: this.selectedDate,
-          selectedTime: this.selectedTime,
-          hasCleaningMaterials: this.hasCleaningMaterials
-        });
+        const payload = {
+          indirizzo: {
+            provincia: this.provincia.toUpperCase(),
+            citta: this.comune,
+            via: this.via
+          },
+          cadenza: this.cleaningFrequency,
+          dataEOra: `${this.selectedDate}T${this.selectedTime}:00`,
+          durata: this.selectedHours,
+          prodotti: this.hasCleaningMaterials
+        };
+
+        try {
+          const response = await axios.post('https://localhost:8443/prenotazione', payload, {
+            withCredentials: true
+          });
+          console.log('Prenotazione effettuata:');
+          this.responsePayementURL = response.data.checkoutUrl;
+          window.location.href = this.responsePayementURL;
+        } catch (error) {
+          console.error('Errore durante la prenotazione:', error);
+        }
       }
     },
   }
@@ -231,7 +248,7 @@ export default {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
   width: 100%;
   max-width: 800px;
-  margin: 5vh 0;
+  margin: 5vh 0 20vh 0;
 }
 
 .address-section, .cleaning-frequency, .hours-selector, .cleaning-materials {
@@ -281,6 +298,10 @@ label {
   border: 1px solid #ccc;
   border-radius: 4px;
   font-size: 1rem;
+}
+
+.avvertenza{
+  margin-bottom: 20px;
 }
 
 .cleaning-materials label {

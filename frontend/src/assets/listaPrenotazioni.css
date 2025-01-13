@@ -1,8 +1,8 @@
 .prenotazioni-container {
     padding: 20px;
-    max-width: 1200px;
-    margin: 0 auto;
-    height: 90vh;
+    max-width: 1400px;
+    margin: 0 auto 10vh auto;
+    min-height: 90vh;
 }
 
 .title {

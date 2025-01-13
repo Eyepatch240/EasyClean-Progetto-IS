@@ -10,7 +10,9 @@
           <th>Durata</th>
           <th>Cadenza</th>
           <th>Prodotti</th>
-          <th>Indirizzo</th>
+          <th>Provincia</th>
+          <th>Comune</th>
+          <th>Via</th>
           <th>Stato</th>
           <th>Azioni</th>
           <th></th>
@@ -23,12 +25,14 @@
           <td>{{ prenotazione.durata }} ore</td>
           <td>{{ formatCadenza(prenotazione.cadenza) }}</td>
           <td>{{ prenotazione.prodotti ? 'Sì' : 'No' }}</td>
-          <td>{{ prenotazione.indirizzo || 'Indirizzo di default' }}</td>
+          <td>{{ prenotazione.indirizzo.provincia }}</td>
+          <td>{{ prenotazione.indirizzo.citta }}</td>
+          <td>{{ prenotazione.indirizzo.via }}</td>
           <td>{{ formatStato(prenotazione.stato) }}</td>
           <td>
             <button
                 class="modifica-button"
-                :disabled="prenotazione.stato !== 'IN_ATTESA'"
+                :disabled="prenotazione.stato !== 'IN_ATTESA' || isLessThan24Hours(prenotazione.dataEOra)"
                 @click="modificaPrenotazione(prenotazione.id)"
             >
               Modifica
@@ -37,10 +41,10 @@
           <td>
             <button
                 class="annulla-button"
-                :disabled="prenotazione.stato !== 'IN_ATTESA'"
+                :disabled="prenotazione.stato !== 'IN_ATTESA' || isLessThan24Hours(prenotazione.dataEOra)"
                 @click="annullaPrenotazione(prenotazione.id)"
             >
-              Annulla prenotazione
+              Annulla
             </button>
           </td>
         </tr>
@@ -145,6 +149,12 @@ export default {
         default:
           return stato;
       }
+    },
+    isLessThan24Hours(dateTime) {
+      const now = new Date();
+      const prenotazioneDate = new Date(dateTime);
+      const diffInHours = (prenotazioneDate - now) / (1000 * 60 * 60); // Differenza in ore
+      return diffInHours < 24;
     },
     modificaPrenotazione(id) {
       this.$router.push({ name: 'modifica-prenotazione', params: { id } });

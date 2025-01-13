@@ -12,12 +12,12 @@
 
         <div class="form-group">
           <label for="comune">Comune:</label>
-          <input type="text" id="comune" v-model="comune" placeholder="Inserisci il comune" class="form-input" required>
+          <input type="text" id="comune" v-model="comune" placeholder="Inserisci il comune" class="form-input" required :readonly="cadenza !== 'UNA_TANTUM'" >
         </div>
 
         <div class="form-group">
           <label for="street">Via:</label>
-          <input type="text" id="street" v-model="via" placeholder="Inserisci la via" class="form-input" required>
+          <input type="text" id="street" v-model="via" placeholder="Inserisci la via" class="form-input" required :readonly="cadenza !== 'UNA_TANTUM'">
         </div>
       </div>
 
@@ -29,6 +29,7 @@
           :selectedDate="selectedDate"
           :selectedTime="selectedTime"
           :selectedHours="selectedHours"
+          :cadenza="cadenza"
           :required="true"
       />
 
@@ -51,6 +52,7 @@ export default {
       provincia: '',
       comune: '',
       via: '',
+      cadenza: '',
       selectedDate: '',
       selectedTime: '',
       availableTimes: [],
@@ -83,6 +85,7 @@ export default {
         this.provincia = prenotazione.indirizzo.provincia.charAt(0).toUpperCase() + prenotazione.indirizzo.provincia.slice(1).toLowerCase();
         this.comune = prenotazione.indirizzo.citta;
         this.via = prenotazione.indirizzo.via;
+        this.cadenza = prenotazione.cadenza;
         this.selectedDate = prenotazione.dataEOra.split('T')[0]; // Estrae la data
         this.selectedTime = prenotazione.dataEOra.split('T')[1].substring(0, 5); // Estrae l'orario
         this.selectedHours = prenotazione.durata;
@@ -153,8 +156,10 @@ export default {
       }
     },
     selectDate(date) {
-      this.selectedDate = date.replace(/(\d{4})-(\d{1,2})-(\d{1,2})/, (match, year, month, day) => `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`);
-      this.updateAvailableTimes();
+      if (this.cadenza === 'UNA_TANTUM') {
+        this.selectedDate = date.replace(/(\d{4})-(\d{1,2})-(\d{1,2})/, (match, year, month, day) => `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`);
+        this.updateAvailableTimes();
+      }
     },
     selectTime(time) {
       this.selectedTime = time;
@@ -177,7 +182,7 @@ export default {
             withCredentials: true
           });
 
-          this.$router.push('/lista-prenotazioni-admin'); // Reindirizza alla lista delle prenotazioni
+          this.$router.go(-1); // Reindirizza alla pagina precedente
         } catch (error) {
           console.error('Errore durante la modifica della prenotazione:', error);
         }

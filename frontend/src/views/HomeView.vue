@@ -69,9 +69,9 @@
     <div class="come-funziona-container">
       <h3 class="comeFunzionaTitle">Come funziona?</h3>
       <img :src="comeFunzionaImg" alt="come funziona" class="come-funziona-img">
-      <p class="cfStep1">Prenoti il giorno <br>più adatto a lei</p>
-      <p class="cfStep2">Le verrà assegnato <br> un addetto delle <br> pulizie esperto </p>
-      <p class="cfStep3">Ora si rilassi, <br> che a pulire <br> ci pensiamo noi!</p>
+      <p class="cfStep1">Prenota il giorno <br>più adatto a te</p>
+      <p class="cfStep2">Ti verrà assegnato <br> un addetto delle <br> pulizie esperto </p>
+      <p class="cfStep3">Ora rilassati, <br> che a pulire <br> ci pensiamo noi!</p>
     </div>
 
     <div class="intermezzo-container">
@@ -88,8 +88,8 @@
 
     <div class="workWithUs-container">
 
-      <h3 class="workWithUsTitle">Vuole diventare un EasyCleaner?</h3>
-      <div class="workWithUs-button"><router-link to="/careers" class="home-link">Compili il form</router-link></div>
+      <h3 class="workWithUsTitle">Vuoi diventare un EasyCleaner?</h3>
+      <div class="workWithUs-button"><router-link to="/careers" class="home-link">Compila il form</router-link></div>
       <img :src="workWithUsImg" alt="workwithus" class="workWithUs-img">
     </div>
 
