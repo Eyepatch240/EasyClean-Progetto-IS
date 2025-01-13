@@ -1,6 +1,7 @@
 package it.unisa.nc30.EasyClean.security;
 
 import it.unisa.nc30.EasyClean.model.Utente;
+import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -12,6 +13,7 @@ import java.util.List;
  * Classe che rappresenta i dettagli dell'utente per l'autenticazione Spring Security.
  * Implementa l'interfaccia UserDetails per fornire le informazioni necessarie.
  */
+@Getter
 public class UserPrincipal implements UserDetails {
 
     private final Utente utente;
@@ -64,8 +66,6 @@ public class UserPrincipal implements UserDetails {
         return this.getAuthorities().stream()
                 .anyMatch(auth -> auth.getAuthority().equals(role));
     }
-
-    public Utente getUtente() {return utente;}
 
     /**
      * Indica se l'account dell'utente è scaduto.

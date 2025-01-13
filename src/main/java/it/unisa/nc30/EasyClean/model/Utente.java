@@ -27,7 +27,6 @@ public class Utente {
     private String email;
     @Column(nullable = false)
     private String password;
-    @Column(unique = true)
     private String cellulare;
     @ColumnDefault("false")
     private boolean admin = false;

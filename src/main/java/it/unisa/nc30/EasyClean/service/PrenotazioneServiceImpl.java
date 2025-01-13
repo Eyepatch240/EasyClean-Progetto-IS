@@ -142,7 +142,6 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
 
     }
 
-    //Todo: da raffinare, tocca fare admin, altrimenti non cambiano mai di stato
     @Transactional
     @Override
     public void updatePrenotazione(long id, PrenotazioneRequest prenotazioneRequest) throws AccessDeniedException {
@@ -156,16 +155,34 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
 
         isPrenotazioneEditable(existingPrenotazione);
 
-        Optional.ofNullable(prenotazioneRequest.getDataEOra())
-                .ifPresent(existingPrenotazione::setDataEOra);
+        // Check if the cadenza is not UNA_TANTUM
+        if (existingPrenotazione.getCadenza() != Cadenza.UNA_TANTUM) {
+            // If the cadenza is not UNA_TANTUM, ensure the date part (year, month, day) is not changed
+            if (prenotazioneRequest.getDataEOra() != null) {
+                LocalDateTime existingDateTime = existingPrenotazione.getDataEOra();
+                LocalDateTime newDateTime = prenotazioneRequest.getDataEOra();
 
-        Optional.of(prenotazioneRequest.getDurata())
-                .ifPresent(existingPrenotazione::setDurata);
+                // Compare only the date part (year, month, day)
+                if (!existingDateTime.toLocalDate().equals(newDateTime.toLocalDate())) {
+                    throw new IllegalArgumentException("Non è possibile modificare la data (giorno) per prenotazioni con cadenza diversa da UNA_TANTUM");
+                }
+
+                // Allow time (hour and minute) to be updated
+                existingPrenotazione.setDataEOra(LocalDateTime.of(
+                        existingDateTime.toLocalDate(), // Keep the same date
+                        newDateTime.toLocalTime()       // Update the time
+                ));
+            }
+        } else {
+            // If cadenza is UNA_TANTUM, allow full update of dataEOra
+            Optional.ofNullable(prenotazioneRequest.getDataEOra())
+                    .ifPresent(existingPrenotazione::setDataEOra);
+        }
 
         Optional.ofNullable(prenotazioneRequest.getStato())
                 .ifPresent(existingPrenotazione::setStato);
 
-        //Todo: pulisci indirizzi morti, senza collegamenti
+        // Update indirizzo if provided
         Optional.ofNullable(prenotazioneRequest.getIndirizzo())
                 .ifPresent(newIndirizzo -> {
                     Indirizzo indirizzo = existingPrenotazione.getIndirizzo();
@@ -174,6 +191,16 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
                     indirizzo.setProvincia(Optional.ofNullable(newIndirizzo.getProvincia()).orElse(indirizzo.getProvincia()));
                     existingPrenotazione.setIndirizzo(indirizzo);
                 });
+
+        List<Dipendente> dipendentiDisponibili = dipendenteService.getAvailableDipendenti(
+                existingPrenotazione.getIndirizzo().getProvincia().name(),
+                existingPrenotazione.getDataEOra(),
+                existingPrenotazione.getDurata()
+        );
+
+        if (!dipendentiDisponibili.contains(existingPrenotazione.getDipendente())) {
+            existingPrenotazione.setDipendente(dipendentiDisponibili.getFirst());
+        }
 
         repo.save(existingPrenotazione);
     }
@@ -340,7 +367,6 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         }
 
     }
-
 
     private Prenotazione mapToPrenotazione(@NotNull PrenotazioneRequest prenotazioneRequest) {
         Prenotazione prenotazione = new Prenotazione();

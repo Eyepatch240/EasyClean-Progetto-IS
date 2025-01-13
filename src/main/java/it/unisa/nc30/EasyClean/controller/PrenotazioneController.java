@@ -4,15 +4,12 @@ import it.unisa.nc30.EasyClean.dto.PaymentResponse;
 import it.unisa.nc30.EasyClean.dto.PrenotazioneRequest;
 import it.unisa.nc30.EasyClean.exception.PaymentException;
 import it.unisa.nc30.EasyClean.model.Cadenza;
-import it.unisa.nc30.EasyClean.model.Dipendente;
 import it.unisa.nc30.EasyClean.model.Pagamento;
 import it.unisa.nc30.EasyClean.model.Prenotazione;
-import it.unisa.nc30.EasyClean.service.DipendenteService;
 import it.unisa.nc30.EasyClean.service.PaymentAdapter;
 import it.unisa.nc30.EasyClean.service.PrenotazioneService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -23,7 +20,6 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
-import java.util.logging.Logger;
 
 @AllArgsConstructor
 @RestController
@@ -35,30 +31,49 @@ public class PrenotazioneController {
     // in quel caso tocca fare un altro service che usa questo service e scarporare un minimo di cose
     private final PrenotazioneService prenotazioneService;
     private final PaymentAdapter paymentAdapter;
-    private final DipendenteService dipendenteService;
-
     /**
      * Crea una nuova prenotazione.
      *
      * @param prenotazioneRequest l'oggetto contenente i dettagli della prenotazione da creare
-     * @return una risposta HTTP 200 OK se la prenotazione è stata creata con successo
+     * @return una risposta HTTP 200 OK se la prenotazione e il link al pagamanto sono stati creati con successo
      */
     @PostMapping
     public ResponseEntity<?> creaPrenotazione(@RequestBody PrenotazioneRequest prenotazioneRequest) {
         try {
-            Prenotazione prenotazione =  prenotazioneService.creazionePrenotazione(prenotazioneRequest);
+            // Step 1: Creo la prenotazione
+            Prenotazione prenotazione = prenotazioneService.creazionePrenotazione(prenotazioneRequest);
             PaymentResponse paymentResponse;
-            if(prenotazione.getCadenza() == Cadenza.UNA_TANTUM) {
-                paymentResponse = paymentAdapter.createOneTimePayment(prenotazione);
+
+            // Step 2: Gestisco in base alla cadenza
+            if (prenotazione.getCadenza() == Cadenza.UNA_TANTUM) {
+                try {
+                    paymentResponse = paymentAdapter.createOneTimePayment(prenotazione);
+                } catch (PaymentException e) {
+                    // Cancello la prenotazione se si e' verificato un errore nella creazione del pagamento
+                    prenotazioneService.deletePrenotazione(prenotazione.getId());
+                    return ResponseEntity
+                            .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                            .body("Failed to create one-time payment: " + e.getMessage());
+                }
+            } else {
+                try {
+                    paymentResponse = paymentAdapter.createSubscription(prenotazione);
+                } catch (PaymentException e) {
+                    // Cancello la prenotazione se si e' verificato un errore nella creazione del pagamento
+                    prenotazioneService.deletePrenotazione(prenotazione.getId());
+                    return ResponseEntity
+                            .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                            .body("Failed to create subscription: " + e.getMessage());
+                }
             }
-            else {
-                paymentResponse = paymentAdapter.createSubscription(prenotazione);
-            }
+
+            // Step 3: Ritorno la response con status 200
             return ResponseEntity.ok(paymentResponse);
+
         } catch (Exception e) {
             return ResponseEntity
-                    .status(500)
-                    .body(e.getMessage());
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("An unexpected error occurred: " + e.getMessage());
         }
     }
 
@@ -154,6 +169,12 @@ public class PrenotazioneController {
         return ResponseEntity.ok(prenotazioni);
     }
 
+    /**
+     * Restituisce gli slot orari disponibili, in base alla provincia, data e durata inserite.
+     *
+     * @param payload
+     * @return una lista di valori bool in base alla disponibilita' dello slot.
+     */
     @PostMapping("/getSlots")
     public ResponseEntity<List<Boolean>> visualizzaSlots(@RequestBody Map<String, Object> payload) {
         String provincia = (String) payload.get("provincia");
@@ -161,22 +182,5 @@ public class PrenotazioneController {
         int durata = (int) payload.get("durata");
         List<Boolean> slotDisponibili = prenotazioneService.getAvailableDates(provincia, dataEOra, durata);
         return ResponseEntity.ok(slotDisponibili);
-    }
-
-    // per testing, andra' tolto.
-    @PostMapping("/getAvailableWorkers")
-    public ResponseEntity<List<Dipendente>> visualizzaLavoratoriDisponibili(@RequestBody Map<String, Object> payload) {
-        try {
-            LocalDateTime dataEOra = LocalDateTime.parse((String) payload.get("dataEOra"));
-            int durata = (int) payload.get("durata");
-            String provincia = (String) payload.get("provincia");
-
-            List<Dipendente> lavoratoriDisponibili = dipendenteService.getAvailableDipendenti(provincia, dataEOra, durata);
-            return ResponseEntity.ok(lavoratoriDisponibili);
-        } catch (Exception e) {
-            return ResponseEntity
-                    .status(500)
-                    .body(null);
-        }
     }
 }

@@ -84,7 +84,8 @@ public class JWTFilter extends OncePerRequestFilter {
         return Arrays.asList(
                 "/login",
                 "/refresh-token",
-                "/stripe/webhook"
+                "/stripe/webhook",
+                "/signup"
         ).contains(uri);
     }
 
