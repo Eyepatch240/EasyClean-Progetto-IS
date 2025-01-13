@@ -52,6 +52,10 @@
           :required="true"
       />
 
+      <div>
+        <p>Attenzione! La prenotazione non sarà annullabile o modificabile se mancano meno di 24 ore</p>
+      </div>
+
       <!-- Sezione per la conferma dei materiali di pulizia (solo per "Una tantum") -->
       <div class="cleaning-materials" v-if="showCleaningMaterials">
         <label>
