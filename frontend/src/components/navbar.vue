@@ -64,7 +64,7 @@ onMounted(fetchUser);
 
 // Watch for route changes and re-fetch user data
 watch(
-    () => route.path, // Watch for changes in the route path
+    () => route.fullPath, // Watch for changes in the route path
     () => {
       fetchUser(); // Re-fetch user data when the route changes
     }
