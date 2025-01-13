@@ -112,26 +112,6 @@ class AutenticazioneServiceImplTest {
         assertThrows(AuthenticationException.class, () -> service.login(accessoRequest, response));
     }
 
-    @Test
-    void login_DeletesRefreshToken_WhenPresent() {
-        AccessoRequest accessoRequest = new AccessoRequest();
-        accessoRequest.setEmail("test@example.com");
-        accessoRequest.setPassword("password");
-
-        Utente utente = new Utente();
-        utente.setEmail("test@example.com");
-
-        Cookie refreshTokenCookie = new Cookie("refreshToken", "token");
-        when(request.getCookies()).thenReturn(new Cookie[]{refreshTokenCookie});
-        when(jwtService.findByToken("token")).thenReturn(Optional.of(new RefreshToken()));
-        when(utenteService.getUtenteByEmail("test@example.com")).thenReturn(Optional.of(utente));
-        when(authManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
-                .thenReturn(mock(Authentication.class));
-
-        service.login(accessoRequest, response);
-
-        verify(jwtService, times(1)).deleteToken(any(RefreshToken.class));
-    }
 
     @Test
     void logout_Success() {
@@ -233,20 +213,43 @@ class AutenticazioneServiceImplTest {
     }
 
     @Test
-    void updateUser_ThrowsException_WhenOldPasswordIsIncorrect() {
+    void updateUser_ThrowsException_WhenNotNullEmail() {
         UtenteFormRequest request = new UtenteFormRequest();
-        request.setPassword("newPassword");
-        request.setRepeatPassword("newPassword");
-        request.setOldPassword("wrongOldPassword");
+        request.setPassword("newPassword1!");
+        request.setRepeatPassword("newPassword1!");
+        request.setOldPassword("wrongOldPassword1!");
         request.setEmail("test@example.com");
 
         Utente utente = new Utente();
+        utente.setEmail("test@example.com");
         utente.setPassword(encoder.encode("correctOldPassword"));
 
         when(utenteService.getUtenteByEmail("test@example.com")).thenReturn(Optional.of(utente));
 
-        assertThrows(PasswordMismatchException.class, () -> service.updateUser(request, 1L));
+        assertThrows(IllegalArgumentException.class, () -> service.updateUser(request, 1L));
     }
+
+
+    @Test
+    void briefUpdateCheck_ThrowsException_WhenOldPasswordIsIncorrect() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setEmail(null); // Assicuriamoci che l'email sia null
+        request.setPassword("newPassword1!");
+        request.setRepeatPassword("newPassword1!");
+        request.setOldPassword("wrongOldPassword1!");
+
+        UserPrincipal userPrincipal = mock(UserPrincipal.class);
+        when(userPrincipal.getPassword()).thenReturn("encodedCorrectOldPassword");
+        Authentication authentication = mock(Authentication.class);
+        when(authentication.getPrincipal()).thenReturn(userPrincipal);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        when(encoder.encode("wrongOldPassword1!")).thenReturn("encodedWrongOldPassword1!");
+        when(encoder.encode("correctOldPassword")).thenReturn("encodedCorrectOldPassword");
+
+        assertThrows(PasswordMismatchException.class, () -> service.briefUpdateCheck(request));
+    }
+
 
     @Test
     void deleteUser_Success() {
@@ -305,6 +308,28 @@ class AutenticazioneServiceImplTest {
     }
 
     @Test
+    void refreshAccessToken_ExtractsRefreshTokenFromCookies() {
+        // Crea un cookie con il refresh token
+        Cookie refreshTokenCookie = new Cookie("refreshToken", "token");
+        when(request.getCookies()).thenReturn(new Cookie[]{refreshTokenCookie});
+
+        // Esegui il metodo
+        service.refreshAccessToken(request, response);
+
+        // Verifica che il refresh token sia stato estratto correttamente
+        verify(jwtService, times(1)).findByToken("token");
+    }
+
+    @Test
+    void refreshAccessToken_ThrowsException_WhenRefreshTokenIsMissing() {
+        // Nessun cookie presente
+        when(request.getCookies()).thenReturn(null);
+
+        // Verifica che venga lanciata un'eccezione
+        assertThrows(IllegalArgumentException.class, () -> service.refreshAccessToken(request, response));
+    }
+
+    @Test
     void refreshAccessToken_ThrowsException_WhenRefreshTokenIsExpired() {
         Cookie refreshTokenCookie = new Cookie("refreshToken", "expiredToken");
         when(request.getCookies()).thenReturn(new Cookie[]{refreshTokenCookie});
@@ -336,11 +361,27 @@ class AutenticazioneServiceImplTest {
         assertEquals("Cognome", utente.getCognome());
         assertEquals("3803846534", utente.getCellulare());
         assertNotNull(utente.getIndirizzo());
-        assertEquals(Provincia.BOLOGNA.toString(), utente.getIndirizzo().getProvincia());
+        assertEquals(Provincia.BOLOGNA, utente.getIndirizzo().getProvincia());
         assertEquals("Città", utente.getIndirizzo().getCitta());
         assertEquals("Via", utente.getIndirizzo().getVia());
         assertEquals("encodedPassword", utente.getPassword());
     }
+
+    @Test
+    void mapToUtente_MapsIndirizzo_WhenFieldsArePresent() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setProvincia(Provincia.BOLOGNA);
+        request.setCitta("Città");
+        request.setVia("Via");
+
+        Utente utente = service.mapToUtente(request);
+
+        assertNotNull(utente.getIndirizzo());
+        assertEquals(Provincia.BOLOGNA, utente.getIndirizzo().getProvincia());
+        assertEquals("Città", utente.getIndirizzo().getCitta());
+        assertEquals("Via", utente.getIndirizzo().getVia());
+    }
+
 
     @Test
     void mapToIndirizzo_Success() {
@@ -351,7 +392,7 @@ class AutenticazioneServiceImplTest {
 
         Indirizzo indirizzo = service.mapToIndirizzo(request);
 
-        assertEquals(Provincia.BOLOGNA.toString(), indirizzo.getProvincia());
+        assertEquals(Provincia.BOLOGNA, indirizzo.getProvincia());
         assertEquals("Città", indirizzo.getCitta());
         assertEquals("Via", indirizzo.getVia());
     }

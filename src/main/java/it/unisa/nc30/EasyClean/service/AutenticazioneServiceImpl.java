@@ -49,7 +49,8 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
         verify(request);
 
         Utente utente = utenteService.getUtenteByEmail(request.getEmail())
-                .orElseThrow(() -> new AuthenticationException("User not found with email: " + request.getEmail()) {});
+                .orElseThrow(() -> new AuthenticationException("User not found with email: " + request.getEmail()) {
+                });
 
         attachAccessToken(utente, response);
         attachRefreshToken(utente, response);
@@ -63,7 +64,8 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
             logger.info("Autenticazione riuscita per l'utente: {}", request.getEmail());
         } catch (AuthenticationException e) {
             logger.error("Autenticazione fallita per l'utente: {}", request.getEmail(), e);
-            throw new AuthenticationException("Autenticazione fallita per l'utente: " + request.getEmail(), e) {};
+            throw new AuthenticationException("Autenticazione fallita per l'utente: " + request.getEmail(), e) {
+            };
         }
     }
 
@@ -175,7 +177,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
     }
 
 
-    private void briefUpdateCheck(UtenteFormRequest request) {
+    protected void briefUpdateCheck(UtenteFormRequest request) {
         if (request.getEmail() != null) {
             throw new IllegalArgumentException("L'email non può essere modificata.");
         }
@@ -184,11 +186,16 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
             if (!request.getPassword().equals(request.getRepeatPassword())) {
                 throw new PasswordMismatchException("Password e ripeti password devono essere uguali.");
             }
+
+            // Recupera l'autenticazione corrente dal contesto di sicurezza
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+            // Ottiene l'utente principale dall'autenticazione
+            UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
+
             String oldPassword = request.getOldPassword();
             oldPassword = encoder.encode(oldPassword);
-            Utente utente = utenteService.getUtenteByEmail(request.getEmail())
-                    .orElseThrow(() -> new EntityNotFoundException("Utente non trovato con email: " + request.getEmail()));
-            if (!oldPassword.equals(utente.getPassword())) {
+            if (!oldPassword.equals(userPrincipal.getPassword())) {
                 throw new PasswordMismatchException("La vecchia password è sbagliata.");
             }
         }
@@ -254,7 +261,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
         RefreshToken refreshToken = jwtService.findByToken(refreshTokenString)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid or expired refresh token."));
 
-        if(refreshToken.getExpiresAt().isBefore(LocalDateTime.now())) {
+        if (refreshToken.getExpiresAt().isBefore(LocalDateTime.now())) {
             jwtService.deleteToken(refreshToken);
             throw new IllegalArgumentException("The Refresh token has expired.");
         }
