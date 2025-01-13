@@ -2,9 +2,9 @@
   <div class="calendar-time-picker">
     <!-- Selettore del Mese -->
     <div class="month-selector">
-      <button @click="prevMonth" class="prevMonth" :disabled="cadenza !== 'UNA_TANTUM'">&lt;</button>
+      <button @click="prevMonth" class="prevMonth" :disabled="!isNewBooking && cadenza !== 'UNA_TANTUM'">&lt;</button>
       <span>{{ currentMonthName }} {{ currentYear }}</span>
-      <button @click="nextMonth" class="nextMonth" :disabled="cadenza !== 'UNA_TANTUM'">&gt;</button>
+      <button @click="nextMonth" class="nextMonth" :disabled="!isNewBooking && cadenza !== 'UNA_TANTUM'">&gt;</button>
     </div>
 
     <!-- Griglia dei Giorni -->
@@ -14,8 +14,8 @@
                'day',
                {
                    selected: isSelectedDay(day),
-                   disabled: !isDayAvailable(day) || cadenza !== 'UNA_TANTUM',
-                   prenotazione: isSelectedDay(day) // Colora il giorno della prenotazione
+                   disabled: !isDayAvailable(day) || (!isNewBooking && cadenza !== 'UNA_TANTUM'),
+                   prenotazione: isSelectedDay(day)
                }
            ]"
            @click="selectDay(day)">
@@ -30,7 +30,7 @@
                   'time-slot',
                   {
                       selected: selectedTime === time,
-                      'prenotazione-time': isPrenotazioneTime(time) // Colora l'orario della prenotazione
+                      'prenotazione-time': isPrenotazioneTime(time)
                   }
               ]"
               :disabled="disabledTimeSlots[index]"
@@ -63,6 +63,10 @@ export default {
     cadenza: {
       type: String,
       default: ''
+    },
+    isNewBooking: {
+      type: Boolean,
+      default: false
     }
   },
   data() {
@@ -117,7 +121,7 @@ export default {
       this.currentDate = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth() + 1, 1);
     },
     selectDay(day) {
-      if (this.cadenza === 'UNA_TANTUM' && this.isDayAvailable(day)) {
+      if ((this.isNewBooking || this.cadenza === 'UNA_TANTUM') && this.isDayAvailable(day)) {
         const formattedDate = `${this.currentYear}-${String(this.currentDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         this.$emit('date-selected', formattedDate);
       }
@@ -141,7 +145,7 @@ export default {
     },
     isPrenotazioneTime(time) {
       if (!this.selectedTime) return false;
-      return time === this.selectedTime; // Confronta l'orario con quello della prenotazione
+      return time === this.selectedTime;
     }
   }
 };

@@ -49,6 +49,7 @@
           :selectedDate="selectedDate"
           :selectedTime="selectedTime"
           :selectedHours="selectedHours"
+          :isNewBooking="true"
           :required="true"
       />
 
