@@ -5,6 +5,8 @@ import it.unisa.nc30.EasyClean.dto.UtenteFormRequest;
 import it.unisa.nc30.EasyClean.dto.UtenteProfileDTO;
 import it.unisa.nc30.EasyClean.dto.UtenteSummaryDTO;
 import it.unisa.nc30.EasyClean.exception.PasswordMismatchException;
+import it.unisa.nc30.EasyClean.model.Indirizzo;
+import it.unisa.nc30.EasyClean.model.Provincia;
 import it.unisa.nc30.EasyClean.model.RefreshToken;
 import it.unisa.nc30.EasyClean.model.Utente;
 import it.unisa.nc30.EasyClean.security.UserPrincipal;
@@ -20,6 +22,7 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -59,7 +62,11 @@ class AutenticazioneServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        MockitoAnnotations.openMocks(this);
+        try (AutoCloseable mocks = MockitoAnnotations.openMocks(this)) {
+            // Il blocco try-with-resources garantisce che le risorse vengano chiuse automaticamente
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to initialize mocks", e);
+        }
     }
 
     @Test
@@ -92,6 +99,38 @@ class AutenticazioneServiceImplTest {
                 });
 
         assertThrows(org.springframework.security.core.AuthenticationException.class, () -> service.login(accessoRequest, response));
+    }
+
+    @Test
+    void login_ThrowsException_WhenUserNotFound() {
+        AccessoRequest accessoRequest = new AccessoRequest();
+        accessoRequest.setEmail("nonexistent@example.com");
+        accessoRequest.setPassword("password");
+
+        when(utenteService.getUtenteByEmail("nonexistent@example.com")).thenReturn(Optional.empty());
+
+        assertThrows(AuthenticationException.class, () -> service.login(accessoRequest, response));
+    }
+
+    @Test
+    void login_DeletesRefreshToken_WhenPresent() {
+        AccessoRequest accessoRequest = new AccessoRequest();
+        accessoRequest.setEmail("test@example.com");
+        accessoRequest.setPassword("password");
+
+        Utente utente = new Utente();
+        utente.setEmail("test@example.com");
+
+        Cookie refreshTokenCookie = new Cookie("refreshToken", "token");
+        when(request.getCookies()).thenReturn(new Cookie[]{refreshTokenCookie});
+        when(jwtService.findByToken("token")).thenReturn(Optional.of(new RefreshToken()));
+        when(utenteService.getUtenteByEmail("test@example.com")).thenReturn(Optional.of(utente));
+        when(authManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
+                .thenReturn(mock(Authentication.class));
+
+        service.login(accessoRequest, response);
+
+        verify(jwtService, times(1)).deleteToken(any(RefreshToken.class));
     }
 
     @Test
@@ -177,6 +216,39 @@ class AutenticazioneServiceImplTest {
     }
 
     @Test
+    void updateUser_ThrowsException_WhenEmailIsModified() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setEmail("newemail@example.com");
+
+        assertThrows(IllegalArgumentException.class, () -> service.updateUser(request, 1L));
+    }
+
+    @Test
+    void updateUser_ThrowsException_WhenPasswordsDoNotMatch() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setPassword("newPassword");
+        request.setRepeatPassword("differentPassword");
+
+        assertThrows(PasswordMismatchException.class, () -> service.updateUser(request, 1L));
+    }
+
+    @Test
+    void updateUser_ThrowsException_WhenOldPasswordIsIncorrect() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setPassword("newPassword");
+        request.setRepeatPassword("newPassword");
+        request.setOldPassword("wrongOldPassword");
+        request.setEmail("test@example.com");
+
+        Utente utente = new Utente();
+        utente.setPassword(encoder.encode("correctOldPassword"));
+
+        when(utenteService.getUtenteByEmail("test@example.com")).thenReturn(Optional.of(utente));
+
+        assertThrows(PasswordMismatchException.class, () -> service.updateUser(request, 1L));
+    }
+
+    @Test
     void deleteUser_Success() {
         UserPrincipal userPrincipal = mock(UserPrincipal.class);
         when(userPrincipal.getUserID()).thenReturn(1L);
@@ -230,5 +302,57 @@ class AutenticazioneServiceImplTest {
         when(request.getCookies()).thenReturn(null);
 
         assertThrows(IllegalArgumentException.class, () -> service.refreshAccessToken(request, response));
+    }
+
+    @Test
+    void refreshAccessToken_ThrowsException_WhenRefreshTokenIsExpired() {
+        Cookie refreshTokenCookie = new Cookie("refreshToken", "expiredToken");
+        when(request.getCookies()).thenReturn(new Cookie[]{refreshTokenCookie});
+
+        RefreshToken refreshToken = new RefreshToken();
+        refreshToken.setExpiresAt(LocalDateTime.now().minusDays(1));
+
+        when(jwtService.findByToken("expiredToken")).thenReturn(Optional.of(refreshToken));
+
+        assertThrows(IllegalArgumentException.class, () -> service.refreshAccessToken(request, response));
+    }
+
+    @Test
+    void mapToUtente_Success() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setNome("Nome");
+        request.setCognome("Cognome");
+        request.setCellulare("3803846534");
+        request.setProvincia(Provincia.BOLOGNA);
+        request.setCitta("Città");
+        request.setVia("Via");
+        request.setPassword("password");
+
+        when(encoder.encode("password")).thenReturn("encodedPassword");
+
+        Utente utente = service.mapToUtente(request);
+
+        assertEquals("Nome", utente.getNome());
+        assertEquals("Cognome", utente.getCognome());
+        assertEquals("3803846534", utente.getCellulare());
+        assertNotNull(utente.getIndirizzo());
+        assertEquals(Provincia.BOLOGNA.toString(), utente.getIndirizzo().getProvincia());
+        assertEquals("Città", utente.getIndirizzo().getCitta());
+        assertEquals("Via", utente.getIndirizzo().getVia());
+        assertEquals("encodedPassword", utente.getPassword());
+    }
+
+    @Test
+    void mapToIndirizzo_Success() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setProvincia(Provincia.BOLOGNA);
+        request.setCitta("Città");
+        request.setVia("Via");
+
+        Indirizzo indirizzo = service.mapToIndirizzo(request);
+
+        assertEquals(Provincia.BOLOGNA.toString(), indirizzo.getProvincia());
+        assertEquals("Città", indirizzo.getCitta());
+        assertEquals("Via", indirizzo.getVia());
     }
 }

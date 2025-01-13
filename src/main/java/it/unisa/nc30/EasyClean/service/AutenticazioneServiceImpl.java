@@ -176,18 +176,20 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
 
 
     private void briefUpdateCheck(UtenteFormRequest request) {
-        if(request.getEmail() != null) {
-            throw new IllegalArgumentException("L'email non puo' essere modificata.");
-    }
+        if (request.getEmail() != null) {
+            throw new IllegalArgumentException("L'email non può essere modificata.");
+        }
         // Verifica che le password coincidano, se presenti
-        if (!(request.getPassword() == null || request.getPassword().isBlank())) {
+        if (StringUtils.hasText(request.getPassword())) {
             if (!request.getPassword().equals(request.getRepeatPassword())) {
                 throw new PasswordMismatchException("Password e ripeti password devono essere uguali.");
             }
             String oldPassword = request.getOldPassword();
             oldPassword = encoder.encode(oldPassword);
-            if(!oldPassword.equals(utenteService.getUtenteByEmail(request.getEmail()).get().getPassword())) {
-                throw new PasswordMismatchException("La vecchia password e' sbagliata.");
+            Utente utente = utenteService.getUtenteByEmail(request.getEmail())
+                    .orElseThrow(() -> new EntityNotFoundException("Utente non trovato con email: " + request.getEmail()));
+            if (!oldPassword.equals(utente.getPassword())) {
+                throw new PasswordMismatchException("La vecchia password è sbagliata.");
             }
         }
     }
@@ -276,7 +278,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
     }
 
 
-    private Utente mapToUtente(UtenteFormRequest request) {
+    protected Utente mapToUtente(UtenteFormRequest request) {
         Utente utente = new Utente();
 
         utente.setNome(request.getNome());
@@ -297,7 +299,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
     }
 
 
-    private Indirizzo mapToIndirizzo(UtenteFormRequest request) {
+    protected Indirizzo mapToIndirizzo(UtenteFormRequest request) {
         Indirizzo indirizzo = new Indirizzo();
 
         indirizzo.setProvincia(request.getProvincia());
