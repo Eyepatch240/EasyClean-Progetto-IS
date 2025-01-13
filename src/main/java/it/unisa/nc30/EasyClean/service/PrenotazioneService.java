@@ -1,6 +1,5 @@
 package it.unisa.nc30.EasyClean.service;
 
-import it.unisa.nc30.EasyClean.dto.PaymentResponse;
 import it.unisa.nc30.EasyClean.dto.PrenotazioneRequest;
 import it.unisa.nc30.EasyClean.exception.PaymentException;
 import it.unisa.nc30.EasyClean.model.Prenotazione;
@@ -13,11 +12,14 @@ public interface PrenotazioneService {
 
     /**
      * Crea una nuova prenotazione.
-     *TODO:  da cambiare
+     * TODO:  da cambiare
+     *
      * @param prenotazioneRequest l'oggetto contenente i dettagli della prenotazione da creare
      * @return
      */
-    PaymentResponse creazionePrenotazione(PrenotazioneRequest prenotazioneRequest) throws PaymentException;
+    Prenotazione creazionePrenotazione(PrenotazioneRequest prenotazioneRequest) throws PaymentException;
+
+    int createRecurrence(Prenotazione prenotazione);
 
     /**
      * Recupera tutte le prenotazioni dell'utente loggato.
@@ -71,11 +73,4 @@ public interface PrenotazioneService {
      * @param id l'ID della prenotazione da eliminare
      */
     void deletePrenotazione(long id) throws AccessDeniedException;
-
-
-    /**
-     * Metodo eseguito all'avvio dell'applicazione per aggiornare lo stato delle prenotazioni.
-     * Questo metodo viene eseguito una volta al momento dell'avvio.
-     */
-    void runnerStatusUpdater();
 }

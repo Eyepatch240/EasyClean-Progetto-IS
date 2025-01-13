@@ -4,6 +4,10 @@ import it.unisa.nc30.EasyClean.dto.PaymentResponse;
 import it.unisa.nc30.EasyClean.exception.PaymentException;
 import it.unisa.nc30.EasyClean.model.Pagamento;
 import it.unisa.nc30.EasyClean.model.Prenotazione;
+
+import java.util.List;
+import java.util.Optional;
+
 public interface PaymentAdapter {
 
     /**
@@ -50,6 +54,9 @@ public interface PaymentAdapter {
      */
     Pagamento getByPrenotazioneId(long id);
 
+    void deletePaymentAndBooking(String paymentId);
+
+    void successfulPayment(String paymentId);
     /**
      * Elimina il pagamento e la prenotazione associati a una sessione.
      *
@@ -58,6 +65,7 @@ public interface PaymentAdapter {
     static void deletePaymentAndBooking(String sessionId) {
     }
 
+    void successfulRecurringPayment(String paymentId);
     /**
      * Gestisce il pagamento avvenuto con successo per una sessione.
      *
@@ -66,4 +74,7 @@ public interface PaymentAdapter {
     static void successfulPayment(String sessionId) {
     }
 
+    List<Prenotazione> getByPagamento_id(long id);
+
+    Optional<Pagamento> findByPaymentId(String sessionId);
 }

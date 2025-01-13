@@ -38,5 +38,6 @@ public class Prenotazione {
     @ManyToOne
     private Dipendente dipendente;
 
-
+    @ManyToOne
+    private Pagamento pagamento;
 }

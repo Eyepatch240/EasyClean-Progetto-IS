@@ -1,11 +1,14 @@
 package it.unisa.nc30.EasyClean.controller;
 
 import com.stripe.exception.SignatureVerificationException;
+import com.stripe.exception.StripeException;
 import com.stripe.model.Event;
+import com.stripe.model.Invoice;
+import com.stripe.model.Subscription;
 import com.stripe.model.checkout.Session;
 import com.stripe.net.Webhook;
 import it.unisa.nc30.EasyClean.service.PaymentAdapter;
-import it.unisa.nc30.EasyClean.service.StripePaymentAdapter;
+import it.unisa.nc30.EasyClean.service.PrenotazioneService;
 import lombok.Data;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,19 +19,23 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/stripe/webhook")
 @Data
 public class StripeWebhookController {
 
     private static final Logger logger = LoggerFactory.getLogger(StripeWebhookController.class);
+    private final PrenotazioneService prenotazioneService;
 
     @Value("${stripe.webhook-secret}")
     private String webhookSecret;
     private final PaymentAdapter paymentAdapter;
 
-    public StripeWebhookController(StripePaymentAdapter paymentAdapter) {
+    public StripeWebhookController(PaymentAdapter paymentAdapter, PrenotazioneService prenotazioneService) {
         this.paymentAdapter = paymentAdapter;
+        this.prenotazioneService = prenotazioneService;
     }
 
     @PostMapping(consumes = "application/json")
@@ -36,6 +43,12 @@ public class StripeWebhookController {
         // Log the raw payload and headers for debugging
         logger.debug("Raw payload: {}", payload);
         logger.debug("Stripe-Signature header: {}", sigHeader);
+
+        // Verify the webhook secret
+        if (webhookSecret == null || webhookSecret.isEmpty()) {
+            logger.error("Webhook secret is null or empty");
+            return "Webhook secret is null or empty";
+        }
 
         // Verify the signature and construct the event
         Event event = null;
@@ -53,15 +66,16 @@ public class StripeWebhookController {
         // Handle the event
         try {
             switch (event.getType()) {
-                // Passa quando il pagamento e' completato con successo.
                 case "checkout.session.completed":
                     handleCheckoutSessionCompleted(event);
                     break;
-                case "checkout.session.canceled":
+                case "checkout.session.expired":
                     handlePaymentIntentCanceled(event);
                     break;
                 case "invoice.paid":
                     handleInvoicePaid(event);
+                    break;
+                    // TODO: abbonamento cancellato dall'utente da stripe
                 default:
                     logger.warn("Unexpected event type: {}", event.getType());
                     return "Unexpected event type";
@@ -100,7 +114,7 @@ public class StripeWebhookController {
                             logger.debug("Payment Status: {}", paymentStatus);
 
                             // Call your service to handle the successful checkout session
-                            PaymentAdapter.successfulPayment(sessionId);
+                            paymentAdapter.successfulPayment(sessionId);
                         },
                         () -> logger.error("Session object is null or could not be deserialized")
                 );
@@ -121,14 +135,57 @@ public class StripeWebhookController {
                             }
 
                             logger.debug("Handling payment_intent.payment_failed for ID: {}", checkoutSession);
-                            PaymentAdapter.deletePaymentAndBooking(sessionId);
+                            paymentAdapter.deletePaymentAndBooking(sessionId);
                         },
                         () -> logger.error("PaymentIntent object is null or could not be deserialized")
                 );
     }
 
     private void handleInvoicePaid(Event event) {
-        // check per vedere se e la prima volta
-        // crea prenotazione ricorrente
+        logger.debug("Handling invoice: {}", event);
+
+        event.getDataObjectDeserializer().getObject()
+                .ifPresentOrElse(
+                        stripeObject -> {
+                            if (stripeObject instanceof Invoice invoice) {
+
+                                // Skip processing if the invoice amount is 0
+                                if (invoice.getAmountPaid() == 0) {
+                                    logger.debug("Skipping invoice with 0 amount: {}", invoice.getId());
+                                    return;
+                                }
+
+                                // Retrieve the subscription ID from the invoice
+                                String subscriptionId = invoice.getSubscription();
+
+                                if (subscriptionId != null && !subscriptionId.isEmpty()) {
+                                    // Retrieve the subscription object to get the creation timestamp
+                                    Subscription subscription = null;
+                                    try {
+                                        subscription = Subscription.retrieve(subscriptionId);
+                                    } catch (StripeException e) {
+                                        throw new RuntimeException(e);
+                                    }
+                                    long subscriptionStartDate = subscription.getCreated();
+                                    long invoiceCreatedDate = invoice.getCreated();
+
+                                    // Check if the invoice was created within a small time window after the subscription start
+                                    if (Math.abs(invoiceCreatedDate - subscriptionStartDate) < 600) {
+                                        logger.debug("First invoice paid for subscription: {}", subscriptionId);
+                                        // Let it be or perform any necessary initialization
+                                    } else {
+                                        logger.debug("Subsequent invoice paid for subscription: {}", subscriptionId);
+                                        // Call another method to handle the recurring payment
+                                        paymentAdapter.successfulRecurringPayment(subscriptionId);
+                                    }
+                                } else {
+                                    logger.error("Invoice does not have a subscription ID: {}", invoice.getId());
+                                }
+                            } else {
+                                logger.error("Event object is not an Invoice: {}", stripeObject.getClass().getSimpleName());
+                            }
+                        },
+                        () -> logger.error("Invoice object is null or could not be deserialized")
+                );
     }
 }

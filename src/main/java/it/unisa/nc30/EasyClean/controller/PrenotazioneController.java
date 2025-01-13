@@ -2,12 +2,20 @@ package it.unisa.nc30.EasyClean.controller;
 
 import it.unisa.nc30.EasyClean.dto.PaymentResponse;
 import it.unisa.nc30.EasyClean.dto.PrenotazioneRequest;
+import it.unisa.nc30.EasyClean.exception.PaymentException;
+import it.unisa.nc30.EasyClean.model.Cadenza;
 import it.unisa.nc30.EasyClean.model.Dipendente;
+import it.unisa.nc30.EasyClean.model.Pagamento;
 import it.unisa.nc30.EasyClean.model.Prenotazione;
 import it.unisa.nc30.EasyClean.service.DipendenteService;
+import it.unisa.nc30.EasyClean.service.PaymentAdapter;
 import it.unisa.nc30.EasyClean.service.PrenotazioneService;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Logger;
 
 @AllArgsConstructor
 @RestController
@@ -25,6 +34,7 @@ public class PrenotazioneController {
     //TODO: capire se impedire all'utente che non potrebbe avere accesso a quella prenotazione,
     // in quel caso tocca fare un altro service che usa questo service e scarporare un minimo di cose
     private final PrenotazioneService prenotazioneService;
+    private final PaymentAdapter paymentAdapter;
     private final DipendenteService dipendenteService;
 
     /**
@@ -36,7 +46,14 @@ public class PrenotazioneController {
     @PostMapping
     public ResponseEntity<?> creaPrenotazione(@RequestBody PrenotazioneRequest prenotazioneRequest) {
         try {
-            PaymentResponse paymentResponse =  prenotazioneService.creazionePrenotazione(prenotazioneRequest);
+            Prenotazione prenotazione =  prenotazioneService.creazionePrenotazione(prenotazioneRequest);
+            PaymentResponse paymentResponse;
+            if(prenotazione.getCadenza() == Cadenza.UNA_TANTUM) {
+                paymentResponse = paymentAdapter.createOneTimePayment(prenotazione);
+            }
+            else {
+                paymentResponse = paymentAdapter.createSubscription(prenotazione);
+            }
             return ResponseEntity.ok(paymentResponse);
         } catch (Exception e) {
             return ResponseEntity
@@ -104,12 +121,24 @@ public class PrenotazioneController {
     @DeleteMapping("/{id}")
     public ResponseEntity<?> annullaPrenotazione(@PathVariable Long id) {
         try {
+            // Step 1: Cancel the Prenotazione
             prenotazioneService.cancelPrenotazione(id);
+
+            // Step 2: Retrieve the Pagamento
+            Pagamento pagamento = paymentAdapter.getByPrenotazioneId(id);
+
+            // Step 3: Refund the payment
+            paymentAdapter.refundPayment(pagamento);
+
             return ResponseEntity.ok().build();
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+        } catch (PaymentException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
         } catch (Exception e) {
-            return ResponseEntity
-                    .status(500)
-                    .body(e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Errore imprevisto: " + e.getMessage());
         }
     }
 
