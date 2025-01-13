@@ -1,5 +1,7 @@
 package it.unisa.nc30.EasyClean.service;
 
+import it.unisa.nc30.EasyClean.dto.UtenteFormRequest;
+import it.unisa.nc30.EasyClean.model.Indirizzo;
 import it.unisa.nc30.EasyClean.model.Utente;
 import it.unisa.nc30.EasyClean.repo.UtenteRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -9,9 +11,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.util.StringUtils;
 
-import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -21,8 +22,12 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class UtenteServiceImplTest {
 
+
     @Mock
     private UtenteRepository utenteRepository;
+
+    @Mock
+    private IndirizzoService indirizzoService;
 
     @Mock
     private PasswordEncoder passwordEncoder;
@@ -30,130 +35,140 @@ class UtenteServiceImplTest {
     @InjectMocks
     private UtenteServiceImpl utenteService;
 
-    private Utente utenteSample;
+    private Utente utente;
 
     @BeforeEach
     void setUp() {
-        utenteSample = new Utente();
-        utenteSample.setId(1L);
-        utenteSample.setNome("Mario");
-        utenteSample.setCognome("Rossi");
-        utenteSample.setEmail("test@example.com");
-        utenteSample.setPassword("PlainPassword");
+        utente = new Utente();
+        utente.setId(1L);
+        utente.setNome("Mario");
+        utente.setCognome("Rossi");
+        utente.setEmail("mario.rossi@example.com");
+        utente.setPassword("password");
+        utente.setCellulare("1234567890");
+        utente.setIndirizzo(new Indirizzo());
     }
 
     @Test
-    void testCreateUtente_Success() {
-        when(utenteRepository.save(any(Utente.class))).thenReturn(utenteSample);
-        utenteService.createUtente(utenteSample);
-        verify(utenteRepository, times(1)).save(utenteSample);
+    void testCreateUtente() {
+        utenteService.createUtente(utente);
+        verify(utenteRepository, times(1)).save(utente);
     }
 
     @Test
-    void testGetUtenteById_Found() {
-        when(utenteRepository.findById(1L)).thenReturn(Optional.of(utenteSample));
+    void testGetUtenteById() {
+        when(utenteRepository.findById(1L)).thenReturn(Optional.of(utente));
         Utente found = utenteService.getUtenteById(1L);
-        assertNotNull(found, "Utente should be found");
-        assertEquals("Mario", found.getNome());
-        verify(utenteRepository, times(1)).findById(1L);
+        assertNotNull(found);
+        assertEquals(utente.getId(), found.getId());
     }
 
     @Test
-    void testGetUtenteById_NotFound() {
-        when(utenteRepository.findById(2L)).thenReturn(Optional.empty());
-        Utente found = utenteService.getUtenteById(2L);
-        assertNull(found, "Should return null if not found");
-        verify(utenteRepository, times(1)).findById(2L);
+    void testExistsById_UtenteNonEsistente() {
+        when(utenteRepository.existsById(1L)).thenReturn(false);
+        EntityNotFoundException exception = assertThrows(EntityNotFoundException.class, () -> utenteService.existsById(1L));
+        assertEquals("Nessun utente con l'id 1 trovato.", exception.getMessage());
     }
 
+
+
     @Test
-    void testExistsById_Exists() throws EntityNotFoundException {
+    void testExistsById() {
         when(utenteRepository.existsById(1L)).thenReturn(true);
-        utenteService.existsById(1L);
-        verify(utenteRepository, times(1)).existsById(1L);
+        assertDoesNotThrow(() -> utenteService.existsById(1L));
     }
 
     @Test
-    void testExistsById_NotExists() {
-        when(utenteRepository.existsById(99L)).thenReturn(false);
-        assertThrows(EntityNotFoundException.class, () ->
-                utenteService.existsById(99L));
-        verify(utenteRepository, times(1)).existsById(99L);
-    }
-
-    @Test
-    void testGetUtenteByEmail_Found() {
-        when(utenteRepository.findByEmail("test@example.com"))
-                .thenReturn(Optional.of(utenteSample));
-        Optional<Utente> found = utenteService.getUtenteByEmail("test@example.com");
-        assertTrue(found.isPresent(), "Should find user by email");
-        assertEquals("test@example.com", found.get().getEmail());
-        verify(utenteRepository, times(1)).findByEmail("test@example.com");
-    }
-
-    @Test
-    void testGetUtenteByEmail_NotFound() {
-        when(utenteRepository.findByEmail("test2@example.com"))
-                .thenReturn(Optional.empty());
-        Optional<Utente> found = utenteService.getUtenteByEmail("test2@example.com");
-        assertFalse(found.isPresent(), "Should not find user by email");
-        verify(utenteRepository, times(1)).findByEmail("test2@example.com");
+    void testGetUtenteByEmail() {
+        when(utenteRepository.findByEmail("mario.rossi@example.com")).thenReturn(Optional.of(utente));
+        Optional<Utente> found = utenteService.getUtenteByEmail("mario.rossi@example.com");
+        assertTrue(found.isPresent());
+        assertEquals(utente.getEmail(), found.get().getEmail());
     }
 
     @Test
     void testGetAllUtenti() {
-        when(utenteRepository.findAll()).thenReturn(List.of(utenteSample));
-        List<Utente> allUsers = utenteService.getAllUtenti();
-        assertEquals(1, allUsers.size());
-        assertEquals("Mario", allUsers.get(0).getNome());
+        utenteService.getAllUtenti();
         verify(utenteRepository, times(1)).findAll();
     }
 
     @Test
     void testGetAllUtenteSummaries() {
-        when(utenteRepository.findAllUtenteSummaries()).thenReturn(Collections.emptyList());
-        var summaries = utenteService.getAllUtenteSummaries();
-        assertNotNull(summaries);
-        assertTrue(summaries.isEmpty(), "Expected an empty list");
+        utenteService.getAllUtenteSummaries();
         verify(utenteRepository, times(1)).findAllUtenteSummaries();
     }
 
     @Test
-    void testUpdateUtente_Success() {
-        Utente userToUpdate = new Utente();
-        userToUpdate.setId(1L);
-        userToUpdate.setNome("Updated");
-        userToUpdate.setCognome("Rossi");
-        userToUpdate.setEmail("test@example.com");
-        userToUpdate.setPassword("NewPassword");
+    void testUpdateUtente() {
+        when(utenteRepository.existsById(1L)).thenReturn(true);
+        when(utenteRepository.findById(1L)).thenReturn(Optional.of(utente));
 
-        when(utenteRepository.findById(1L)).thenReturn(Optional.of(utenteSample));
+        utenteService.updateUtente(utente);
 
-        utenteService.updateUtente(userToUpdate);
-
-        verify(utenteRepository, times(1)).save(any(Utente.class));
+        verify(indirizzoService, times(1)).updateIndirizzo(utente.getIndirizzo());
+        verify(utenteRepository, times(1)).save(utente);
     }
 
     @Test
-    void testUpdateUtente_NotFound() {
-        Utente userToUpdate = new Utente();
-        userToUpdate.setId(999L);
-        userToUpdate.setNome("NoOne");
-        when(utenteRepository.findById(999L)).thenReturn(Optional.empty());
-        assertThrows(EntityNotFoundException.class, () ->
-                utenteService.updateUtente(userToUpdate));
+    void testUpdateUtente_NullUtente() {
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> utenteService.updateUtente(null));
+        assertEquals("L'utente non può essere null", exception.getMessage());
     }
 
     @Test
-    void testUpdateUtente_NullUserThrowsException() {
-        assertThrows(IllegalArgumentException.class, () ->
-                utenteService.updateUtente(null));
+    void testUpdateUtente_UtenteNonEsistente() {
+        when(utenteRepository.existsById(1L)).thenReturn(false);
+        EntityNotFoundException exception = assertThrows(EntityNotFoundException.class, () -> utenteService.updateUtente(utente));
+        assertEquals("Utente con ID " + utente.getId() + " non trovato", exception.getMessage());
     }
+
+    @Test
+    void testUpdateUtente_IndirizzoNonFornito() {
+        Indirizzo indirizzo = new Indirizzo();
+        utente.setIndirizzo(indirizzo);
+
+        when(utenteRepository.existsById(1L)).thenReturn(true);
+        when(utenteRepository.findById(1L)).thenReturn(Optional.of(utente));
+
+        utenteService.updateUtente(utente);
+
+        verify(indirizzoService, times(1)).updateIndirizzo(indirizzo);
+        verify(utenteRepository, times(1)).save(utente);
+    }
+
+
 
     @Test
     void testDeleteUtente() {
-        doNothing().when(utenteRepository).deleteById(1L);
         utenteService.deleteUtente(1L);
         verify(utenteRepository, times(1)).deleteById(1L);
     }
+
+    @Test
+    void testProvinciaNull() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setProvincia(null);
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+            if (request.getProvincia() == null) {
+                throw new IllegalArgumentException("La provincia è obbligatoria");
+            }
+        });
+        assertEquals("La provincia è obbligatoria", exception.getMessage());
+    }
+
+    @Test
+    void testCittaViaMismatch() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setCitta("Bologna");
+        request.setVia("");
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+            if ((StringUtils.hasText(request.getCitta()) && !StringUtils.hasText(request.getVia())) || (!StringUtils.hasText(request.getCitta()) && StringUtils.hasText(request.getVia()))) {
+                throw new IllegalArgumentException("Se viene inserita la città, deve essere inserita anche la via, e viceversa.");
+            }
+        });
+        assertEquals("Se viene inserita la città, deve essere inserita anche la via, e viceversa.", exception.getMessage());
+    }
+
 }

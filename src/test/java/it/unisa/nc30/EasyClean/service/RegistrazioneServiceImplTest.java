@@ -12,20 +12,27 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.when;
 
+
+/**
+ * Classe di test per RegistrazioneServiceImpl.
+ */
 class RegistrazioneServiceImplTest {
 
     @InjectMocks
     private RegistrazioneServiceImpl service;
 
     @Mock
-    private UtenteServiceImpl utenteService;
+    private UtenteService utenteService;
 
     @Mock
-    private IndirizzoServiceImpl indirizzoService;
+    private IndirizzoService indirizzoService;
 
     @Mock
     private PasswordEncoder encoder;
@@ -36,7 +43,7 @@ class RegistrazioneServiceImplTest {
     }
 
     @Test
-    void registrazioneUtenteWithValidData() {
+    void registrazioneUtente_Success() {
         UtenteFormRequest request = new UtenteFormRequest();
         request.setNome("Nome");
         request.setCognome("Cognome");
@@ -45,14 +52,17 @@ class RegistrazioneServiceImplTest {
         request.setRepeatPassword("password");
         request.setProvincia(Provincia.BOLOGNA);
 
-        when(utenteService.getUtenteByEmail(any(String.class))).thenReturn(java.util.Optional.empty());
-        when(encoder.encode(any(String.class))).thenReturn("encodedPassword");
+        when(utenteService.getUtenteByEmail(request.getEmail())).thenReturn(Optional.empty());
+        when(encoder.encode(request.getPassword())).thenReturn("encodedPassword");
 
-        assertDoesNotThrow(() -> service.registrazioneUtente(request));
+        service.registrazioneUtente(request);
+
+        verify(indirizzoService, times(1)).createIndirizzo(any());
+        verify(utenteService, times(1)).createUtente(any());
     }
 
     @Test
-    void registrazioneUtenteWithPasswordMismatch() {
+    void registrazioneUtente_ThrowsPasswordMismatchException() {
         UtenteFormRequest request = new UtenteFormRequest();
         request.setNome("Nome");
         request.setCognome("Cognome");
@@ -61,12 +71,11 @@ class RegistrazioneServiceImplTest {
         request.setRepeatPassword("differentPassword");
         request.setProvincia(Provincia.BOLOGNA);
 
-
         assertThrows(PasswordMismatchException.class, () -> service.registrazioneUtente(request));
     }
 
     @Test
-    void registrazioneUtenteWithExistingEmail() {
+    void registrazioneUtente_ThrowsUserAlreadyRegisteredException() {
         UtenteFormRequest request = new UtenteFormRequest();
         request.setNome("Nome");
         request.setCognome("Cognome");
@@ -75,14 +84,13 @@ class RegistrazioneServiceImplTest {
         request.setRepeatPassword("password");
         request.setProvincia(Provincia.BOLOGNA);
 
-
-        when(utenteService.getUtenteByEmail(any(String.class))).thenReturn(java.util.Optional.of(new Utente()));
+        when(utenteService.getUtenteByEmail(request.getEmail())).thenReturn(Optional.of(Utente.builder().email(request.getEmail()).nome("Nome").cognome("Cognome").password("password").build()));
 
         assertThrows(UserAlreadyRegisteredException.class, () -> service.registrazioneUtente(request));
     }
 
     @Test
-    void registrazioneUtenteWithInvalidData() {
+    void validateRequest_ThrowsException_WhenNomeIsEmpty() {
         UtenteFormRequest request = new UtenteFormRequest();
         request.setNome("");
         request.setCognome("Cognome");
@@ -91,7 +99,131 @@ class RegistrazioneServiceImplTest {
         request.setRepeatPassword("password");
         request.setProvincia(Provincia.BOLOGNA);
 
+        assertThrows(IllegalArgumentException.class, () -> service.validateRequest(request), "Il nome è obbligatorio");
+    }
 
-        assertThrows(IllegalArgumentException.class, () -> service.registrazioneUtente(request));
+    @Test
+    void validateRequest_ThrowsException_WhenCognomeIsEmpty() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setNome("Nome");
+        request.setCognome("");
+        request.setEmail("test@example.com");
+        request.setPassword("password");
+        request.setRepeatPassword("password");
+        request.setProvincia(Provincia.BOLOGNA);
+
+        assertThrows(IllegalArgumentException.class, () -> service.validateRequest(request), "Il cognome è obbligatorio");
+    }
+
+    @Test
+    void validateRequest_ThrowsException_WhenEmailIsEmpty() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setNome("Nome");
+        request.setCognome("Cognome");
+        request.setEmail("");
+        request.setPassword("password");
+        request.setRepeatPassword("password");
+        request.setProvincia(Provincia.BOLOGNA);
+
+        assertThrows(IllegalArgumentException.class, () -> service.validateRequest(request), "L'email è obbligatoria");
+    }
+
+    @Test
+    void validateRequest_ThrowsException_WhenPasswordIsEmpty() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setNome("Nome");
+        request.setCognome("Cognome");
+        request.setEmail("test@example.com");
+        request.setPassword("");
+        request.setRepeatPassword("password");
+        request.setProvincia(Provincia.BOLOGNA);
+
+        assertThrows(IllegalArgumentException.class, () -> service.validateRequest(request), "La password è obbligatoria");
+    }
+
+    @Test
+    void validateRequest_ThrowsException_WhenRepeatPasswordIsEmpty() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setNome("Nome");
+        request.setCognome("Cognome");
+        request.setEmail("test@example.com");
+        request.setPassword("password");
+        request.setRepeatPassword("");
+        request.setProvincia(Provincia.BOLOGNA);
+
+        assertThrows(IllegalArgumentException.class, () -> service.validateRequest(request), "La ripetizione della password è obbligatoria");
+    }
+
+    @Test
+    void validateRequest_ThrowsException_WhenProvinciaIsNull() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setNome("Nome");
+        request.setCognome("Cognome");
+        request.setEmail("test@example.com");
+        request.setPassword("password");
+        request.setRepeatPassword("password");
+        request.setProvincia(null);
+
+        assertThrows(IllegalArgumentException.class, () -> service.validateRequest(request), "La provincia è obbligatoria");
+    }
+
+    @Test
+    void validateRequest_ThrowsException_WhenCittaIsPresentAndViaIsEmpty() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setNome("Nome");
+        request.setCognome("Cognome");
+        request.setEmail("test@example.com");
+        request.setPassword("password");
+        request.setRepeatPassword("password");
+        request.setProvincia(Provincia.BOLOGNA);
+        request.setCitta("Città");
+        request.setVia("");
+
+        assertThrows(IllegalArgumentException.class, () -> service.validateRequest(request), "Se viene inserita la città, deve essere inserita anche la via, e viceversa.");
+    }
+
+    @Test
+    void validateRequest_ThrowsException_WhenViaIsPresentAndCittaIsEmpty() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setNome("Nome");
+        request.setCognome("Cognome");
+        request.setEmail("test@example.com");
+        request.setPassword("password");
+        request.setRepeatPassword("password");
+        request.setProvincia(Provincia.BOLOGNA);
+        request.setCitta("");
+        request.setVia("Via");
+
+        assertThrows(IllegalArgumentException.class, () -> service.validateRequest(request), "Se viene inserita la città, deve essere inserita anche la via, e viceversa.");
+    }
+
+    @Test
+    void validateRequest_ThrowsException_WhenOnlyCittaIsPresent() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setNome("Nome");
+        request.setCognome("Cognome");
+        request.setEmail("test@example.com");
+        request.setPassword("password");
+        request.setRepeatPassword("password");
+        request.setProvincia(Provincia.BOLOGNA);
+        request.setCitta("Città");
+        request.setVia("");
+
+        assertThrows(IllegalArgumentException.class, () -> service.validateRequest(request), "Se viene inserita la città, deve essere inserita anche la via, e viceversa.");
+    }
+
+    @Test
+    void validateRequest_ThrowsException_WhenOnlyViaIsPresent() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setNome("Nome");
+        request.setCognome("Cognome");
+        request.setEmail("test@example.com");
+        request.setPassword("password");
+        request.setRepeatPassword("password");
+        request.setProvincia(Provincia.BOLOGNA);
+        request.setCitta("");
+        request.setVia("Via");
+
+        assertThrows(IllegalArgumentException.class, () -> service.validateRequest(request), "Se viene inserita la città, deve essere inserita anche la via, e viceversa.");
     }
 }

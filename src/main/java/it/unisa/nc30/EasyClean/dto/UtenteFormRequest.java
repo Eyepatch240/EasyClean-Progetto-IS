@@ -5,9 +5,11 @@ import jakarta.validation.constraints.*;
 import lombok.Data;
 
 @Data
+
 public class UtenteFormRequest {
 
     // Il nome deve contenere solo lettere (inclusi caratteri accentati), spazi, apostrofi e trattini
+    @NotBlank(message = "Il nome non può essere vuoto")
     @Pattern(
             regexp = "^[A-z,À-ù '-]{2,30}$",
             message = "Il nome non può contenere numeri o caratteri speciali"
@@ -15,6 +17,7 @@ public class UtenteFormRequest {
     private String nome;
 
     // Il cognome deve contenere solo lettere (inclusi caratteri accentati), spazi, apostrofi e trattini
+    @NotBlank(message = "Il cognome non può essere vuota")
     @Pattern(
             regexp = "^[A-z,À-ù '-]{2,30}$",
             message = "Il cognome non può contenere numeri o caratteri speciali"
@@ -22,6 +25,7 @@ public class UtenteFormRequest {
     private String cognome;
 
     // L'email deve essere in un formato valido
+    @NotBlank(message = "La Email non può essere vuota")
     @Email(message = "Formato email non valido")
     private String email;
 
@@ -34,6 +38,7 @@ public class UtenteFormRequest {
     private String cellulare;
 
     // La password deve contenere almeno 6 caratteri e rispettare i requisiti di complessità
+    @NotBlank(message = "La password non può essere vuota")
     @Size(min = 6, message = "La password deve contenere almeno 6 caratteri")
     @Pattern(
             regexp = "^(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?_&])[A-Za-z\\d@$!%*?_&]{6,}$",
@@ -45,6 +50,7 @@ public class UtenteFormRequest {
 
     private String oldPassword;
 
+    @NotNull(message = "Il provincia non può essere nulla")
     private Provincia provincia;
 
     // Il comune deve contenere solo lettere (inclusi caratteri accentati), spazi, apostrofi, trattini e punti

@@ -18,6 +18,9 @@ public class IndirizzoServiceImpl implements IndirizzoService {
     private final IndirizzoRepository repo;
 
     public void createIndirizzo(Indirizzo indirizzo) {
+        if (indirizzo == null) {
+            throw new IllegalArgumentException("L'indirizzo non può essere null");
+        }
         repo.save(indirizzo);
     }
 
@@ -27,13 +30,17 @@ public class IndirizzoServiceImpl implements IndirizzoService {
 
     @Transactional
     public void updateIndirizzo(Indirizzo indirizzo) {
-        if (indirizzo == null || indirizzo.getId() == 0) {
-            throw new IllegalArgumentException("L'indirizzo o l'ID dell'indirizzo non può essere null");
+        if (indirizzo == null || indirizzo.getId() <= 0) {
+            throw new IllegalArgumentException("L'indirizzo o l'ID dell'indirizzo non può essere null o minore o uguale a zero");
         }
 
         // Aggiornamento con lambda
-        repo.findById( indirizzo.getId()).ifPresentOrElse(existingAddress -> {
+        repo.findById(indirizzo.getId()).ifPresentOrElse(existingAddress -> {
             // Validazione e aggiornamento dei campi
+            Optional.ofNullable(indirizzo.getProvincia())
+                    .filter(provincia -> EnumSet.allOf(Provincia.class).contains(provincia))
+                    .ifPresent(existingAddress::setProvincia);
+
             Optional.ofNullable(indirizzo.getCitta())
                     .filter(citta -> !citta.isBlank())
                     .ifPresent(existingAddress::setCitta);
@@ -41,11 +48,6 @@ public class IndirizzoServiceImpl implements IndirizzoService {
             Optional.ofNullable(indirizzo.getVia())
                     .filter(via -> !via.isBlank())
                     .ifPresent(existingAddress::setVia);
-
-
-            Optional.ofNullable(indirizzo.getProvincia())
-                    .filter(provincia -> EnumSet.allOf(Provincia.class).contains(provincia))
-                    .ifPresent(existingAddress::setProvincia);
 
             // Salvataggio finale
             repo.save(existingAddress);

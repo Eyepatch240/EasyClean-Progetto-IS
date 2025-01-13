@@ -1,7 +1,9 @@
 package it.unisa.nc30.EasyClean.dto;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * DTO (Data Transfer Object) utilizzato per trasportare un sottoinsieme di informazioni relative a un utente.
@@ -10,6 +12,7 @@ import lombok.Data;
  */
 @AllArgsConstructor
 @Data
+@NoArgsConstructor
 public class UtenteSummaryDTO {
 
     /**

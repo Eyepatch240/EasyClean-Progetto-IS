@@ -5,6 +5,7 @@ import it.unisa.nc30.EasyClean.exception.PasswordMismatchException;
 import it.unisa.nc30.EasyClean.exception.UserAlreadyRegisteredException;
 import it.unisa.nc30.EasyClean.model.Indirizzo;
 import it.unisa.nc30.EasyClean.model.Utente;
+import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +15,7 @@ import org.springframework.util.StringUtils;
  * Implementazione del servizio di registrazione utente.
  * Gestisce la registrazione di un nuovo utente nel sistema.
  */
+@AllArgsConstructor
 @Service
 public class RegistrazioneServiceImpl implements RegistrazioneService {
 
@@ -24,26 +26,12 @@ public class RegistrazioneServiceImpl implements RegistrazioneService {
     private final PasswordEncoder encoder;
 
     /**
-     * Costruttore per l'iniezione delle dipendenze.
-     *
-     * @param utenteService Servizio per la gestione degli utenti.
-     * @param indirizzoService Servizio per la gestione degli indirizzi.
-     * @param encoder Codificatore per le password.
-     */
-    public RegistrazioneServiceImpl(UtenteServiceImpl utenteService, IndirizzoServiceImpl indirizzoService,
-                                    PasswordEncoder encoder) {
-        this.utenteService = utenteService;
-        this.indirizzoService = indirizzoService;
-        this.encoder = encoder;
-    }
-
-    /**
      * Registra un nuovo utente nel sistema.
      * Verifica che le password coincidano e che l'email non sia già registrata.
      * Crea un nuovo indirizzo e un nuovo utente associato.
      *
      * @param request DTO contenente i dati di registrazione.
-     * @throws PasswordMismatchException Se le password non coincidono.
+     * @throws PasswordMismatchException      Se le password non coincidono.
      * @throws UserAlreadyRegisteredException Se l'email è già registrata.
      */
     @Transactional
@@ -51,11 +39,11 @@ public class RegistrazioneServiceImpl implements RegistrazioneService {
 
         validateRequest(request);
 
-        if(!request.getPassword().equals(request.getRepeatPassword())) {
+        if (!request.getPassword().equals(request.getRepeatPassword())) {
             throw new PasswordMismatchException();
         }
 
-        if(utenteService.getUtenteByEmail(request.getEmail()).isPresent()) {
+        if (utenteService.getUtenteByEmail(request.getEmail()).isPresent()) {
             throw new UserAlreadyRegisteredException();
         }
 
@@ -74,7 +62,7 @@ public class RegistrazioneServiceImpl implements RegistrazioneService {
      * @param request DTO contenente i dati di registrazione.
      * @return Oggetto Utente mappato.
      */
-    private Utente mapToUtente(UtenteFormRequest request) {
+    protected Utente mapToUtente(UtenteFormRequest request) {
 
         Utente utente = new Utente();
         utente.setNome(request.getNome());
@@ -94,7 +82,7 @@ public class RegistrazioneServiceImpl implements RegistrazioneService {
      * @param request DTO contenente i dati di registrazione.
      * @return Oggetto Indirizzo mappato.
      */
-    private Indirizzo mapToIndirizzo(UtenteFormRequest request) {
+    protected Indirizzo mapToIndirizzo(UtenteFormRequest request) {
 
         Indirizzo indirizzo = new Indirizzo();
         indirizzo.setProvincia(request.getProvincia());
@@ -110,7 +98,7 @@ public class RegistrazioneServiceImpl implements RegistrazioneService {
      * @param request DTO contenente i dati di registrazione.
      * @throws IllegalArgumentException Se un campo obbligatorio è vuoto o nullo.
      */
-    private void validateRequest(UtenteFormRequest request) {
+    protected void validateRequest(UtenteFormRequest request) {
         if (!StringUtils.hasText(request.getNome())) {
             throw new IllegalArgumentException("Il nome è obbligatorio");
         }
@@ -126,11 +114,11 @@ public class RegistrazioneServiceImpl implements RegistrazioneService {
         if (!StringUtils.hasText(request.getRepeatPassword())) {
             throw new IllegalArgumentException("La ripetizione della password è obbligatoria");
         }
+
         if (request.getProvincia() == null) {
             throw new IllegalArgumentException("La provincia è obbligatoria");
         }
-        if ((StringUtils.hasText(request.getCitta()) && !StringUtils.hasText(request.getVia())) ||
-            (!StringUtils.hasText(request.getCitta()) && StringUtils.hasText(request.getVia()))) {
+        if (StringUtils.hasText(request.getCitta()) ^ StringUtils.hasText(request.getVia())) {
             throw new IllegalArgumentException("Se viene inserita la città, deve essere inserita anche la via, e viceversa.");
         }
     }
