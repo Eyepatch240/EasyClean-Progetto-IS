@@ -1,6 +1,6 @@
 package it.unisa.nc30.EasyClean.security;
 
-import it.unisa.nc30.EasyClean.model.Utente;
+import it.unisa.nc30.EasyClean.StorageLogic.model.Utente;
 import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;

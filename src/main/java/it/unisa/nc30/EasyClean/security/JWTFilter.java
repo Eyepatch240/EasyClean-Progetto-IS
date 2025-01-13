@@ -1,7 +1,7 @@
 package it.unisa.nc30.EasyClean.security;
 
 import io.jsonwebtoken.JwtException;
-import it.unisa.nc30.EasyClean.service.JWTServiceImpl;
+import it.unisa.nc30.EasyClean.ApplicationLogic.service.JWTServiceImpl;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
