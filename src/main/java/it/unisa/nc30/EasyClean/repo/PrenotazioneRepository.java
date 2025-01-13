@@ -84,4 +84,5 @@ public interface PrenotazioneRepository extends JpaRepository<Prenotazione, Long
     Collection<Prenotazione> findByDataEOraPlusDurataBetween(
             @Param("start") LocalDateTime start,
             @Param("end") LocalDateTime end);
+
 }

@@ -4,6 +4,10 @@ import it.unisa.nc30.EasyClean.dto.PaymentResponse;
 import it.unisa.nc30.EasyClean.exception.PaymentException;
 import it.unisa.nc30.EasyClean.model.Pagamento;
 import it.unisa.nc30.EasyClean.model.Prenotazione;
+
+import java.util.List;
+import java.util.Optional;
+
 public interface PaymentAdapter {
 
     /**
@@ -44,10 +48,13 @@ public interface PaymentAdapter {
 
     Pagamento getByPrenotazioneId(long id);
 
-    static void deletePaymentAndBooking(String sessionId) {
-    }
+    void deletePaymentAndBooking(String paymentId);
 
-    static void successfulPayment(String sessionId) {
-    }
+    void successfulPayment(String paymentId);
 
+    void successfulRecurringPayment(String paymentId);
+
+    List<Prenotazione> getByPagamento_id(long id);
+
+    Optional<Pagamento> findByPaymentId(String sessionId);
 }

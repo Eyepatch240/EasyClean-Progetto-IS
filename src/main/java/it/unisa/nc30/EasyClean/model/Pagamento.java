@@ -1,18 +1,20 @@
 package it.unisa.nc30.EasyClean.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-
+import java.util.ArrayList;
+import java.util.Collection;
 
 @AllArgsConstructor
-@Builder
 @NoArgsConstructor
 @Data
 @Entity
+@Builder // Add the @Builder annotation
 public class Pagamento {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,8 +34,12 @@ public class Pagamento {
     @Column(nullable = false)
     private Long amount;
 
-    @OneToOne
-    private Prenotazione prenotazione;
+    @OneToMany(mappedBy = "pagamento")
+    @OrderBy("dataEOra DESC")
+    @JsonIgnore
+    @Builder.Default // Ensure the default value is used when using the builder
+    private Collection<Prenotazione> prenotazioni = new ArrayList<>(); // Initialize here
+
 
 }
 
