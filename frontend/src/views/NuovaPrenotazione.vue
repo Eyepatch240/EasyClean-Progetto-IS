@@ -52,7 +52,7 @@
           :required="true"
       />
 
-      <div>
+      <div class="avvertenza">
         <p>Attenzione! La prenotazione non sarà annullabile o modificabile se mancano meno di 24 ore</p>
       </div>
 
@@ -247,7 +247,7 @@ export default {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
   width: 100%;
   max-width: 800px;
-  margin: 5vh 0;
+  margin: 5vh 0 20vh 0;
 }
 
 .address-section, .cleaning-frequency, .hours-selector, .cleaning-materials {
@@ -297,6 +297,10 @@ label {
   border: 1px solid #ccc;
   border-radius: 4px;
   font-size: 1rem;
+}
+
+.avvertenza{
+  margin-bottom: 20px;
 }
 
 .cleaning-materials label {
