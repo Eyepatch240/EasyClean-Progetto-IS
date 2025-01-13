@@ -7,16 +7,15 @@ This project was developed as part of a Software Engineering course, at the Univ
 
 - On-demand cleaning service bookings
 - Subscription-based cleaning plans
-- Secure payment processing via Stripe
+- Real payment processing via Stripe
 - User dashboard for managing bookingss
-- Real-time booking availability
 
 ## Tech Stack 🛠️
 
 - **Backend**: Java with Spring Boot
 - **Frontend**: Javascript with Vue.js
 - **Payment Processing**: Stripe API
-- **Architecture**: REST API
+- **Architecture**: Client - Server, with REST API
 
 ## Project Documentation 📚
 
@@ -35,17 +34,17 @@ All project documentation can be found in the `Docs` directory:
 ## Installation & Setup 🚀
 
 ### Prerequisites
-- IntelliJ IDEA Ultimate Edition
+- IntelliJ IDEA 
 - Node.js and npm
 - Java Development Kit (JDK)
 - Maven
 
 ### Steps
 
-1. Install IntelliJ Ultimate Edition on your system
+1. Install IntelliJ IDEA on your system
 2. Clone the repository:
    ```bash
-   git clone [repository-url]
+   git clone https://github.com/Eyepatch240/EasyClean-Progetto-IS
    ```
 3. Open the cloned directory with IntelliJ IDEA
 
@@ -61,23 +60,29 @@ All project documentation can be found in the `Docs` directory:
    npm run dev
    ```
 
-6. Access the application at `http://localhost:5173`
+6. Access the application at `https://localhost:5173`
 
 ## Development 💻
 
-### Backend 🧱
+### Backend 
 The backend is built with Spring Boot and follows a RESTful architecture. Key components include:
 - User authentication and authorization
 - Booking management
 - Payment processing integration
 - Service scheduling
 
-### Frontend 🪟
-The Vue.js frontend provides a responsive and intuitive user interface for:
+### Frontend 
+The Vue.js frontend provides an intuitive user interface for:
 - Service browsing and booking
 - Account management
-- Payment processing
 - Booking history
+
+## Coming Soon 🔮
+
+- Adding the possibility to leave Feedbacks for Bookings.
+- Adding a way for interested users to apply for the company directly from the site.
+- Adding a way for the Admins to manage the Workforce from the site. 
+- Integrating more payment providers, starting with PayPal and Apple Pay.
 
 ## Contributing 🤝
 
