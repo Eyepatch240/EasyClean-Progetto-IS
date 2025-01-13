@@ -1,11 +1,10 @@
-package it.unisa.nc30.EasyClean.controller;
+package it.unisa.nc30.EasyClean.ApplicationLogic.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import it.unisa.nc30.EasyClean.dto.UtenteFormRequest;
+import it.unisa.nc30.EasyClean.ApplicationLogic.dto.UtenteFormRequest;
+import it.unisa.nc30.EasyClean.StorageLogic.model.Provincia;
 import it.unisa.nc30.EasyClean.exception.UserAlreadyRegisteredException;
-import it.unisa.nc30.EasyClean.model.Provincia;
-import it.unisa.nc30.EasyClean.service.RegistrazioneService;
-import it.unisa.nc30.EasyClean.service.RegistrazioneServiceImpl;
+import it.unisa.nc30.EasyClean.ApplicationLogic.service.RegistrazioneService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;

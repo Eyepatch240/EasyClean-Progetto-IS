@@ -1,5 +1,71 @@
+# .travis.yml example for a multi-stage build that handles both a Vue frontend and a Spring Boot backend
+
+# Use Java as the primary language
 language: java
+
+# Specify the JDK version
 jdk:
-  - openjdk23
-script:
-  - ./mvnw clean install -B -V
+  - openjdk21
+
+# Use Ubuntu 20.04 (focal) as the build environment
+dist: focal
+
+# Cache Maven and npm directories to speed up builds
+cache:
+  directories:
+    - "$HOME/.m2"
+    - "$HOME/.npm"
+
+# Set environment variables (example JWT secret, H2 DB credentials, etc.)
+env:
+  global:
+    - JWT_SECRET=VHJ5aGZxk6b43Fg5l3bdz78TzJ6w04UKlGjGh5A0bOY=
+    - SPRING_DATASOURCE_URL=jdbc:h2:mem:testdb
+    - SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.h2.Driver
+    - SPRING_DATASOURCE_USERNAME=root
+    - SPRING_DATASOURCE_PASSWORD=
+    - SPRING_JPA_HIBERNATE_DDL_AUTO=create-drop
+
+# Define multiple stages in the build pipeline
+jobs:
+  include:
+    # 1) Build the Vue frontend
+    - stage: Build Vue Frontend
+      language: node_js
+      node_js: "20"
+      before_install:
+        # Move into the frontend folder to install dependencies
+        - cd frontend
+      install:
+        - npm install
+      script:
+        # Build the production version of the frontend
+        - npm run build
+      after_success:
+        # Optional: List the build output for verification
+        - ls -al dist
+        - cd ..
+
+    # 2) Build the Spring Boot backend (skipping tests here)
+    - stage: Build Spring Backend
+      before_script:
+        # Move into the backend folder containing pom.xml
+        - cd backend
+      script:
+        # Clean and install without running tests
+        - mvn clean install -DskipTests
+
+    # 3) Run tests on the Spring Boot backend
+    - stage: Run Tests
+      before_script:
+        # Move into the backend folder containing pom.xml
+        - cd backend
+      script:
+        # Run Maven tests in verbose mode with the "test" profile
+        - mvn test -e -X -Dspring.profiles.active=test
+
+# Stages definition
+stages:
+  - name: Build Vue Frontend
+  - name: Build Spring Backend
+  - name: Run Tests

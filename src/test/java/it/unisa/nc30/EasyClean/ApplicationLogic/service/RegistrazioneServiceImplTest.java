@@ -1,10 +1,11 @@
-package it.unisa.nc30.EasyClean.service;
+package it.unisa.nc30.EasyClean.ApplicationLogic.service;
 
-import it.unisa.nc30.EasyClean.dto.UtenteFormRequest;
+import it.unisa.nc30.EasyClean.ApplicationLogic.dto.UtenteFormRequest;
+import it.unisa.nc30.EasyClean.StorageLogic.model.Provincia;
+import it.unisa.nc30.EasyClean.StorageLogic.model.Utente;
 import it.unisa.nc30.EasyClean.exception.PasswordMismatchException;
 import it.unisa.nc30.EasyClean.exception.UserAlreadyRegisteredException;
-import it.unisa.nc30.EasyClean.model.Provincia;
-import it.unisa.nc30.EasyClean.model.Utente;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;

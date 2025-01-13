@@ -2,6 +2,7 @@ package it.unisa.nc30.EasyClean.ApplicationLogic.controller;
 
 import it.unisa.nc30.EasyClean.ApplicationLogic.dto.UtenteFormRequest;
 import it.unisa.nc30.EasyClean.ApplicationLogic.service.RegistrazioneService;
+import it.unisa.nc30.EasyClean.exception.UserAlreadyRegisteredException;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;

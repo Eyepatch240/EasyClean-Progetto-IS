@@ -30,6 +30,7 @@ public class Utente {
     private String password;
     private String cellulare;
     @ColumnDefault("false")
+    @Builder.Default
     private boolean admin = false;
 
     @OneToOne(cascade = CascadeType.ALL)

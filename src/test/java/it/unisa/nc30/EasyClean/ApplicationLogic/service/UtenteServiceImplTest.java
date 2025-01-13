@@ -1,9 +1,10 @@
-package it.unisa.nc30.EasyClean.service;
+package it.unisa.nc30.EasyClean.ApplicationLogic.service;
 
-import it.unisa.nc30.EasyClean.dto.UtenteFormRequest;
-import it.unisa.nc30.EasyClean.model.Indirizzo;
-import it.unisa.nc30.EasyClean.model.Utente;
-import it.unisa.nc30.EasyClean.repo.UtenteRepository;
+
+import it.unisa.nc30.EasyClean.ApplicationLogic.dto.UtenteFormRequest;
+import it.unisa.nc30.EasyClean.StorageLogic.model.Indirizzo;
+import it.unisa.nc30.EasyClean.StorageLogic.model.Utente;
+import it.unisa.nc30.EasyClean.StorageLogic.repo.UtenteRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,7 +17,6 @@ import org.springframework.util.StringUtils;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)

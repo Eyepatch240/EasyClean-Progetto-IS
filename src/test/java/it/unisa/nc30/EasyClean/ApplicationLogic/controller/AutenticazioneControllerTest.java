@@ -1,10 +1,10 @@
-package it.unisa.nc30.EasyClean.controller;
+package it.unisa.nc30.EasyClean.ApplicationLogic.controller;
 
-import it.unisa.nc30.EasyClean.dto.AccessoRequest;
-import it.unisa.nc30.EasyClean.dto.UtenteFormRequest;
-import it.unisa.nc30.EasyClean.dto.UtenteProfileDTO;
-import it.unisa.nc30.EasyClean.dto.UtenteSummaryDTO;
-import it.unisa.nc30.EasyClean.service.AutenticazioneService;
+import it.unisa.nc30.EasyClean.ApplicationLogic.dto.AccessoRequest;
+import it.unisa.nc30.EasyClean.ApplicationLogic.dto.UtenteFormRequest;
+import it.unisa.nc30.EasyClean.ApplicationLogic.dto.UtenteProfileDTO;
+import it.unisa.nc30.EasyClean.ApplicationLogic.dto.UtenteSummaryDTO;
+import it.unisa.nc30.EasyClean.ApplicationLogic.service.AutenticazioneService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,7 +42,7 @@ class AutenticazioneControllerTest {
     }
 
     @Test
-    void login_Success() throws Exception {
+    void login_Success() {
         AccessoRequest accessoRequest = new AccessoRequest();
         doNothing().when(service).login(accessoRequest, response);
 
@@ -53,7 +53,7 @@ class AutenticazioneControllerTest {
     }
 
     @Test
-    void login_Failure() throws Exception {
+    void login_Failure() {
         AccessoRequest accessoRequest = new AccessoRequest();
         doThrow(new RuntimeException("Errore di login")).when(service).login(accessoRequest, response);
 
@@ -64,7 +64,7 @@ class AutenticazioneControllerTest {
     }
 
     @Test
-    void logout_Success() throws Exception {
+    void logout_Success() {
         doNothing().when(service).logout(request, response);
 
         ResponseEntity<String> result = controller.logout(request, response);
@@ -74,7 +74,7 @@ class AutenticazioneControllerTest {
     }
 
     @Test
-    void logout_Failure() throws Exception {
+    void logout_Failure() {
         doThrow(new RuntimeException("Errore di logout")).when(service).logout(request, response);
 
         ResponseEntity<String> result = controller.logout(request, response);
@@ -84,7 +84,7 @@ class AutenticazioneControllerTest {
     }
 
     @Test
-    void getAuthenticatedUser_Success() throws Exception {
+    void getAuthenticatedUser_Success() {
         UtenteProfileDTO utenteProfileDTO = new UtenteProfileDTO();
         when(service.getUser()).thenReturn(utenteProfileDTO);
 
@@ -95,7 +95,7 @@ class AutenticazioneControllerTest {
     }
 
     @Test
-    void getAuthenticatedUser_Failure() throws Exception {
+    void getAuthenticatedUser_Failure() {
         when(service.getUser()).thenThrow(new RuntimeException("Errore di recupero utente"));
 
         ResponseEntity<?> result = controller.getAuthenticatedUser();
@@ -105,7 +105,7 @@ class AutenticazioneControllerTest {
     }
 
     @Test
-    void updateAuthenticatedUser_Success() throws Exception {
+    void updateAuthenticatedUser_Success() {
         UtenteFormRequest request = new UtenteFormRequest();
         doNothing().when(service).updateUser(request);
 
@@ -116,7 +116,7 @@ class AutenticazioneControllerTest {
     }
 
     @Test
-    void updateAuthenticatedUser_Failure() throws Exception {
+    void updateAuthenticatedUser_Failure() {
         UtenteFormRequest request = new UtenteFormRequest();
         doThrow(new RuntimeException("Errore di aggiornamento utente")).when(service).updateUser(request);
 
@@ -127,7 +127,7 @@ class AutenticazioneControllerTest {
     }
 
     @Test
-    void deleteAuthenticatedUser_Success() throws Exception {
+    void deleteAuthenticatedUser_Success() {
         doNothing().when(service).deleteUser();
 
         ResponseEntity<String> result = controller.deleteAuthenticatedUser();
@@ -137,7 +137,7 @@ class AutenticazioneControllerTest {
     }
 
     @Test
-    void deleteAuthenticatedUser_Failure() throws Exception {
+    void deleteAuthenticatedUser_Failure() {
         doThrow(new RuntimeException("Errore di eliminazione utente")).when(service).deleteUser();
 
         ResponseEntity<String> result = controller.deleteAuthenticatedUser();
@@ -156,7 +156,7 @@ class AutenticazioneControllerTest {
     }
 
     @Test
-    void getUser_Success() throws Exception {
+    void getUser_Success() {
         UtenteProfileDTO utenteProfileDTO = new UtenteProfileDTO();
         when(service.getUser(1L)).thenReturn(utenteProfileDTO);
 
@@ -167,7 +167,7 @@ class AutenticazioneControllerTest {
     }
 
     @Test
-    void getUser_Failure() throws Exception {
+    void getUser_Failure() {
         when(service.getUser(1L)).thenThrow(new RuntimeException("Errore di recupero utente"));
 
         ResponseEntity<?> result = controller.getUser(1L);
@@ -177,7 +177,7 @@ class AutenticazioneControllerTest {
     }
 
     @Test
-    void updateUser_Success() throws Exception {
+    void updateUser_Success() {
         UtenteFormRequest request = new UtenteFormRequest();
         doNothing().when(service).updateUser(request, 1L);
 
@@ -188,7 +188,7 @@ class AutenticazioneControllerTest {
     }
 
     @Test
-    void updateUser_Failure() throws Exception {
+    void updateUser_Failure() {
         UtenteFormRequest request = new UtenteFormRequest();
         doThrow(new RuntimeException("Errore di aggiornamento utente")).when(service).updateUser(request, 1L);
 
@@ -199,7 +199,7 @@ class AutenticazioneControllerTest {
     }
 
     @Test
-    void deleteUser_Success() throws Exception {
+    void deleteUser_Success() {
         doNothing().when(service).deleteUser(1L);
 
         ResponseEntity<String> result = controller.deleteUser(1L);
@@ -209,7 +209,7 @@ class AutenticazioneControllerTest {
     }
 
     @Test
-    void deleteUser_Failure() throws Exception {
+    void deleteUser_Failure() {
         doThrow(new RuntimeException("Errore di eliminazione utente")).when(service).deleteUser(1L);
 
         ResponseEntity<String> result = controller.deleteUser(1L);
@@ -219,7 +219,7 @@ class AutenticazioneControllerTest {
     }
 
     @Test
-    void getAllUsers_Success() throws Exception {
+    void getAllUsers_Success() {
         List<UtenteSummaryDTO> userSummaries = Collections.singletonList(new UtenteSummaryDTO());
         when(service.getAllUserSummaries()).thenReturn(userSummaries);
 
@@ -230,7 +230,7 @@ class AutenticazioneControllerTest {
     }
 
     @Test
-    void getAllUsers_Failure() throws Exception {
+    void getAllUsers_Failure() {
         when(service.getAllUserSummaries()).thenThrow(new RuntimeException("Errore di recupero utenti"));
 
         ResponseEntity<?> result = controller.getAllUsers();

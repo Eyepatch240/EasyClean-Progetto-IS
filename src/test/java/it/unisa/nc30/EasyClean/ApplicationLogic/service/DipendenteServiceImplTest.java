@@ -1,10 +1,10 @@
-package it.unisa.nc30.EasyClean.service;
+package it.unisa.nc30.EasyClean.ApplicationLogic.service;
 
-import it.unisa.nc30.EasyClean.model.Dipendente;
-import it.unisa.nc30.EasyClean.model.Provincia;
-import it.unisa.nc30.EasyClean.repo.DipendenteRepository;
+import it.unisa.nc30.EasyClean.StorageLogic.model.Dipendente;
+import it.unisa.nc30.EasyClean.StorageLogic.model.Provincia;
+import it.unisa.nc30.EasyClean.StorageLogic.repo.DipendenteRepository;
 import jakarta.persistence.EntityNotFoundException;
-import org.junit.jupiter.api.AfterEach;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -97,9 +97,7 @@ class DipendenteServiceImplTest {
 
     @Test
     void updateDipendente_ThrowsException_WhenDipendenteIsNull() {
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
-            dipendenteService.updateDipendente(null);
-        });
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> dipendenteService.updateDipendente(null));
 
         assertEquals("Il dipendente o l'ID del dipendente non può essere null", exception.getMessage());
     }
@@ -109,9 +107,7 @@ class DipendenteServiceImplTest {
         Dipendente dipendente = new Dipendente();
         dipendente.setId(0);
 
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
-            dipendenteService.updateDipendente(dipendente);
-        });
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> dipendenteService.updateDipendente(dipendente));
 
         assertEquals("Il dipendente o l'ID del dipendente non può essere null", exception.getMessage());
     }
@@ -123,9 +119,7 @@ class DipendenteServiceImplTest {
 
         when(dipendenteRepository.findById(dipendente.getId())).thenReturn(Optional.empty());
 
-        EntityNotFoundException exception = assertThrows(EntityNotFoundException.class, () -> {
-            dipendenteService.updateDipendente(dipendente);
-        });
+        EntityNotFoundException exception = assertThrows(EntityNotFoundException.class, () -> dipendenteService.updateDipendente(dipendente));
 
         assertEquals("Utente con ID " + dipendente.getId() + " non trovato", exception.getMessage());
     }

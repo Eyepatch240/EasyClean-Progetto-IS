@@ -1,12 +1,9 @@
-package it.unisa.nc30.EasyClean.service;
+package it.unisa.nc30.EasyClean.ApplicationLogic.service;
 
 import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
-import it.unisa.nc30.EasyClean.model.RefreshToken;
-import it.unisa.nc30.EasyClean.model.Utente;
-import it.unisa.nc30.EasyClean.repo.RefreshTokenRepository;
+
+import it.unisa.nc30.EasyClean.StorageLogic.model.Utente;
+import it.unisa.nc30.EasyClean.StorageLogic.repo.RefreshTokenRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,27 +11,19 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.scheduling.annotation.Scheduled;
+
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.stereotype.Service;
+
 import org.springframework.test.context.TestPropertySource;
 
-import javax.crypto.SecretKey;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.time.LocalDateTime;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
+
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -54,9 +43,10 @@ class JWTServiceImplTest {
     @BeforeEach
     void setUp() throws Exception {
         MockitoAnnotations.openMocks(this);
+        // Imposta la chiave segreta per i test
         Field secretKeyField = JWTServiceImpl.class.getDeclaredField("secretKey");
         secretKeyField.setAccessible(true);
-        secretKeyField.set(jwtService, secretKey); // Imposta la chiave segreta per i test
+        secretKeyField.set(jwtService, secretKey);
     }
 
     @Test
@@ -68,7 +58,7 @@ class JWTServiceImplTest {
         String token = jwtService.generateAccessToken(utente);
 
         assertNotNull(token);
-        assertTrue(token.length() > 0);
+        assertFalse(token.isEmpty());
     }
 
     @Test
@@ -80,7 +70,7 @@ class JWTServiceImplTest {
         String token = jwtService.generateRefreshToken(utente);
 
         assertNotNull(token);
-        assertTrue(token.length() > 0);
+        assertFalse(token.isEmpty());
     }
 
     @Test

@@ -5,6 +5,7 @@ import it.unisa.nc30.EasyClean.exception.PasswordMismatchException;
 import it.unisa.nc30.EasyClean.exception.UserAlreadyRegisteredException;
 import it.unisa.nc30.EasyClean.StorageLogic.model.Indirizzo;
 import it.unisa.nc30.EasyClean.StorageLogic.model.Utente;
+import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -1,14 +1,15 @@
-package it.unisa.nc30.EasyClean.service;
+package it.unisa.nc30.EasyClean.ApplicationLogic.service;
 
-import it.unisa.nc30.EasyClean.dto.AccessoRequest;
-import it.unisa.nc30.EasyClean.dto.UtenteFormRequest;
-import it.unisa.nc30.EasyClean.dto.UtenteProfileDTO;
-import it.unisa.nc30.EasyClean.dto.UtenteSummaryDTO;
+
+import it.unisa.nc30.EasyClean.ApplicationLogic.dto.AccessoRequest;
+import it.unisa.nc30.EasyClean.ApplicationLogic.dto.UtenteFormRequest;
+import it.unisa.nc30.EasyClean.ApplicationLogic.dto.UtenteProfileDTO;
+import it.unisa.nc30.EasyClean.ApplicationLogic.dto.UtenteSummaryDTO;
+import it.unisa.nc30.EasyClean.StorageLogic.model.Indirizzo;
+import it.unisa.nc30.EasyClean.StorageLogic.model.Provincia;
+import it.unisa.nc30.EasyClean.StorageLogic.model.RefreshToken;
+import it.unisa.nc30.EasyClean.StorageLogic.model.Utente;
 import it.unisa.nc30.EasyClean.exception.PasswordMismatchException;
-import it.unisa.nc30.EasyClean.model.Indirizzo;
-import it.unisa.nc30.EasyClean.model.Provincia;
-import it.unisa.nc30.EasyClean.model.RefreshToken;
-import it.unisa.nc30.EasyClean.model.Utente;
 import it.unisa.nc30.EasyClean.security.UserPrincipal;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.Cookie;
@@ -16,6 +17,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -313,6 +316,15 @@ class AutenticazioneServiceImplTest {
         Cookie refreshTokenCookie = new Cookie("refreshToken", "token");
         when(request.getCookies()).thenReturn(new Cookie[]{refreshTokenCookie});
 
+        // Crea un refresh token valido
+        RefreshToken refreshToken = new RefreshToken();
+        refreshToken.setExpiresAt(LocalDateTime.now().plusDays(1)); // Assicuriamoci che il token non sia scaduto
+        Utente utente = new Utente();
+        refreshToken.setUtente(utente);
+
+        // Simula il comportamento del jwtService
+        when(jwtService.findByToken("token")).thenReturn(Optional.of(refreshToken));
+
         // Esegui il metodo
         service.refreshAccessToken(request, response);
 
@@ -382,6 +394,88 @@ class AutenticazioneServiceImplTest {
         assertEquals("Via", utente.getIndirizzo().getVia());
     }
 
+
+    @Test
+    void mapToUtente_MapsIndirizzo_WhenProvinciaAndCittaAndViaArePresent() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setProvincia(Provincia.BOLOGNA);
+        request.setCitta("Città");
+        request.setVia("Via");
+
+        Utente utente = service.mapToUtente(request);
+
+        assertNotNull(utente.getIndirizzo());
+        assertEquals(Provincia.BOLOGNA, utente.getIndirizzo().getProvincia());
+        assertEquals("Città", utente.getIndirizzo().getCitta());
+        assertEquals("Via", utente.getIndirizzo().getVia());
+    }
+
+    @Test
+    void mapToUtente_MapsIndirizzo_WhenProvinciaAndCittaArePresent() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setProvincia(Provincia.BOLOGNA);
+        request.setCitta("Città");
+
+        Utente utente = service.mapToUtente(request);
+
+        assertNotNull(utente.getIndirizzo());
+        assertEquals(Provincia.BOLOGNA, utente.getIndirizzo().getProvincia());
+        assertEquals("Città", utente.getIndirizzo().getCitta());
+        assertNull(utente.getIndirizzo().getVia());
+    }
+
+    @Test
+    void mapToUtente_MapsIndirizzo_WhenProvinciaAndViaArePresent() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setProvincia(Provincia.BOLOGNA);
+        request.setVia("Via");
+
+        Utente utente = service.mapToUtente(request);
+
+        assertNotNull(utente.getIndirizzo());
+        assertEquals(Provincia.BOLOGNA, utente.getIndirizzo().getProvincia());
+        assertNull(utente.getIndirizzo().getCitta());
+        assertEquals("Via", utente.getIndirizzo().getVia());
+    }
+
+    @Test
+    void mapToUtente_DoesNotMapIndirizzo_WhenOnlyProvinciaIsPresent() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setProvincia(Provincia.BOLOGNA);
+
+        Utente utente = service.mapToUtente(request);
+
+        assertNull(utente.getIndirizzo());
+    }
+
+    @Test
+    void mapToUtente_DoesNotMapIndirizzo_WhenOnlyCittaIsPresent() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setCitta("Città");
+
+        Utente utente = service.mapToUtente(request);
+
+        assertNull(utente.getIndirizzo());
+    }
+
+    @Test
+    void mapToUtente_DoesNotMapIndirizzo_WhenOnlyViaIsPresent() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setVia("Via");
+
+        Utente utente = service.mapToUtente(request);
+
+        assertNull(utente.getIndirizzo());
+    }
+
+    @Test
+    void mapToUtente_DoesNotMapIndirizzo_WhenNoFieldsArePresent() {
+        UtenteFormRequest request = new UtenteFormRequest();
+
+        Utente utente = service.mapToUtente(request);
+
+        assertNull(utente.getIndirizzo());
+    }
 
     @Test
     void mapToIndirizzo_Success() {

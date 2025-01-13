@@ -295,9 +295,9 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
         utente.setCellulare(request.getCellulare());
 
         // Mappa l'indirizzo se fornito
-        if (request.getProvincia() != null || request.getCitta() != null || request.getVia() != null) {
+        if (request.getProvincia() != null && (request.getCitta() != null || request.getVia() != null))
             utente.setIndirizzo(mapToIndirizzo(request));
-        }
+
         // Codifica e imposta la password se fornita
         if (StringUtils.hasText(request.getPassword())) {
             String password = encoder.encode(request.getPassword());
