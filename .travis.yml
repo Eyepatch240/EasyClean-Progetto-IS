@@ -48,9 +48,6 @@ jobs:
 
     # 2) Build the Spring Boot backend (skipping tests here)
     - stage: Build Spring Backend
-      before_script:
-        # Move into the backend folder containing pom.xml
-        - cd backend
       script:
         # Clean and install without running tests
         - mvn clean install -DskipTests
