@@ -17,22 +17,27 @@ public class DipendenteServiceImpl implements DipendenteService {
 
     private final DipendenteRepository repo;
 
+    @Override
     public void createDipendente(Dipendente dipendente) {
         repo.save(dipendente);
     }
 
+    @Override
     public Dipendente getDipendenteById(long id) {
         return repo.findById(id).orElseThrow(EntityNotFoundException::new);
     }
 
+    @Override
     public Optional<Dipendente> getDipendenteByEmail(String email) {
         return repo.findByEmail(email);
     }
 
+    @Override
     public List<Dipendente> getAvailableDipendenti(String provincia, LocalDateTime dataEOra, int durata) {
         return repo.findAvailableDipendenti(provincia, dataEOra, durata);
     }
 
+    @Override
     @Transactional
     public void updateDipendente(Dipendente dipendente) {
         if (dipendente == null || dipendente.getId() == 0) {

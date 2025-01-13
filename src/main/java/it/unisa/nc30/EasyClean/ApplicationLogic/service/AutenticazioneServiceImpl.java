@@ -45,6 +45,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
         this.utenteService = utenteService;
     }
 
+    @Override
     public void login(AccessoRequest request, HttpServletResponse response) {
         verify(request);
 
@@ -184,11 +185,18 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
             if (!request.getPassword().equals(request.getRepeatPassword())) {
                 throw new PasswordMismatchException("Password e ripeti password devono essere uguali.");
             }
+
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
+
             String oldPassword = request.getOldPassword();
             oldPassword = encoder.encode(oldPassword);
-            if(!oldPassword.equals(utenteService.getUtenteByEmail(request.getEmail()).get().getPassword())) {
+
+            if(!oldPassword.equals(userPrincipal.getUtente().getPassword())) {
                 throw new PasswordMismatchException("La vecchia password e' sbagliata.");
+
             }
+
         }
     }
 
@@ -203,8 +211,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
         // Ottiene l'utente principale dall'autenticazione
         UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
 
-
-
+        // Elimina tutti i refresh token dell'utente
         jwtService.deleteAllByUtente_Id(userPrincipal.getUserID());
 
         // Elimina l'utente dal database
@@ -217,13 +224,13 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
     @Override
     public void deleteUser(long id) throws EntityNotFoundException {
 
+        // Elimina tutti i refresh token dell'utente
         jwtService.deleteAllByUtente_Id(id);
 
         // Elimina l'utente dal database
         utenteService.deleteUtente(id);
 
     }
-
 
     @Override
     public List<UtenteSummaryDTO> getAllUserSummaries() {
