@@ -2,15 +2,22 @@
   <div class="calendar-time-picker">
     <!-- Selettore del Mese -->
     <div class="month-selector">
-      <button @click="prevMonth" class="prevMonth">&lt;</button>
+      <button @click="prevMonth" class="prevMonth" :disabled="cadenza !== 'UNA_TANTUM'">&lt;</button>
       <span>{{ currentMonthName }} {{ currentYear }}</span>
-      <button @click="nextMonth" class="nextMonth">&gt;</button>
+      <button @click="nextMonth" class="nextMonth" :disabled="cadenza !== 'UNA_TANTUM'">&gt;</button>
     </div>
 
     <!-- Griglia dei Giorni -->
     <div class="calendar-grid">
       <div v-for="day in daysInMonth" :key="day"
-           :class="['day', { selected: isSelectedDay(day), disabled: !isDayAvailable(day) }]"
+           :class="[
+               'day',
+               {
+                   selected: isSelectedDay(day),
+                   disabled: !isDayAvailable(day) || cadenza !== 'UNA_TANTUM',
+                   prenotazione: isSelectedDay(day) // Colora il giorno della prenotazione
+               }
+           ]"
            @click="selectDay(day)">
         {{ day }}
       </div>
@@ -19,7 +26,13 @@
     <!-- Selettore dell'Ora -->
     <div class="time-slots">
       <button v-for="(time, index) in timeSlots" :key="time"
-              :class="['time-slot', { selected: selectedTime === time }]"
+              :class="[
+                  'time-slot',
+                  {
+                      selected: selectedTime === time,
+                      'prenotazione-time': isPrenotazioneTime(time) // Colora l'orario della prenotazione
+                  }
+              ]"
               :disabled="disabledTimeSlots[index]"
               @click="selectTime(time)">
         {{ time }}
@@ -46,11 +59,15 @@ export default {
     selectedTime: {
       type: String,
       default: ''
+    },
+    cadenza: {
+      type: String,
+      default: ''
     }
   },
   data() {
     return {
-      currentDate: this.selectedDate ? new Date(this.selectedDate) : new Date(), // Imposta la data corrente o quella selezionata
+      currentDate: this.selectedDate ? new Date(this.selectedDate) : new Date(),
       timeSlots: ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00']
     };
   },
@@ -87,7 +104,6 @@ export default {
   },
   watch: {
     selectedDate(newDate) {
-      // Aggiorna currentDate quando selectedDate cambia
       if (newDate) {
         this.currentDate = new Date(newDate);
       }
@@ -101,7 +117,7 @@ export default {
       this.currentDate = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth() + 1, 1);
     },
     selectDay(day) {
-      if (this.isDayAvailable(day)) {
+      if (this.cadenza === 'UNA_TANTUM' && this.isDayAvailable(day)) {
         const formattedDate = `${this.currentYear}-${String(this.currentDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         this.$emit('date-selected', formattedDate);
       }
@@ -122,6 +138,10 @@ export default {
       return this.currentDate.getFullYear() === parseInt(year) &&
           this.currentDate.getMonth() + 1 === parseInt(month) &&
           day === parseInt(selectedDay);
+    },
+    isPrenotazioneTime(time) {
+      if (!this.selectedTime) return false;
+      return time === this.selectedTime; // Confronta l'orario con quello della prenotazione
     }
   }
 };
@@ -175,7 +195,19 @@ export default {
 .day.disabled, .time-slot:disabled {
   background-color: #f0f0f0;
   color: #ccc;
-  cursor: not-allowed;
+  cursor: default;
+}
+
+.day.prenotazione {
+  background-color: #3235c8 !important;
+  color: white !important;
+  cursor: default;
+}
+
+.time-slot.prenotazione-time {
+  background-color: #3235c8 !important;
+  color: white !important;
+  cursor: default;
 }
 
 .time-slots {

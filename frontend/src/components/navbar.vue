@@ -188,10 +188,10 @@ nav {
 .dropdown-menu {
   display: none;
   position: absolute;
-  top: 110%;
-  right: 0;
+  top: 120%;
+  right: -20px;
   background-color: white;
-  padding: 0 0;
+  padding: 0;
   border-radius: 8px;
   overflow: hidden;
   z-index: 1000;
@@ -200,6 +200,7 @@ nav {
   transition: opacity 0.3s ease, transform 0.3s ease;
   opacity: 0;
   transform: translateY(-10px);
+  white-space: nowrap;
 }
 
 .user-link:hover .dropdown-menu {
@@ -221,6 +222,7 @@ nav {
   cursor: pointer;
   font-weight: normal;
   transition: background-color 0.2s ease, color 0.2s ease;
+  white-space: nowrap;
 }
 
 .dropdown-item:hover {
