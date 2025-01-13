@@ -203,6 +203,8 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
         // Ottiene l'utente principale dall'autenticazione
         UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
 
+
+
         jwtService.deleteAllByUtente_Id(userPrincipal.getUserID());
 
         // Elimina l'utente dal database
