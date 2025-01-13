@@ -228,6 +228,9 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         } catch (AccessDeniedException e) {
             logger.error("Accesso negato: {}", e.getMessage(), e);
             throw e;
+        } catch (IllegalStateException e) {
+            logger.error("Errore imprevisto durante l'annullamento della prenotazione: {}", e.getMessage(), e);
+            throw new AccessDeniedException("Errore imprevisto durante l'annullamento della prenotazione: " + e.getMessage());
         } catch (Exception e) {
             logger.error("Errore imprevisto durante l'annullamento della prenotazione: {}", e.getMessage(), e);
             throw new RuntimeException("Errore imprevisto durante l'annullamento della prenotazione: " + e.getMessage(), e);
@@ -339,7 +342,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
     }
 
 
-    private void statusUpdater(boolean force) {
+    protected void statusUpdater(boolean force) {
 
         LocalDateTime start;
         LocalDateTime end;
@@ -367,7 +370,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
 
     }
 
-    private Prenotazione mapToPrenotazione(@NotNull PrenotazioneRequest prenotazioneRequest) {
+    protected Prenotazione mapToPrenotazione(@NotNull PrenotazioneRequest prenotazioneRequest) {
         Prenotazione prenotazione = new Prenotazione();
         prenotazione.setId(prenotazioneRequest.getId());
         prenotazione.setDataEOra(prenotazioneRequest.getDataEOra());
@@ -379,7 +382,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         return prenotazione;
     }
 
-    private PrenotazioneRequest mapToPrenotazioneRequest(@NotNull Prenotazione prenotazione) {
+    protected PrenotazioneRequest mapToPrenotazioneRequest(@NotNull Prenotazione prenotazione) {
         PrenotazioneRequest prenotazioneRequest = new PrenotazioneRequest();
         prenotazioneRequest.setId(prenotazione.getId());
         prenotazioneRequest.setDataEOra(prenotazione.getDataEOra());
@@ -391,7 +394,7 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
         return prenotazioneRequest;
     }
 
-    private List<PrenotazioneRequest> mapToPrenotazioneRequest(@NotNull Collection<Prenotazione> prenotazioni) {
+    protected List<PrenotazioneRequest> mapToPrenotazioneRequest(@NotNull Collection<Prenotazione> prenotazioni) {
         List<PrenotazioneRequest> prenotazioneRequests = new ArrayList<>();
         for (Prenotazione prenotazione : prenotazioni) {
             prenotazioneRequests.add(mapToPrenotazioneRequest(prenotazione));

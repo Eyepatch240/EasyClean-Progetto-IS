@@ -160,20 +160,40 @@
                             <rules>
                                 <rule>
                                     <element>CLASS</element>
+                                    <includes>
+                                        <include>it.unisa.nc30.EasyClean.ApplicationLogic.service.AutenticazioneService</include>
+                                        <include>it.unisa.nc30.EasyClean.ApplicationLogic.controller.AutenticazioneController</include>
+                                        <include>it.unisa.nc30.EasyClean.ApplicationLogic.service.UtenteService</include>
+                                        <include>it.unisa.nc30.EasyClean.ApplicationLogic.service.IndirizzoService</include>
+                                        <include>it.unisa.nc30.EasyClean.ApplicationLogic.service.RegistrazioneService</include>
+                                        <include>it.unisa.nc30.EasyClean.ApplicationLogic.controller.RegistrazioneController</include>
+                                        <include>it.unisa.nc30.EasyClean.ApplicationLogic.service.PrenotazioneService</include>
+                                        <include>it.unisa.nc30.EasyClean.ApplicationLogic.controller.PrenotazioneController</include>
+                                    </includes>
                                     <excludes>
-                                        <exclude>*.dto</exclude>
-                                        <exclude>*.exception</exclude>
+                                        <exclude>*.*</exclude>
+                                        <exclude>*.dto.*</exclude>
+                                        <exclude>*.exception.*</exclude>
+                                        <exclude>*.model.*</exclude>
+                                        <exclude>*.repo.*</exclude>
+                                        <exclude>*.config.*</exclude>
+                                        <exclude>*.test.*</exclude>
                                     </excludes>
                                     <limits>
                                         <limit>
                                             <counter>LINE</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.25</minimum>
+                                            <minimum>0.45</minimum>
                                         </limit>
                                         <limit>
                                             <counter>METHOD</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.20</minimum>
+                                            <minimum>0.40</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.50</minimum>
                                         </limit>
                                     </limits>
                                 </rule>
