@@ -54,9 +54,6 @@ jobs:
 
     # 3) Run tests on the Spring Boot backend
     - stage: Run Tests
-      before_script:
-        # Move into the backend folder containing pom.xml
-        - cd backend
       script:
         # Run Maven tests in verbose mode with the "test" profile
         - mvn test -e -X -Dspring.profiles.active=test
