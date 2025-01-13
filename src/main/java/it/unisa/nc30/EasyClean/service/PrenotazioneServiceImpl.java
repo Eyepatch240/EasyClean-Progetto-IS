@@ -368,7 +368,6 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
 
     }
 
-
     private Prenotazione mapToPrenotazione(@NotNull PrenotazioneRequest prenotazioneRequest) {
         Prenotazione prenotazione = new Prenotazione();
         prenotazione.setId(prenotazioneRequest.getId());

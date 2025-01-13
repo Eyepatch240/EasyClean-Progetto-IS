@@ -52,7 +52,7 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
             .authorizeHttpRequests(request -> request
-                .requestMatchers("/login", "/refresh-token", "/stripe/webhook", "signup").permitAll() // Allow anyone (authenticated or not)
+                .requestMatchers("/login", "/refresh-token", "/stripe/webhook", "/signup").permitAll() // Allow anyone (authenticated or not)
                 .anyRequest().authenticated() // All other requests require authentication
             )
             .sessionManagement(session ->

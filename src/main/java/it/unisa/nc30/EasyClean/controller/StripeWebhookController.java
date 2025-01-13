@@ -19,8 +19,11 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
+/**
+ * Controller per gestire gli eventi webhook di Stripe.
+ * Questo controller riceve e processa gli eventi inviati da Stripe,
+ * come pagamenti completati, fatture pagate, ecc.
+ */
 @RestController
 @RequestMapping("/stripe/webhook")
 @Data
@@ -30,27 +33,41 @@ public class StripeWebhookController {
     private final PrenotazioneService prenotazioneService;
 
     @Value("${stripe.webhook-secret}")
-    private String webhookSecret;
+    private String webhookSecret; // Segreto per verificare la firma degli eventi Stripe
     private final PaymentAdapter paymentAdapter;
 
+    /**
+     * Costruttore per inizializzare il controller con i servizi necessari.
+     *
+     * @param paymentAdapter Adapter per gestire i pagamenti.
+     * @param prenotazioneService Servizio per gestire le prenotazioni.
+     */
     public StripeWebhookController(PaymentAdapter paymentAdapter, PrenotazioneService prenotazioneService) {
         this.paymentAdapter = paymentAdapter;
         this.prenotazioneService = prenotazioneService;
     }
 
+    /**
+     * Endpoint per gestire gli eventi webhook inviati da Stripe.
+     *
+     * @param payload Il corpo della richiesta in formato JSON.
+     * @param sigHeader L'intestazione "Stripe-Signature" per verificare l'autenticità dell'evento.
+     * @return Una stringa che indica l'esito della gestione dell'evento.
+     */
     @PostMapping(consumes = "application/json")
-    public String handleWebhookEvent(@RequestBody String payload, @RequestHeader("Stripe-Signature") String sigHeader) {
-        // Log the raw payload and headers for debugging
+    public String handleWebhookEvent(@RequestBody String payload,
+                                     @RequestHeader("Stripe-Signature") String sigHeader) {
+        // Log del payload e dell'header per debug
         logger.debug("Raw payload: {}", payload);
         logger.debug("Stripe-Signature header: {}", sigHeader);
 
-        // Verify the webhook secret
+        // Verifica che il segreto del webhook sia configurato
         if (webhookSecret == null || webhookSecret.isEmpty()) {
             logger.error("Webhook secret is null or empty");
             return "Webhook secret is null or empty";
         }
 
-        // Verify the signature and construct the event
+        // Verifica la firma e costruisce l'evento
         Event event = null;
         try {
             event = Webhook.constructEvent(payload, sigHeader, webhookSecret);
@@ -63,19 +80,21 @@ public class StripeWebhookController {
             return "Unexpected error";
         }
 
-        // Handle the event
+        // Gestione dell'evento in base al tipo
         try {
             switch (event.getType()) {
                 case "checkout.session.completed":
-                    handleCheckoutSessionCompleted(event);
-                    break;
-                case "checkout.session.expired":
-                    handlePaymentIntentCanceled(event);
+                    handleCheckoutSessionCompleted(event); // Gestione pagamento completato
                     break;
                 case "invoice.paid":
-                    handleInvoicePaid(event);
+                    handleInvoicePaid(event); // Gestione fattura pagata
                     break;
-                    // TODO: abbonamento cancellato dall'utente da stripe
+                case "checkout.session.expired":
+                    handlePaymentIntentCanceled(event); // Gestione pagamento annullato
+                    break;
+                case "payment_intent.canceled":
+                    handlePaymentIntentCanceled(event);
+                    break;
                 default:
                     logger.warn("Unexpected event type: {}", event.getType());
                     return "Unexpected event type";
@@ -88,6 +107,11 @@ public class StripeWebhookController {
         return "Success";
     }
 
+    /**
+     * Gestisce l'evento "checkout.session.completed", ovvero quando un pagamento è stato completato con successo.
+     *
+     * @param event L'evento Stripe contenente i dettagli della sessione di checkout.
+     */
     private void handleCheckoutSessionCompleted(Event event) {
         logger.debug("Handling checkout.session.completed event: {}", event);
 
@@ -104,7 +128,7 @@ public class StripeWebhookController {
 
                             logger.debug("Processing checkout session with ID: {}", sessionId);
 
-                            // Retrieve additional details if needed
+                            // Recupera ulteriori dettagli se necessario
                             String paymentIntentId = checkoutSession.getPaymentIntent();
                             Long amountTotal = checkoutSession.getAmountTotal();
                             String paymentStatus = checkoutSession.getPaymentStatus();
@@ -113,13 +137,19 @@ public class StripeWebhookController {
                             logger.debug("Amount Total: {}", amountTotal);
                             logger.debug("Payment Status: {}", paymentStatus);
 
-                            // Call your service to handle the successful checkout session
+                            // Chiama il servizio per gestire il pagamento completato
                             paymentAdapter.successfulPayment(sessionId);
                         },
                         () -> logger.error("Session object is null or could not be deserialized")
                 );
     }
 
+    /**
+     * Gestisce gli eventi "checkout.session.expired" e "payment_intent.canceled",
+     * ovvero quando un pagamento è stato annullato o è scaduto.
+     *
+     * @param event L'evento Stripe contenente i dettagli della sessione di checkout.
+     */
     private void handlePaymentIntentCanceled(Event event) {
         logger.debug("Handling canceled payments: {}", event);
 
@@ -135,12 +165,18 @@ public class StripeWebhookController {
                             }
 
                             logger.debug("Handling payment_intent.payment_failed for ID: {}", checkoutSession);
+                            // Chiama il servizio per eliminare il pagamento e la prenotazione associata
                             paymentAdapter.deletePaymentAndBooking(sessionId);
                         },
                         () -> logger.error("PaymentIntent object is null or could not be deserialized")
                 );
     }
 
+    /**
+     * Gestisce l'evento "invoice.paid", ovvero quando una fattura è stata pagata.
+     *
+     * @param event L'evento Stripe contenente i dettagli della fattura.
+     */
     private void handleInvoicePaid(Event event) {
         logger.debug("Handling invoice: {}", event);
 
@@ -149,17 +185,17 @@ public class StripeWebhookController {
                         stripeObject -> {
                             if (stripeObject instanceof Invoice invoice) {
 
-                                // Skip processing if the invoice amount is 0
+                                // Salta l'elaborazione se l'importo della fattura è 0
                                 if (invoice.getAmountPaid() == 0) {
                                     logger.debug("Skipping invoice with 0 amount: {}", invoice.getId());
                                     return;
                                 }
 
-                                // Retrieve the subscription ID from the invoice
+                                // Recupera l'ID della sottoscrizione dalla fattura
                                 String subscriptionId = invoice.getSubscription();
 
                                 if (subscriptionId != null && !subscriptionId.isEmpty()) {
-                                    // Retrieve the subscription object to get the creation timestamp
+                                    // Recupera l'oggetto sottoscrizione per ottenere la data di creazione
                                     Subscription subscription = null;
                                     try {
                                         subscription = Subscription.retrieve(subscriptionId);
@@ -169,13 +205,13 @@ public class StripeWebhookController {
                                     long subscriptionStartDate = subscription.getCreated();
                                     long invoiceCreatedDate = invoice.getCreated();
 
-                                    // Check if the invoice was created within a small time window after the subscription start
+                                    // Controlla se la fattura è stata creata poco dopo l'inizio della sottoscrizione
                                     if (Math.abs(invoiceCreatedDate - subscriptionStartDate) < 600) {
                                         logger.debug("First invoice paid for subscription: {}", subscriptionId);
-                                        // Let it be or perform any necessary initialization
+                                        // Non fare nulla o esegui eventuali inizializzazioni necessarie
                                     } else {
                                         logger.debug("Subsequent invoice paid for subscription: {}", subscriptionId);
-                                        // Call another method to handle the recurring payment
+                                        // Chiama un altro metodo per gestire il pagamento ricorrente
                                         paymentAdapter.successfulRecurringPayment(subscriptionId);
                                     }
                                 } else {
