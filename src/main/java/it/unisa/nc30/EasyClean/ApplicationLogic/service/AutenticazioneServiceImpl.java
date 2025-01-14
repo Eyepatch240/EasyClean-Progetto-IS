@@ -49,8 +49,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
         verify(request);
 
         Utente utente = utenteService.getUtenteByEmail(request.getEmail())
-                .orElseThrow(() -> new AuthenticationException("User not found with email: " + request.getEmail()) {
-                });
+                .orElseThrow(() -> new AuthenticationException("User not found with email: " + request.getEmail()) {});
 
         attachAccessToken(utente, response);
         attachRefreshToken(utente, response);
@@ -64,8 +63,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
             logger.info("Autenticazione riuscita per l'utente: {}", request.getEmail());
         } catch (AuthenticationException e) {
             logger.error("Autenticazione fallita per l'utente: {}", request.getEmail(), e);
-            throw new AuthenticationException("Autenticazione fallita per l'utente: " + request.getEmail(), e) {
-            };
+            throw new AuthenticationException("Autenticazione fallita per l'utente: " + request.getEmail(), e) {};
         }
     }
 
@@ -177,26 +175,21 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
     }
 
 
-    protected void briefUpdateCheck(UtenteFormRequest request) {
-        if (request.getEmail() != null) {
-            throw new IllegalArgumentException("L'email non può essere modificata.");
-        }
+    private void briefUpdateCheck(UtenteFormRequest request) {
+        if(request.getEmail() != null) {
+            throw new IllegalArgumentException("L'email non puo' essere modificata.");
+    }
         // Verifica che le password coincidano, se presenti
-        if (StringUtils.hasText(request.getPassword())) {
+        if (!(request.getPassword() == null || request.getPassword().isBlank())) {
             if (!request.getPassword().equals(request.getRepeatPassword())) {
                 throw new PasswordMismatchException("Password e ripeti password devono essere uguali.");
             }
 
-            // Recupera l'autenticazione corrente dal contesto di sicurezza
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-            // Ottiene l'utente principale dall'autenticazione
             UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
 
-            String oldPassword = request.getOldPassword();
-            oldPassword = encoder.encode(oldPassword);
-            if (!oldPassword.equals(userPrincipal.getPassword())) {
-                throw new PasswordMismatchException("La vecchia password è sbagliata.");
+            if(!encoder.matches(request.getOldPassword(), userPrincipal.getUtente().getPassword())) {
+                throw new PasswordMismatchException("La vecchia password e' sbagliata.");
             }
         }
     }
@@ -263,7 +256,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
         RefreshToken refreshToken = jwtService.findByToken(refreshTokenString)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid or expired refresh token."));
 
-        if (refreshToken.getExpiresAt().isBefore(LocalDateTime.now())) {
+        if(refreshToken.getExpiresAt().isBefore(LocalDateTime.now())) {
             jwtService.deleteToken(refreshToken);
             throw new IllegalArgumentException("The Refresh token has expired.");
         }
@@ -287,7 +280,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
     }
 
 
-    protected Utente mapToUtente(UtenteFormRequest request) {
+    private Utente mapToUtente(UtenteFormRequest request) {
         Utente utente = new Utente();
 
         utente.setNome(request.getNome());
@@ -295,9 +288,9 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
         utente.setCellulare(request.getCellulare());
 
         // Mappa l'indirizzo se fornito
-        if (request.getProvincia() != null && (request.getCitta() != null || request.getVia() != null))
+        if (request.getProvincia() != null || request.getCitta() != null || request.getVia() != null) {
             utente.setIndirizzo(mapToIndirizzo(request));
-
+        }
         // Codifica e imposta la password se fornita
         if (StringUtils.hasText(request.getPassword())) {
             String password = encoder.encode(request.getPassword());
@@ -308,7 +301,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
     }
 
 
-    protected Indirizzo mapToIndirizzo(UtenteFormRequest request) {
+    private Indirizzo mapToIndirizzo(UtenteFormRequest request) {
         Indirizzo indirizzo = new Indirizzo();
 
         indirizzo.setProvincia(request.getProvincia());

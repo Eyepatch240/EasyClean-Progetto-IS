@@ -144,64 +144,101 @@ public class PrenotazioneServiceImpl implements PrenotazioneService {
     @Transactional
     @Override
     public void updatePrenotazione(long id, PrenotazioneRequest prenotazioneRequest) throws AccessDeniedException {
+        // Log the start of the method
+        logger.info("Starting updatePrenotazione for ID: {}", id);
 
+        // Validate input
         if (prenotazioneRequest == null || id == 0) {
+            logger.error("Invalid input: prenotazioneRequest or ID is null");
             throw new IllegalArgumentException("La prenotazione o l'ID della prenotazione non può essere null");
         }
 
+        // Fetch the existing prenotazione
         Prenotazione existingPrenotazione = repo.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Prenotazione con ID " + id + " non trovata"));
+                .orElseThrow(() -> {
+                    logger.error("Prenotazione with ID {} not found", id);
+                    return new EntityNotFoundException("Prenotazione con ID " + id + " non trovata");
+                });
 
+        // Log the existing prenotazione
+        logger.info("Existing Prenotazione: ID={}, DataEOra={}, Durata={}, Provincia={}",
+                existingPrenotazione.getId(),
+                existingPrenotazione.getDataEOra(),
+                existingPrenotazione.getDurata(),
+                existingPrenotazione.getIndirizzo().getProvincia().name());
+
+        // Check if the prenotazione is editable
         isPrenotazioneEditable(existingPrenotazione);
 
-        // Check if the cadenza is not UNA_TANTUM
-        if (existingPrenotazione.getCadenza() != Cadenza.UNA_TANTUM) {
-            // If the cadenza is not UNA_TANTUM, ensure the date part (year, month, day) is not changed
-            if (prenotazioneRequest.getDataEOra() != null) {
+        // Handle date/time updates based on cadenza
+        if (prenotazioneRequest.getDataEOra() != null) {
+            logger.info("Updating DataEOra for Prenotazione ID: {}", existingPrenotazione.getId());
+
+            if (existingPrenotazione.getCadenza() != Cadenza.UNA_TANTUM) {
                 LocalDateTime existingDateTime = existingPrenotazione.getDataEOra();
                 LocalDateTime newDateTime = prenotazioneRequest.getDataEOra();
 
-                // Compare only the date part (year, month, day)
                 if (!existingDateTime.toLocalDate().equals(newDateTime.toLocalDate())) {
-                    throw new IllegalArgumentException("Non è possibile modificare la data (giorno) per prenotazioni con cadenza diversa da UNA_TANTUM");
+                    logger.error("Cannot change date for Prenotazione with cadenza diversa da UNA_TANTUM");
+                    throw new IllegalArgumentException("Non è possibile modificare la data per prenotazioni con cadenza diversa da UNA_TANTUM");
                 }
 
-                // Allow time (hour and minute) to be updated
                 existingPrenotazione.setDataEOra(LocalDateTime.of(
-                        existingDateTime.toLocalDate(), // Keep the same date
-                        newDateTime.toLocalTime()       // Update the time
+                        existingDateTime.toLocalDate(),
+                        newDateTime.toLocalTime()
                 ));
+            } else {
+                existingPrenotazione.setDataEOra(prenotazioneRequest.getDataEOra());
             }
-        } else {
-            // If cadenza is UNA_TANTUM, allow full update of dataEOra
-            Optional.ofNullable(prenotazioneRequest.getDataEOra())
-                    .ifPresent(existingPrenotazione::setDataEOra);
+
+            // Log the updated DataEOra
+            logger.info("Updated DataEOra for Prenotazione ID: {}", existingPrenotazione.getDataEOra());
         }
 
-        Optional.ofNullable(prenotazioneRequest.getStato())
-                .ifPresent(existingPrenotazione::setStato);
-
-        // Update indirizzo if provided
+        // Handle indirizzo updates
         Optional.ofNullable(prenotazioneRequest.getIndirizzo())
                 .ifPresent(newIndirizzo -> {
+                    logger.info("Updating Indirizzo for Prenotazione ID: {}", existingPrenotazione.getId());
+
                     Indirizzo indirizzo = existingPrenotazione.getIndirizzo();
                     indirizzo.setVia(Optional.ofNullable(newIndirizzo.getVia()).filter(via -> !via.isBlank()).orElse(indirizzo.getVia()));
                     indirizzo.setCitta(Optional.ofNullable(newIndirizzo.getCitta()).filter(citta -> !citta.isBlank()).orElse(indirizzo.getCitta()));
                     indirizzo.setProvincia(Optional.ofNullable(newIndirizzo.getProvincia()).orElse(indirizzo.getProvincia()));
                     existingPrenotazione.setIndirizzo(indirizzo);
+
+                    // Log the updated Indirizzo
+                    logger.info("Updated Indirizzo for Prenotazione ID: {}", existingPrenotazione.getIndirizzo());
                 });
 
-        List<Dipendente> dipendentiDisponibili = dipendenteService.getAvailableDipendenti(
-                existingPrenotazione.getIndirizzo().getProvincia().name(),
-                existingPrenotazione.getDataEOra(),
-                existingPrenotazione.getDurata()
-        );
+        // Fetch available workers
+        String provincia = existingPrenotazione.getIndirizzo().getProvincia().name();
+        LocalDateTime dataEOra = existingPrenotazione.getDataEOra();
+        int durata = existingPrenotazione.getDurata();
 
+        // Log the parameters being passed to getAvailableDipendenti
+        logger.info("Fetching available workers for Provincia: {}, DataEOra: {}, Durata: {}", provincia, LocalDateTime.of(2025, 01, 20, 12, 0, 0), durata);
+
+        List<Dipendente> dipendentiDisponibili = dipendenteService.getAvailableDipendenti("MILANO",LocalDateTime.of(2025, 01, 20, 12, 0, 0), 1);
+
+        // Log the result of getAvailableDipendenti
+        logger.info("Found {} available workers", dipendentiDisponibili.size());
+
+        if (dipendentiDisponibili.isEmpty()) {
+            logger.error("No available workers for Provincia: {}, DataEOra: {}, Durata: {}", provincia, dataEOra, durata);
+            throw new IllegalStateException("Nessun dipendente disponibile per l'orario richiesto "
+                    + existingPrenotazione.getDataEOra() + " " + existingPrenotazione.getDurata()
+                    + " " + existingPrenotazione.getIndirizzo().getProvincia().name());
+        }
+
+        // Check if the existing dipendente is still available
         if (!dipendentiDisponibili.contains(existingPrenotazione.getDipendente())) {
+            logger.info("Reassigning dipendente for Prenotazione ID: {}", existingPrenotazione.getId());
             existingPrenotazione.setDipendente(dipendentiDisponibili.getFirst());
         }
 
+        // Save the updated prenotazione
         repo.save(existingPrenotazione);
+        logger.info("Successfully updated Prenotazione ID: {}", existingPrenotazione.getId());
     }
 
     @Override

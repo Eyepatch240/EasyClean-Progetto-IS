@@ -37,140 +37,164 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class StripePaymentAdapter implements PaymentAdapter {
 
+    // Servizio per la gestione delle prenotazioni
     private final PrenotazioneService prenotazioneService;
+
+    // Chiave segreta di Stripe, configurata tramite application.properties
     @Value("${stripe.secret.key}")
     private String stripeSecretKey;
 
+    // Repository per la gestione dei pagamenti
     private final PagamentoRepository pagamentoRepository;
-    private final PrenotazioneRepository prenotazioneRepository;
-    private static final Logger logger = LoggerFactory.getLogger(StripePaymentAdapter.class);
 
+    // Repository per la gestione delle prenotazioni
+    private final PrenotazioneRepository prenotazioneRepository;
+
+    // Logger per tracciare le operazioni e gli errori
+    private static final Logger logger = LoggerFactory.getLogger(StripePaymentAdapter.class);
 
 
     @Override
     public PaymentResponse createOneTimePayment(Prenotazione prenotazione) throws PaymentException {
         try {
+            // Imposta la chiave segreta di Stripe
             Stripe.apiKey = stripeSecretKey;
 
+            // Crea una sessione di pagamento su Stripe utilizzando i parametri generati
             Session session = Session.create(createPaymentParams(prenotazione, PaymentType.ONE_TIME));
 
-            // Crea e salva il pagamento
+            // Crea un oggetto Pagamento per memorizzare i dettagli del pagamento
             Pagamento pagamento = Pagamento.builder()
-                    .paymentId(session.getId())
-                    .paymentType(PaymentType.ONE_TIME)
-                    .status(PaymentStatus.CREATED)
-                    .amount(toBigDecimalCents(prenotazione.getCosto()))
+                    .paymentId(session.getId()) // ID della sessione di pagamento
+                    .paymentType(PaymentType.ONE_TIME) // Tipo di pagamento (una tantum)
+                    .status(PaymentStatus.CREATED) // Stato iniziale del pagamento
+                    .amount(toBigDecimalCents(prenotazione.getCosto())) // Importo convertito in centesimi
                     .build();
 
+            // Salva il pagamento nel database
             pagamentoRepository.save(pagamento);
+
+            // Associa il pagamento alla prenotazione
             pagamento.getPrenotazioni().add(prenotazione);
             prenotazione.setPagamento(pagamento);
 
+            // Restituisce una risposta di successo con i dettagli del pagamento
             return PaymentResponse.builder()
-                    .status("success")
-                    .paymentId(session.getId())
-                    .checkoutUrl(session.getUrl())
+                    .status("success") // Stato del pagamento
+                    .paymentId(session.getId()) // ID del pagamento
+                    .checkoutUrl(session.getUrl()) // URL di checkout per completare il pagamento
                     .build();
+
         } catch (StripeException e) {
+            // Gestisce gli errori specifici di Stripe
+            logger.error("Errore durante la creazione del pagamento: {}", e.getMessage(), e);
             throw new PaymentException("Errore durante la creazione del pagamento");
         }
     }
 
     @Override
     public PaymentResponse createSubscription(Prenotazione prenotazione) throws PaymentException {
-
         try {
-            logger.debug("Creating subscription for Prenotazione: {}", prenotazione.getId());
+        // Log per tracciare l'inizio della creazione di una sottoscrizione
+        logger.debug("Creazione di una sottoscrizione per la Prenotazione: {}", prenotazione.getId());
 
-            // Verify Stripe API Key
+        // Verifica che la chiave segreta di Stripe sia configurata
             if (stripeSecretKey == null || stripeSecretKey.isEmpty()) {
-                throw new PaymentException("Stripe API key is not configured");
+            throw new PaymentException("La chiave API di Stripe non è configurata");
             }
+
+        // Imposta la chiave segreta di Stripe per l'API
             Stripe.apiKey = stripeSecretKey;
-            logger.debug("Using Stripe API Key: {}", stripeSecretKey);
+        logger.debug("Utilizzo della chiave API di Stripe: {}", stripeSecretKey);
 
-            // Generate payment parameters
+        // Genera i parametri per il pagamento della sottoscrizione
             SessionCreateParams params = createPaymentParams(prenotazione, PaymentType.SUBSCRIPTION);
-            logger.debug("Payment Parameters: {}", params);
+        logger.debug("Parametri di pagamento generati: {}", params);
 
-            // Create Stripe session
+        // Crea una sessione di pagamento su Stripe
             Session session = Session.create(params);
-            logger.debug("Stripe Session Created: {}", session.getId());
+        logger.debug("Sessione Stripe creata con ID: {}", session.getId());
 
-            // Create and save the payment
+        // Crea un oggetto Pagamento per memorizzare i dettagli della sottoscrizione
             Pagamento pagamento = Pagamento.builder()
-                    .paymentId(session.getId())
-                    .paymentType(PaymentType.SUBSCRIPTION)
-                    .status(PaymentStatus.CREATED)
-                    .amount(prenotazione.getCosto().multiply(BigDecimal.valueOf(100)).longValue())
+                .paymentId(session.getId()) // ID della sessione di pagamento
+                .paymentType(PaymentType.SUBSCRIPTION) // Tipo di pagamento (sottoscrizione)
+                .status(PaymentStatus.CREATED) // Stato iniziale del pagamento
+                .amount(prenotazione.getCosto().multiply(BigDecimal.valueOf(100)).longValue()) // Importo convertito in centesimi
                     .build();
 
-            logger.debug("Saving Pagamento: {}", pagamento);
+        // Salva il pagamento nel database
+        logger.debug("Salvataggio del Pagamento: {}", pagamento);
             pagamentoRepository.save(pagamento);
 
-            // Associate the payment with the booking
+        // Associa il pagamento alla prenotazione
             pagamento.getPrenotazioni().add(prenotazione);
-            logger.debug("Pagamento associated with Prenotazione: {}", prenotazione.getId());
+        logger.debug("Pagamento associato alla Prenotazione: {}", prenotazione.getId());
 
             prenotazione.setPagamento(pagamento);
 
-            // Return success response
+        // Restituisce una risposta di successo con i dettagli del pagamento
             return PaymentResponse.builder()
-                    .status("success")
-                    .paymentId(session.getId())
-                    .checkoutUrl(session.getUrl())
+                .status("success") // Stato del pagamento
+                .paymentId(session.getId()) // ID del pagamento
+                .checkoutUrl(session.getUrl()) // URL di checkout per completare il pagamento
                     .build();
+
         } catch (StripeException e) {
-            logger.error("Stripe API Error during subscription creation: {}", e.getMessage(), e);
-            throw new PaymentException("Errore durante la creazione dell'abbonamento: " + e.getMessage());
+        // Gestisce gli errori specifici di Stripe
+        logger.error("Errore API di Stripe durante la creazione della sottoscrizione: {}", e.getMessage(), e);
+        throw new PaymentException("Errore durante la creazione della sottoscrizione: " + e.getMessage());
         } catch (Exception e) {
-            logger.error("Unexpected error during subscription creation: {}", e.getMessage(), e);
-            throw new PaymentException("Errore imprevisto durante la creazione dell'abbonamento: " + e.getMessage());
+        // Gestisce eventuali errori imprevisti
+        logger.error("Errore imprevisto durante la creazione della sottoscrizione: {}", e.getMessage(), e);
+        throw new PaymentException("Errore imprevisto durante la creazione della sottoscrizione: " + e.getMessage());
         }
     }
 
     @Override
     public PaymentResponse refundPayment(Pagamento pagamento) throws PaymentException {
+    // Verifica se l'oggetto Pagamento è nullo
         if (pagamento == null) {
             logger.error("Pagamento object is null");
             throw new PaymentException("Pagamento non trovato");
         }
+    // Verifica se il paymentId è nullo
         if (pagamento.getPaymentId() == null) {
             logger.error("PaymentId is null for Pagamento: {}", pagamento.getId());
             throw new PaymentException("PaymentId non trovato");
         }
 
         try {
-            // Set the Stripe API key
+        // Imposta la chiave segreta di Stripe per l'API
             Stripe.apiKey = stripeSecretKey;
 
-            // Step 1: Determine if the payment is for a subscription or a one-time payment
+        // Passo 1: Determina se il pagamento è per una sottoscrizione o un pagamento una tantum
             if (pagamento.getPaymentType() == PaymentType.SUBSCRIPTION) {
-                // This is a subscription payment
+            // Questo è un pagamento per una sottoscrizione
                 logger.debug("Refunding subscription payment for paymentId: {}", pagamento.getPaymentId());
 
-                // Retrieve the subscription directly using the subscription ID (stored as paymentId)
+            // Recupera la sottoscrizione direttamente utilizzando l'ID della sottoscrizione (memorizzato come paymentId)
                 Subscription subscription = Subscription.retrieve(pagamento.getPaymentId());
 
-                // Refund the last invoice and cancel the subscription
+            // Rimborsa l'ultima fattura e cancella la sottoscrizione
                 refundLastInvoiceAndCancelSubscription(subscription);
 
-                // Update the payment status in your database
+            // Aggiorna lo stato del pagamento nel database
                 pagamento.setStatus(PaymentStatus.REFUNDED);
                 pagamentoRepository.save(pagamento);
                 logger.debug("Pagamento aggiornato a REFUNDED: {}", pagamento.getId());
 
-                // Return a success response
+            // Restituisce una risposta di successo
                 return PaymentResponse.builder()
                         .status("success")
                         .message("Rimborso completato per l'abbonamento")
                         .paymentId(subscription.getId())
                         .build();
             } else {
-                // This is a one-time payment
+            // Questo è un pagamento una tantum
                 logger.debug("Refunding one-time payment for paymentId: {}", pagamento.getPaymentId());
 
-                // Step 2: Retrieve the session using the sessionId stored in Pagamento
+            // Passo 2: Recupera la sessione utilizzando il sessionId memorizzato in Pagamento
                 Session session = retrieveCheckoutSession(pagamento.getPaymentId());
                 if (session == null) {
                     logger.error("Failed to retrieve session for paymentId: {}", pagamento.getPaymentId());
@@ -178,7 +202,7 @@ public class StripePaymentAdapter implements PaymentAdapter {
                 }
                 logger.debug("Retrieved session: {}", session.getId());
 
-                // Step 3: Get the paymentIntentId from the session
+            // Passo 3: Ottieni il paymentIntentId dalla sessione
                 String paymentIntentId = session.getPaymentIntent();
                 if (paymentIntentId == null) {
                     logger.error("PaymentIntent not found for session: {}", session.getId());
@@ -186,28 +210,28 @@ public class StripePaymentAdapter implements PaymentAdapter {
                 }
                 logger.debug("Retrieved paymentIntentId: {}", paymentIntentId);
 
-                // Step 4: Validate the amount
+            // Passo 4: Valida l'importo
                 if (pagamento.getAmount() == null || pagamento.getAmount() <= 0) {
                     logger.error("Invalid amount for refund: {}", pagamento.getAmount());
                     throw new PaymentException("Importo non valido per il rimborso: " + pagamento.getAmount());
                 }
 
-                // Step 5: Create a refund using the paymentIntentId
+            // Passo 5: Crea un rimborso utilizzando il paymentIntentId
                 RefundCreateParams params = RefundCreateParams.builder()
                         .setPaymentIntent(paymentIntentId)
-                        .setAmount(pagamento.getAmount()) // Optional: Specify the amount for partial refunds
+                    .setAmount(pagamento.getAmount()) // Opzionale: Specifica l'importo per rimborsi parziali
                         .build();
 
                 logger.debug("Creating refund with params: {}", params);
                 Refund refund = Refund.create(params);
                 logger.debug("Refund created: {}", refund.getId());
 
-                // Step 6: Update the payment status in your database
+            // Passo 6: Aggiorna lo stato del pagamento nel database
                 pagamento.setStatus(PaymentStatus.REFUNDED);
                 pagamentoRepository.save(pagamento);
                 logger.debug("Pagamento aggiornato a REFUNDED: {}", pagamento.getId());
 
-                // Step 7: Return a success response
+            // Passo 7: Restituisce una risposta di successo
                 return PaymentResponse.builder()
                         .status("success")
                         .message("Rimborso completato")
@@ -215,9 +239,11 @@ public class StripePaymentAdapter implements PaymentAdapter {
                         .build();
             }
         } catch (StripeException e) {
+        // Gestisce gli errori specifici di Stripe
             logger.error("Stripe API Error during refund: {}", e.getMessage(), e);
             throw new PaymentException("Errore durante il rimborso: " + e.getMessage());
         } catch (Exception e) {
+        // Gestisce eventuali errori imprevisti
             logger.error("Unexpected error during refund: {}", e.getMessage(), e);
             throw new PaymentException("Errore imprevisto durante il rimborso: " + e.getMessage());
         }
@@ -234,74 +260,97 @@ public class StripePaymentAdapter implements PaymentAdapter {
         return pagamentoRepository.findByPrenotazioneId(id).orElseThrow();
     }
 
+
     private SessionCreateParams createPaymentParams(Prenotazione prenotazione, PaymentType type) {
+    // Costruisce i parametri per la sessione di pagamento
         SessionCreateParams.Builder builder = SessionCreateParams.builder()
+            // Imposta la modalità di pagamento: PAYMENT per pagamenti una tantum, SUBSCRIPTION per sottoscrizioni
                 .setMode(type == PaymentType.ONE_TIME ?
                         SessionCreateParams.Mode.PAYMENT :
                         SessionCreateParams.Mode.SUBSCRIPTION)
+            // URL a cui l'utente verrà reindirizzato in caso di pagamento riuscito
                 .setSuccessUrl("https://localhost:5173/successPage")
+            // URL a cui l'utente verrà reindirizzato in caso di annullamento del pagamento
                 .setCancelUrl("https://localhost:5173/errorPage")
+            // Aggiunge un elemento alla linea di pagamento (line item) con i dettagli del servizio
                 .addLineItem(createLineItem(prenotazione, type))
+            // Imposta la scadenza della sessione di pagamento a 30 minuti dalla creazione
                 .setExpiresAt(Instant.now().plus(30, ChronoUnit.MINUTES).getEpochSecond());
 
+    // Restituisce i parametri configurati
         return builder.build();
     }
+
 
     private SessionCreateParams.LineItem createLineItem(Prenotazione prenotazione, PaymentType type) {
         SessionCreateParams.LineItem.PriceData priceData;
 
         if (type == PaymentType.SUBSCRIPTION) {
-            // Use recurring price for subscriptions
+        // Configura il prezzo per una sottoscrizione ricorrente
             priceData = SessionCreateParams.LineItem.PriceData.builder()
-                    .setCurrency("eur")
+                .setCurrency("eur") // Valuta: Euro
+                // Converte l'importo in centesimi (Stripe richiede l'importo in centesimi)
                     .setUnitAmount(prenotazione.getCosto().multiply(BigDecimal.valueOf(100)).longValue())
+                // Configura i dettagli del prodotto/servizio
                     .setProductData(SessionCreateParams.LineItem.PriceData.ProductData.builder()
-                            .setName("Servizio Pulizie")
-                            .setDescription("Prenotazione #" + prenotazione.getId())
+                        .setName("Servizio Pulizie") // Nome del servizio
+                        .setDescription("Prenotazione #" + prenotazione.getId()) // Descrizione con ID prenotazione
                             .build())
+                // Configura la ricorrenza del pagamento (es. settimanale, mensile)
                     .setRecurring(SessionCreateParams.LineItem.PriceData.Recurring.builder()
-                            .setInterval(getRecurringInterval(prenotazione.getCadenza()))
+                        .setInterval(getRecurringInterval(prenotazione.getCadenza())) // Imposta l'intervallo di ricorrenza
                             .build())
                     .build();
         } else {
-            // Use one-time price for one-time payments
+        // Configura il prezzo per un pagamento una tantum
             priceData = SessionCreateParams.LineItem.PriceData.builder()
-                    .setCurrency("eur")
+                .setCurrency("eur") // Valuta: Euro
+                // Converte l'importo in centesimi
                     .setUnitAmount(prenotazione.getCosto().multiply(BigDecimal.valueOf(100)).longValue())
+                // Configura i dettagli del prodotto/servizio
                     .setProductData(SessionCreateParams.LineItem.PriceData.ProductData.builder()
-                            .setName("Servizio Pulizie")
-                            .setDescription("Prenotazione #" + prenotazione.getId())
+                        .setName("Servizio Pulizie") // Nome del servizio
+                        .setDescription("Prenotazione #" + prenotazione.getId()) // Descrizione con ID prenotazione
                             .build())
                     .build();
         }
 
+    // Restituisce l'elemento della linea di pagamento configurato
         return SessionCreateParams.LineItem.builder()
-                .setPriceData(priceData)
-                .setQuantity(1L)
+            .setPriceData(priceData) // Imposta i dettagli del prezzo
+            .setQuantity(1L) // Quantità: 1 (un solo servizio per prenotazione)
                 .build();
     }
 
+
     private SessionCreateParams.LineItem.PriceData.Recurring.Interval getRecurringInterval(Cadenza cadenza) {
+        // Costruisce un oggetto per configurare l'intervallo di ricorrenza
         SessionCreateParams.LineItem.PriceData.Recurring.Builder recurringBuilder =
                 SessionCreateParams.LineItem.PriceData.Recurring.builder();
 
+        // Configura l'intervallo di ricorrenza in base alla cadenza specificata
         switch (cadenza) {
             case SETTIMANALE:
+                // Imposta l'intervallo a "settimanale" con un conteggio di 1 (ogni settimana)
                 recurringBuilder.setInterval(SessionCreateParams.LineItem.PriceData.Recurring.Interval.WEEK)
-                        .setIntervalCount(1L); // Weekly
+                        .setIntervalCount(1L); // Ogni settimana
                 break;
             case BISETTIMANALE:
+                // Imposta l'intervallo a "settimanale" con un conteggio di 2 (ogni 2 settimane)
                 recurringBuilder.setInterval(SessionCreateParams.LineItem.PriceData.Recurring.Interval.WEEK)
-                        .setIntervalCount(2L); // Every 2 weeks
+                        .setIntervalCount(2L); // Ogni 2 settimane
                 break;
             case MENSILE:
+                // Imposta l'intervallo a "mensile" con un conteggio di 1 (ogni mese)
                 recurringBuilder.setInterval(SessionCreateParams.LineItem.PriceData.Recurring.Interval.MONTH)
-                        .setIntervalCount(1L); // Monthly
+                        .setIntervalCount(1L); // Ogni mese
                 break;
             default:
+                // Lancia un'eccezione se la cadenza non è supportata
                 throw new IllegalArgumentException("Cadenza non supportata: " + cadenza);
         }
 
+        // Restituisce l'intervallo di ricorrenza configurato
         return recurringBuilder.build().getInterval();
     }
 
@@ -317,210 +366,232 @@ public class StripePaymentAdapter implements PaymentAdapter {
 
     @Transactional
     public void successfulPayment(String paymentId) {
+    // Imposta la chiave segreta di Stripe per l'API
         Stripe.apiKey = stripeSecretKey;
 
-        // Retrieve the Checkout Session from Stripe using the session ID (paymentId)
+    // Recupera la sessione di pagamento da Stripe utilizzando l'ID della sessione (paymentId)
         Session session = retrieveCheckoutSession(paymentId);
 
-        // Find the payment record in your database
+    // Trova il record del pagamento nel database
         Optional<Pagamento> pagamento = pagamentoRepository.findByPaymentId(paymentId);
 
         if (pagamento.isPresent()) {
             Pagamento payment = pagamento.get();
 
-            // Check if the payment is for a subscription
+        // Verifica se il pagamento è per una sottoscrizione
             if (session.getSubscription() != null) {
-                // This is a subscription payment
+            // Questo è un pagamento per una sottoscrizione
                 String subscriptionId = session.getSubscription();
 
-                // Update the paymentId to the subscription ID for future reference
+            // Aggiorna il paymentId con l'ID della sottoscrizione per riferimenti futuri
                 payment.setPaymentId(subscriptionId);
 
                 try {
-                    // Retrieve the subscription details from Stripe
+                // Recupera i dettagli della sottoscrizione da Stripe
                     Subscription subscription = Subscription.retrieve(subscriptionId);
 
-                    // Find associated bookings (prenotazioni) for this payment
+                // Trova le prenotazioni associate a questo pagamento
                     List<Prenotazione> prenotazioni = pagamentoRepository.findPrenotazioniByPagamentoId(payment.getId());
 
-                    // Tweak the subscription based on the first booking (if any)
+                // Modifica la sottoscrizione in base alla prima prenotazione (se presente)
                     if (!prenotazioni.isEmpty()) {
                         tweakSubscription(subscription, prenotazioni.getFirst());
                     }
 
                 } catch (StripeException e) {
-                    throw new RuntimeException("Failed to retrieve subscription details", e);
+                throw new RuntimeException("Errore durante il recupero dei dettagli della sottoscrizione", e);
                 }
             }
 
-            // Update the payment status to COMPLETED
+        // Aggiorna lo stato del pagamento a COMPLETATO
             payment.setStatus(PaymentStatus.COMPLETED);
 
-            // Save the updated payment record
+        // Salva il record del pagamento aggiornato
             pagamentoRepository.save(payment);
         } else {
-            logger.error("Payment not found for paymentId: {}", paymentId);
+        // Logga un errore se il pagamento non viene trovato
+        logger.error("Pagamento non trovato per paymentId: {}", paymentId);
         }
     }
 
     @Override
     public void successfulRecurringPayment(String paymentId) {
+        // Imposta la chiave segreta di Stripe per l'API
         Stripe.apiKey = stripeSecretKey;
 
         try {
-            // Step 1: Retrieve the payment and associated prenotazioni
+            // Passo 1: Recupera il pagamento e le prenotazioni associate
             Pagamento pagamento = pagamentoRepository.findByPaymentId(paymentId)
                     .orElseThrow(() -> new RuntimeException("Pagamento non trovato per paymentId: " + paymentId));
 
+            // Recupera le prenotazioni associate al pagamento
             List<Prenotazione> prenotazioni = pagamentoRepository.findPrenotazioniByPagamentoId(pagamento.getId());
             if (prenotazioni.isEmpty()) {
                 throw new RuntimeException("Nessuna prenotazione trovata per il pagamento: " + pagamento.getId());
             }
 
+            // Prendi la prima prenotazione dalla lista (supponendo che ce ne sia almeno una)
             Prenotazione prenotazione = prenotazioni.getFirst();
 
-            // Step 2: Create recurrence and calculate postponeDays
+            // Passo 2: Crea la ricorrenza e calcola i giorni di posticipo
             int postponeDays = prenotazioneService.createRecurrence(prenotazione);
 
-            // Step 3: Retrieve the subscription
+            // Passo 3: Recupera la sottoscrizione da Stripe utilizzando l'ID del pagamento
             Subscription subscription = Subscription.retrieve(paymentId);
 
+            // Verifica se il posticipo è superiore a 7 giorni
             if (postponeDays > 7) {
-                // Step 4: Refund the last invoice and cancel the subscription
+                // Passo 4: Se il posticipo è superiore a 7 giorni, rimborsa l'ultima fattura e cancella la sottoscrizione
                 refundLastInvoiceAndCancelSubscription(subscription);
             } else {
-                // Step 5: Update the billing cycle anchor and set prorations
+                // Passo 5: Se il posticipo è inferiore o uguale a 7 giorni, aggiorna l'ancoraggio del ciclo di fatturazione
+                // e imposta le proroghe per adattare la sottoscrizione alla nuova data
                 updateBillingCycleAnchor(subscription, postponeDays, prenotazione.getCadenza());
-                logger.debug("Booking postponed by {} days", postponeDays);
+                logger.debug("Prenotazione posticipata di {} giorni", postponeDays);
             }
         } catch (StripeException e) {
+            // Gestisce gli errori specifici di Stripe
             throw new RuntimeException("Errore durante il pagamento ricorrente: " + e.getMessage(), e);
         }
     }
 
     private void refundLastInvoiceAndCancelSubscription(Subscription subscription) throws StripeException {
+    // Imposta la chiave segreta di Stripe per l'API
         Stripe.apiKey = stripeSecretKey;
 
-        // Step 1: Retrieve all invoices for the subscription
+    // Passo 1: Recupera tutte le fatture associate alla sottoscrizione
         Map<String, Object> invoiceParams = new HashMap<>();
-        invoiceParams.put("subscription", subscription.getId());
-        InvoiceCollection invoices = Invoice.list(invoiceParams);
+    invoiceParams.put("subscription", subscription.getId()); // Filtra le fatture per l'ID della sottoscrizione
+    InvoiceCollection invoices = Invoice.list(invoiceParams); // Ottieni la lista delle fatture
 
-        // Step 2: Find the latest non-zero invoice
+    // Passo 2: Trova l'ultima fattura con un importo diverso da zero
         Invoice latestNonZeroInvoice = null;
         for (Invoice invoice : invoices.getData()) {
             if (invoice.getAmountDue() > 0) {
-                latestNonZeroInvoice = invoice;
-                break; // Stop at the first non-zero invoice (latest one)
+            latestNonZeroInvoice = invoice; // Memorizza l'ultima fattura con importo diverso da zero
+            break; // Interrompi il ciclo una volta trovata la fattura
             }
         }
 
+    // Se non viene trovata alcuna fattura con importo diverso da zero, lancia un'eccezione
         if (latestNonZeroInvoice == null) {
             throw new RuntimeException("Nessuna invoice con importo diverso da 0 trovata per la subscription: " + subscription.getId());
         }
 
-        // Step 3: Retrieve the payment intent or charge from the invoice
+    // Passo 3: Recupera il payment intent (intento di pagamento) dalla fattura
         String paymentIntentId = latestNonZeroInvoice.getPaymentIntent();
 
+    // Se il payment intent non è presente, lancia un'eccezione
         if (paymentIntentId == null) {
             throw new RuntimeException("Nessun payment intent trovato per l'invoice: " + latestNonZeroInvoice.getId());
         }
 
-        // Step 4: Create a refund for the payment intent
+    // Passo 4: Crea un rimborso per il payment intent
         RefundCreateParams refundParams = RefundCreateParams.builder()
-            .setPaymentIntent(paymentIntentId)
-            .build();
+            .setPaymentIntent(paymentIntentId) // Imposta l'ID del payment intent da rimborsare
+                .build();
 
+    // Esegue il rimborso
         Refund.create(refundParams);
 
-        // Step 5: Cancel the subscription
-        Subscription canceledSubscription = subscription.cancel();
-        logger.debug("Subscription cancellata: {}", canceledSubscription.getId());
+    // Passo 5: Cancella la sottoscrizione
+    Subscription canceledSubscription = subscription.cancel(); // Cancella la sottoscrizione
+    logger.debug("Subscription cancellata: {}", canceledSubscription.getId()); // Logga l'ID della sottoscrizione cancellata
     }
 
     private void updateBillingCycleAnchor(Subscription subscription, int postponeDays, Cadenza cadenza) throws StripeException {
+    // Imposta la chiave segreta di Stripe per l'API
         Stripe.apiKey = stripeSecretKey;
 
+    // Determina il numero di giorni corrispondenti alla cadenza specificata
         int ggCadenza;
         switch (cadenza) {
-            case SETTIMANALE -> ggCadenza = 7;
-            case BISETTIMANALE -> ggCadenza = 14;
-            case MENSILE -> ggCadenza = 30;
-            default -> throw new IllegalArgumentException("Unsupported cadenza: " + cadenza);
+        case SETTIMANALE -> ggCadenza = 7; // Cadenza settimanale: 7 giorni
+        case BISETTIMANALE -> ggCadenza = 14; // Cadenza bisettimanale: 14 giorni
+        case MENSILE -> ggCadenza = 30; // Cadenza mensile: 30 giorni (approssimato)
+        default -> throw new IllegalArgumentException("Cadenza non supportata: " + cadenza);
         }
 
-        // Calculate the new trial end date: 2 days before the next booking
+    // Calcola la nuova data di fine del periodo di prova:
+    // - Parte dalla data corrente (Instant.now())
+    // - Aggiunge i giorni di posticipo (postponeDays)
+    // - Aggiunge i giorni corrispondenti alla cadenza (ggCadenza)
+    // Il risultato è una data che rappresenta 2 giorni prima del prossimo appuntamento.
         Instant newTrialEnd = Instant.now()
-                .plus(postponeDays, ChronoUnit.DAYS) // Add postponeDays to today
-                .plus(ggCadenza, ChronoUnit.DAYS);
+            .plus(postponeDays, ChronoUnit.DAYS) // Aggiunge i giorni di posticipo
+            .plus(ggCadenza, ChronoUnit.DAYS); // Aggiunge i giorni della cadenza
 
-        // Update the subscription with the new trial end date
+    // Configura i parametri per aggiornare la sottoscrizione:
+    // - Imposta la nuova data di fine del periodo di prova (newTrialEnd)
+    // - Disabilita il comportamento di prorata (ProrationBehavior.NONE) per evitare addebiti aggiuntivi
         SubscriptionUpdateParams updateParams = SubscriptionUpdateParams.builder()
-                .setTrialEnd(newTrialEnd.getEpochSecond()) // Set the new trial end date
-                .setProrationBehavior(SubscriptionUpdateParams.ProrationBehavior.NONE) // Avoid proration
+            .setTrialEnd(newTrialEnd.getEpochSecond()) // Imposta la nuova data di fine del periodo di prova
+            .setProrationBehavior(SubscriptionUpdateParams.ProrationBehavior.NONE) // Disabilita la prorata
                 .build();
 
+    // Aggiorna la sottoscrizione con i nuovi parametri
         Subscription updatedSubscription = subscription.update(updateParams);
-        logger.debug("New trial end set to: {}", updatedSubscription.getTrialEnd());
+
+    // Logga la nuova data di fine del periodo di prova per tracciare l'aggiornamento
+    logger.debug("Nuova data di fine del periodo di prova impostata a: {}", updatedSubscription.getTrialEnd());
     }
 
     private void tweakSubscription(Subscription subscription, Prenotazione prenotazione) throws StripeException {
+        // Imposta la chiave segreta di Stripe per l'API
         Stripe.apiKey = stripeSecretKey;
 
-        // Get the first booking date
+        // Recupera la data e l'ora della prima prenotazione
         LocalDateTime firstBookingDate = prenotazione.getDataEOra();
 
-        int cadenceDays;
-        switch (prenotazione.getCadenza()) {
-            case Cadenza.SETTIMANALE:
-                cadenceDays = 7;
-                break;
-            case Cadenza.BISETTIMANALE:
-                cadenceDays = 14;
-                break;
-            case Cadenza.MENSILE:
-                cadenceDays = 30; // Approximate for a month
-                break;
-            default:
-                throw new IllegalArgumentException("Invalid cadence type.");
-        }
+        // Determina il numero di giorni corrispondenti alla cadenza della prenotazione
+        int cadenceDays = switch (prenotazione.getCadenza()) {
+            case Cadenza.SETTIMANALE -> 7; // Cadenza settimanale: 7 giorni
+            case Cadenza.BISETTIMANALE -> 14; // Cadenza bisettimanale: 14 giorni
+            case Cadenza.MENSILE -> 30; // Cadenza mensile: 30 giorni (approssimato)
+            default -> throw new IllegalArgumentException("Tipo di cadenza non valido.");
+        };
 
-        // Calculate the next booking date based on the cadence
+        // Calcola la data della prossima prenotazione in base alla cadenza
         LocalDateTime nextBookingDate = firstBookingDate.plusDays(cadenceDays);
 
-        // Calculate the number of days between today and the next booking date
+        // Calcola il numero di giorni tra oggi e la prossima prenotazione
         long daysUntilNextBooking = ChronoUnit.DAYS.between(
                 Instant.now().atZone(ZoneOffset.UTC).toLocalDate(),
                 nextBookingDate.toLocalDate()
         );
 
+        // Se la prossima prenotazione è entro il periodo della cadenza
         if (daysUntilNextBooking <= cadenceDays) {
-            // If the next booking is within the cadence, use billing_cycle_anchor
+            // Utilizza il billing_cycle_anchor per sincronizzare il ciclo di fatturazione
             long billingCycleAnchor = nextBookingDate
-                    .minusDays(2) // 2 days before the next booking
-                    .atZone(ZoneOffset.UTC) // Convert to UTC
-                    .toEpochSecond(); // Convert to Unix timestamp (seconds)
+                    .minusDays(2) // 2 giorni prima della prossima prenotazione
+                    .atZone(ZoneOffset.UTC) // Converte in UTC
+                    .toEpochSecond(); // Converte in timestamp Unix (secondi)
 
+            // Configura i parametri per aggiornare la sottoscrizione
             Map<String, Object> parameters = new HashMap<>();
-            parameters.put("billing_cycle_anchor", billingCycleAnchor);
-            parameters.put("proration_behavior", "none");
+            parameters.put("billing_cycle_anchor", billingCycleAnchor); // Imposta l'ancoraggio del ciclo di fatturazione
+            parameters.put("proration_behavior", "none"); // Disabilita la prorata
 
+            // Aggiorna la sottoscrizione con i nuovi parametri
             Subscription updatedSubscription = subscription.update(parameters);
-            logger.debug("Updated subscription with billing_cycle_anchor: {}", updatedSubscription.getBillingCycleAnchor());
+            logger.debug("Sottoscrizione aggiornata con billing_cycle_anchor: {}", updatedSubscription.getBillingCycleAnchor());
         } else {
-            // If the next booking is beyond the cadence, use trial period
+            // Se la prossima prenotazione è oltre il periodo della cadenza, utilizza un periodo di prova
             long trialEnd = nextBookingDate
-                    .minusDays(2) // 2 days before the next booking
-                    .atZone(ZoneOffset.UTC) // Convert to UTC
-                    .toEpochSecond(); // Convert to Unix timestamp (seconds)
+                    .minusDays(2) // 2 giorni prima della prossima prenotazione
+                    .atZone(ZoneOffset.UTC) // Converte in UTC
+                    .toEpochSecond(); // Converte in timestamp Unix (secondi)
 
+            // Configura i parametri per aggiornare la sottoscrizione con un periodo di prova
             SubscriptionUpdateParams updateParams = SubscriptionUpdateParams.builder()
-                    .setTrialEnd(trialEnd)
-                    .setProrationBehavior(SubscriptionUpdateParams.ProrationBehavior.NONE)
+                    .setTrialEnd(trialEnd) // Imposta la fine del periodo di prova
+                    .setProrationBehavior(SubscriptionUpdateParams.ProrationBehavior.NONE) // Disabilita la prorata
                     .build();
 
+            // Aggiorna la sottoscrizione con i nuovi parametri
             Subscription updatedSubscription = subscription.update(updateParams);
-            logger.debug("Updated subscription with trial_end: {}", updatedSubscription.getTrialEnd());
+            logger.debug("Sottoscrizione aggiornata con trial_end: {}", updatedSubscription.getTrialEnd());
         }
     }
 

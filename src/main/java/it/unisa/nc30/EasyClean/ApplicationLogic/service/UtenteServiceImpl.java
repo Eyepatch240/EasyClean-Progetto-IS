@@ -23,7 +23,6 @@ public class UtenteServiceImpl implements UtenteService {
 
     /**
      * Crea un nuovo utente nel database.
-     *
      * @param utente L'oggetto Utente da salvare.
      */
     public void createUtente(Utente utente) {
@@ -32,7 +31,6 @@ public class UtenteServiceImpl implements UtenteService {
 
     /**
      * Recupera un utente dal database tramite il suo ID.
-     *
      * @param id L'ID dell'utente da cercare.
      * @return L'oggetto Utente trovato o null se non esiste.
      */
@@ -41,14 +39,13 @@ public class UtenteServiceImpl implements UtenteService {
     }
 
     public void existsById(long id) throws EntityNotFoundException {
-        if (!repo.existsById(id)) {
+        if(!repo.existsById(id)) {
             throw new EntityNotFoundException("Nessun utente con l'id " + id + " trovato.");
         }
     }
 
     /**
      * Recupera un utente dal database tramite la sua email.
-     *
      * @param email L'email dell'utente da cercare.
      * @return Un Optional contenente l'oggetto Utente trovato, se presente.
      */
@@ -58,31 +55,24 @@ public class UtenteServiceImpl implements UtenteService {
 
     /**
      * Recupera tutti gli utenti presenti nel database.
-     *
      * @return Una lista di tutti gli utenti.
      */
     public List<Utente> getAllUtenti() {
         return repo.findAll();
     }
 
-    public List<UtenteSummaryDTO> getAllUtenteSummaries() {
-        return repo.findAllUtenteSummaries();
-    }
+    public List<UtenteSummaryDTO> getAllUtenteSummaries() {return repo.findAllUtenteSummaries();}
 
     /**
      * Aggiorna i dati di un utente esistente nel database.
-     *
      * @param utente L'oggetto Utente con i nuovi dati da aggiornare.
      * @throws IllegalArgumentException Se l'utente è null o non ha un ID valido.
-     * @throws EntityNotFoundException  Se l'utente con l'ID specificato non esiste.
+     * @throws EntityNotFoundException Se l'utente con l'ID specificato non esiste.
      */
     @Transactional
     public void updateUtente(Utente utente) {
-        if (utente == null) {
+        if (utente == null || utente.getId() == 0) {
             throw new IllegalArgumentException("L'utente non può essere null");
-        }
-        if (!repo.existsById(utente.getId())) {
-            throw new EntityNotFoundException("Utente con ID " + utente.getId() + " non trovato");
         }
 
         // Aggiornamento con lambda
@@ -112,7 +102,6 @@ public class UtenteServiceImpl implements UtenteService {
 
     /**
      * Elimina un utente dal database tramite il suo ID.
-     *
      * @param id L'ID dell'utente da eliminare.
      */
     public void deleteUtente(long id) {

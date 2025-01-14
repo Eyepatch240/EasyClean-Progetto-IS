@@ -8,7 +8,7 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-@ToString(exclude = "utente")
+@ToString(exclude = {"utente", "dipendente", "pagamento"})
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

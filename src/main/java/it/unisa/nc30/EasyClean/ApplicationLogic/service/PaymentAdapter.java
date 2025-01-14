@@ -46,15 +46,48 @@ public interface PaymentAdapter {
      */
     Pagamento getPagamento(Long id) throws PaymentException;
 
+    /**
+     * Recupera un pagamento in base all'ID della prenotazione associata.
+     *
+     * @param id l'ID della prenotazione associata al pagamento
+     * @return il pagamento associato alla prenotazione
+     */
     Pagamento getByPrenotazioneId(long id);
 
+    /**
+     * Elimina un pagamento e la prenotazione associata in base all'ID del pagamento.
+     *
+     * @param paymentId l'ID del pagamento da eliminare
+     */
     void deletePaymentAndBooking(String paymentId);
 
+    /**
+     * Gestisce il completamento di un pagamento una tantum.
+     *
+     * @param paymentId l'ID del pagamento completato
+     */
     void successfulPayment(String paymentId);
 
+    /**
+     * Gestisce il completamento di un pagamento ricorrente.
+     *
+     * @param paymentId l'ID del pagamento ricorrente completato
+     */
     void successfulRecurringPayment(String paymentId);
 
+    /**
+     * Recupera una lista di prenotazioni associate a un pagamento specifico.
+     *
+     * @param id l'ID del pagamento
+     * @return una lista di prenotazioni associate al pagamento
+     */
     List<Prenotazione> getByPagamento_id(long id);
 
+    /**
+     * Recupera un pagamento in base all'ID della sessione di pagamento.
+     *
+     * @param sessionId l'ID della sessione di pagamento
+     * @return un Optional contenente il pagamento trovato, se presente
+     */
     Optional<Pagamento> findByPaymentId(String sessionId);
 }

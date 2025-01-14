@@ -68,7 +68,7 @@ public class StripeWebhookController {
         }
 
         // Verifica la firma e costruisce l'evento
-        Event event = null;
+        Event event;
         try {
             event = Webhook.constructEvent(payload, sigHeader, webhookSecret);
             logger.debug("Webhook event constructed successfully: {}", event.getType());
@@ -90,10 +90,7 @@ public class StripeWebhookController {
                     handleInvoicePaid(event); // Gestione fattura pagata
                     break;
                 case "checkout.session.expired":
-                    handlePaymentIntentCanceled(event); // Gestione pagamento annullato
-                    break;
-                case "payment_intent.canceled":
-                    handlePaymentIntentCanceled(event);
+                    handlePaymentIntentCanceled(event); // Gestione pagamento annullato/scaduto
                     break;
                 default:
                     logger.warn("Unexpected event type: {}", event.getType());
@@ -196,7 +193,7 @@ public class StripeWebhookController {
 
                                 if (subscriptionId != null && !subscriptionId.isEmpty()) {
                                     // Recupera l'oggetto sottoscrizione per ottenere la data di creazione
-                                    Subscription subscription = null;
+                                    Subscription subscription;
                                     try {
                                         subscription = Subscription.retrieve(subscriptionId);
                                     } catch (StripeException e) {
