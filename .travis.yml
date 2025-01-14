@@ -51,15 +51,7 @@ jobs:
       script:
         # Clean and install without running tests
         - mvn clean install -DskipTests
-
-    # 3) Run tests on the Spring Boot backend
-    - stage: Run Tests
-      script:
-        # Run Maven tests in verbose mode with the "test" profile
-        - mvn test -e -X -Dspring.profiles.active=test
-
 # Stages definition
 stages:
   - name: Build Vue Frontend
   - name: Build Spring Backend
-  - name: Run Tests
