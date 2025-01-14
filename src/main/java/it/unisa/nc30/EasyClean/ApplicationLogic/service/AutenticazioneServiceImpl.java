@@ -179,7 +179,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
     private void briefUpdateCheck(UtenteFormRequest request) {
         if(request.getEmail() != null) {
             throw new IllegalArgumentException("L'email non puo' essere modificata.");
-    }
+        }
         // Verifica che le password coincidano, se presenti
         if (!(request.getPassword() == null || request.getPassword().isBlank())) {
             if (!request.getPassword().equals(request.getRepeatPassword())) {
@@ -189,14 +189,9 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
 
-            String oldPassword = request.getOldPassword();
-            oldPassword = encoder.encode(oldPassword);
-
-            if(!oldPassword.equals(userPrincipal.getUtente().getPassword())) {
+            if(!encoder.matches(request.getOldPassword(), userPrincipal.getUtente().getPassword())) {
                 throw new PasswordMismatchException("La vecchia password e' sbagliata.");
-
             }
-
         }
     }
 
