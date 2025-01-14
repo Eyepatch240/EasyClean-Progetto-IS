@@ -131,7 +131,6 @@ class AutenticazioneServiceImplTest {
     }
 
     @Test
-    @Disabled
     void getUser_Success() {
         UserPrincipal userPrincipal = mock(UserPrincipal.class);
         Utente utente = new Utente();
