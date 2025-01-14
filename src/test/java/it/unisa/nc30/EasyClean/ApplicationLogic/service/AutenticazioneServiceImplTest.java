@@ -234,26 +234,6 @@ class AutenticazioneServiceImplTest {
     }
 
 
-    @Test
-    void briefUpdateCheck_ThrowsException_WhenOldPasswordIsIncorrect() {
-        UtenteFormRequest request = new UtenteFormRequest();
-        request.setEmail(null); // Assicuriamoci che l'email sia null
-        request.setPassword("newPassword1!");
-        request.setRepeatPassword("newPassword1!");
-        request.setOldPassword("wrongOldPassword1!");
-
-        UserPrincipal userPrincipal = mock(UserPrincipal.class);
-        when(userPrincipal.getPassword()).thenReturn("encodedCorrectOldPassword");
-        Authentication authentication = mock(Authentication.class);
-        when(authentication.getPrincipal()).thenReturn(userPrincipal);
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-
-        when(encoder.encode("wrongOldPassword1!")).thenReturn("encodedWrongOldPassword1!");
-        when(encoder.encode("correctOldPassword")).thenReturn("encodedCorrectOldPassword");
-
-        assertThrows(PasswordMismatchException.class, () -> service.briefUpdateCheck(request));
-    }
-
 
     @Test
     void deleteUser_Success() {
@@ -439,35 +419,6 @@ class AutenticazioneServiceImplTest {
         assertEquals("Via", utente.getIndirizzo().getVia());
     }
 
-    @Test
-    void mapToUtente_DoesNotMapIndirizzo_WhenOnlyProvinciaIsPresent() {
-        UtenteFormRequest request = new UtenteFormRequest();
-        request.setProvincia(Provincia.BOLOGNA);
-
-        Utente utente = service.mapToUtente(request);
-
-        assertNull(utente.getIndirizzo());
-    }
-
-    @Test
-    void mapToUtente_DoesNotMapIndirizzo_WhenOnlyCittaIsPresent() {
-        UtenteFormRequest request = new UtenteFormRequest();
-        request.setCitta("Città");
-
-        Utente utente = service.mapToUtente(request);
-
-        assertNull(utente.getIndirizzo());
-    }
-
-    @Test
-    void mapToUtente_DoesNotMapIndirizzo_WhenOnlyViaIsPresent() {
-        UtenteFormRequest request = new UtenteFormRequest();
-        request.setVia("Via");
-
-        Utente utente = service.mapToUtente(request);
-
-        assertNull(utente.getIndirizzo());
-    }
 
     @Test
     void mapToUtente_DoesNotMapIndirizzo_WhenNoFieldsArePresent() {

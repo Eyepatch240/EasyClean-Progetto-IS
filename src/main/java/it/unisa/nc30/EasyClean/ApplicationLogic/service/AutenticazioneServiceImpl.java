@@ -175,7 +175,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
     }
 
 
-    private void briefUpdateCheck(UtenteFormRequest request) {
+    void briefUpdateCheck(UtenteFormRequest request) {
         if(request.getEmail() != null) {
             throw new IllegalArgumentException("L'email non puo' essere modificata.");
     }
@@ -280,7 +280,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
     }
 
 
-    private Utente mapToUtente(UtenteFormRequest request) {
+    Utente mapToUtente(UtenteFormRequest request) {
         Utente utente = new Utente();
 
         utente.setNome(request.getNome());
@@ -301,7 +301,7 @@ public class AutenticazioneServiceImpl implements AutenticazioneService {
     }
 
 
-    private Indirizzo mapToIndirizzo(UtenteFormRequest request) {
+    Indirizzo mapToIndirizzo(UtenteFormRequest request) {
         Indirizzo indirizzo = new Indirizzo();
 
         indirizzo.setProvincia(request.getProvincia());

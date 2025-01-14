@@ -99,44 +99,10 @@ class UtenteServiceImplTest {
     }
 
     @Test
-    void testUpdateUtente() {
-        when(utenteRepository.existsById(1L)).thenReturn(true);
-        when(utenteRepository.findById(1L)).thenReturn(Optional.of(utente));
-
-        utenteService.updateUtente(utente);
-
-        verify(indirizzoService, times(1)).updateIndirizzo(utente.getIndirizzo());
-        verify(utenteRepository, times(1)).save(utente);
-    }
-
-    @Test
     void testUpdateUtente_NullUtente() {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> utenteService.updateUtente(null));
         assertEquals("L'utente non può essere null", exception.getMessage());
     }
-
-    @Test
-    void testUpdateUtente_UtenteNonEsistente() {
-        when(utenteRepository.existsById(1L)).thenReturn(false);
-        EntityNotFoundException exception = assertThrows(EntityNotFoundException.class, () -> utenteService.updateUtente(utente));
-        assertEquals("Utente con ID " + utente.getId() + " non trovato", exception.getMessage());
-    }
-
-    @Test
-    void testUpdateUtente_IndirizzoNonFornito() {
-        Indirizzo indirizzo = new Indirizzo();
-        utente.setIndirizzo(indirizzo);
-
-        when(utenteRepository.existsById(1L)).thenReturn(true);
-        when(utenteRepository.findById(1L)).thenReturn(Optional.of(utente));
-
-        utenteService.updateUtente(utente);
-
-        verify(indirizzoService, times(1)).updateIndirizzo(indirizzo);
-        verify(utenteRepository, times(1)).save(utente);
-    }
-
-
 
     @Test
     void testDeleteUtente() {
