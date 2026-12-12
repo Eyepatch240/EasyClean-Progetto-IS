@@ -233,7 +233,47 @@ class AutenticazioneServiceImplTest {
         assertThrows(IllegalArgumentException.class, () -> service.updateUser(request, 1L));
     }
 
+    @Test
+    void briefUpdateCheck_ThrowsException_WhenOldPasswordIsIncorrect() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setPassword("newPassword1!");
+        request.setRepeatPassword("newPassword1!");
+        request.setOldPassword("wrongOldPassword1!");
 
+        Utente utente = new Utente();
+        utente.setPassword("encodedCorrectOldPassword");
+
+        UserPrincipal userPrincipal = mock(UserPrincipal.class);
+        when(userPrincipal.getUtente()).thenReturn(utente);
+        Authentication authentication = mock(Authentication.class);
+        when(authentication.getPrincipal()).thenReturn(userPrincipal);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        when(encoder.matches("wrongOldPassword1!", "encodedCorrectOldPassword")).thenReturn(false);
+
+        assertThrows(PasswordMismatchException.class, () -> service.briefUpdateCheck(request));
+    }
+
+    @Test
+    void briefUpdateCheck_DoesNotThrow_WhenOldPasswordIsCorrect() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setPassword("newPassword1!");
+        request.setRepeatPassword("newPassword1!");
+        request.setOldPassword("correctOldPassword");
+
+        Utente utente = new Utente();
+        utente.setPassword("encodedCorrectOldPassword");
+
+        UserPrincipal userPrincipal = mock(UserPrincipal.class);
+        when(userPrincipal.getUtente()).thenReturn(utente);
+        Authentication authentication = mock(Authentication.class);
+        when(authentication.getPrincipal()).thenReturn(userPrincipal);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        when(encoder.matches("correctOldPassword", "encodedCorrectOldPassword")).thenReturn(true);
+
+        assertDoesNotThrow(() -> service.briefUpdateCheck(request));
+    }
 
     @Test
     void deleteUser_Success() {
@@ -419,6 +459,44 @@ class AutenticazioneServiceImplTest {
         assertEquals("Via", utente.getIndirizzo().getVia());
     }
 
+    @Test
+    void mapToUtente_MapsIndirizzo_WhenOnlyProvinciaIsPresent() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setProvincia(Provincia.BOLOGNA);
+
+        Utente utente = service.mapToUtente(request);
+
+        assertNotNull(utente.getIndirizzo());
+        assertEquals(Provincia.BOLOGNA, utente.getIndirizzo().getProvincia());
+        assertNull(utente.getIndirizzo().getCitta());
+        assertNull(utente.getIndirizzo().getVia());
+    }
+
+    @Test
+    void mapToUtente_MapsIndirizzo_WhenOnlyCittaIsPresent() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setCitta("Città");
+
+        Utente utente = service.mapToUtente(request);
+
+        assertNotNull(utente.getIndirizzo());
+        assertNull(utente.getIndirizzo().getProvincia());
+        assertEquals("Città", utente.getIndirizzo().getCitta());
+        assertNull(utente.getIndirizzo().getVia());
+    }
+
+    @Test
+    void mapToUtente_MapsIndirizzo_WhenOnlyViaIsPresent() {
+        UtenteFormRequest request = new UtenteFormRequest();
+        request.setVia("Via");
+
+        Utente utente = service.mapToUtente(request);
+
+        assertNotNull(utente.getIndirizzo());
+        assertNull(utente.getIndirizzo().getProvincia());
+        assertNull(utente.getIndirizzo().getCitta());
+        assertEquals("Via", utente.getIndirizzo().getVia());
+    }
 
     @Test
     void mapToUtente_DoesNotMapIndirizzo_WhenNoFieldsArePresent() {
